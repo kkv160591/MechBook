@@ -26,6 +26,7 @@ import { useAuth } from "../../context/AuthContext"
 import { useSettings } from "../../context/SettingsContext"
 import { useTranslation } from "../../context/LanguageContext"
 import DateTimePicker from "@react-native-community/datetimepicker"
+import SafeAreaFooter from "../../components/common/SafeAreaFooter"
 
 export default function AddJobScreen({ navigation }: any) {
   const [currentStep, setCurrentStep] = useState<number>(1)
@@ -236,36 +237,70 @@ export default function AddJobScreen({ navigation }: any) {
     }
   }, [settings?.invoice])
 
+  const closeSuggestionLists = () => {
+    setShowCustomerSuggestions(false)
+    setShowSuggestions(false)
+    setShowPartSuggestions(false)
+    setShowWorkerSuggestions(false)
+    setCustomerSearchField(null)
+  }
+
   // ==============================
   // CLOSE DROPDOWNS
   // ==============================
 
   const closeDropdowns = () => {
     Keyboard.dismiss()
-
-    setShowCustomerSuggestions(false)
-    setShowSuggestions(false)
-    setShowPartSuggestions(false)
-    setShowWorkerSuggestions(false)
-
-    setCustomerSearchField(null)
+    closeSuggestionLists()
   }
 
   // ==============================
-  // SEARCH WORKERS
+  // WORKER OPTIONS (OWNER + WORKERS)
   // ==============================
 
-  const searchedWorkers = useMemo(() => {
-    if (!workerName.trim()) {
+  const workerOptions = useMemo(() => {
+    const ownerId = user?.userId || user?.garageId
+    const ownerName = user?.ownerName || user?.name
+
+    // Only add the garage owner for owner accounts.
+    if (
+      !ownerId ||
+      !ownerName ||
+      (user?.userType !== "owner" && user?.role !== "owner")
+    ) {
       return workers
     }
 
-    return workers.filter((worker) =>
+    // Prevent duplicate owner entries.
+    const ownerAlreadyExists = workers.some((worker) => {
+      const id = worker.workerId || worker._id || worker.id
+      return String(id) === String(ownerId)
+    })
+
+    if (ownerAlreadyExists) {
+      return workers
+    }
+
+    const ownerOption = {
+      workerId: ownerId,
+      name: ownerName,
+      isOwner: true,
+    }
+
+    return [ownerOption, ...workers]
+  }, [workers, user])
+
+  const searchedWorkers = useMemo(() => {
+    if (!workerName.trim()) {
+      return workerOptions
+    }
+
+    return workerOptions.filter((worker) =>
       (worker.name || "")
         .toLowerCase()
         .includes(workerName.toLowerCase())
     )
-  }, [workerName, workers])
+  }, [workerName, workerOptions])
 
   // ==============================
   // SEARCH SERVICES
@@ -1204,28 +1239,6 @@ export default function AddJobScreen({ navigation }: any) {
   }
 
   // ==============================
-  // REQUIRED LABEL
-  // ==============================
-
-  const RequiredLabel = ({
-    text,
-  }: {
-    text: string
-  }) => (
-    <Text style={styles.label}>
-      {text}
-      <Text
-        style={{
-          color: "#DC2626",
-        }}
-      >
-        {" "}
-        *
-      </Text>
-    </Text>
-  )
-
-  // ==============================
   // LOADING
   // ==============================
 
@@ -1516,7 +1529,7 @@ export default function AddJobScreen({ navigation }: any) {
               <TextInput
                 style={styles.input}
                 value={customerAddress}
-                onFocus={closeDropdowns}
+                onFocus={closeSuggestionLists}
                 onChangeText={setCustomerAddress}
                 multiline
               />
@@ -1557,7 +1570,7 @@ export default function AddJobScreen({ navigation }: any) {
                   vehicleNumberRef
                 }
                 onFocus={
-                  closeDropdowns
+                  closeSuggestionLists
                 }
                 style={[
                   styles.input,
@@ -1591,7 +1604,7 @@ export default function AddJobScreen({ navigation }: any) {
 
                   <TextInput
                     onFocus={
-                      closeDropdowns
+                      closeSuggestionLists
                     }
                     style={
                       styles.input
@@ -1621,7 +1634,7 @@ export default function AddJobScreen({ navigation }: any) {
                       vehicleModelRef
                     }
                     onFocus={
-                      closeDropdowns
+                      closeSuggestionLists
                     }
                     style={[
                       styles.input,
@@ -1649,7 +1662,7 @@ export default function AddJobScreen({ navigation }: any) {
 
               <TextInput
                 onFocus={
-                  closeDropdowns
+                  closeSuggestionLists
                 }
                 keyboardType="numeric"
                 maxLength={7}
@@ -1795,14 +1808,9 @@ export default function AddJobScreen({ navigation }: any) {
                               )
                             }}
                           >
-                            <Text
-                              style={
-                                styles.cardTitle
-                              }
-                            >
-                              {
-                                worker.name
-                              }
+                            <Text style={styles.cardTitle}>
+                              {worker.name}
+                              {worker.isOwner ? " (Owner)" : ""}
                             </Text>
                           </TouchableOpacity>
                         )
@@ -2867,83 +2875,107 @@ export default function AddJobScreen({ navigation }: any) {
       {/* FOOTER */}
       {/* ============================== */}
 
-      <View
-        style={styles.footerBar}
-      >
-        {currentStep > 1 && (
-          <TouchableOpacity
-            style={styles.backBtn}
-            onPress={
-              handleBack
-            }
-          >
-            <Text
-              style={
-                styles.backBtnText
+      <SafeAreaFooter>
+        <View
+          style={styles.footerBar}
+        >
+          {currentStep > 1 && (
+            <TouchableOpacity
+              style={styles.backBtn}
+              onPress={
+                handleBack
               }
             >
-              {t(
-                "jobs.btnBack"
-              )}
-            </Text>
-          </TouchableOpacity>
-        )}
-
-        {currentStep < 3 ? (
-          <TouchableOpacity
-            style={styles.nextBtn}
-            onPress={
-              handleNext
-            }
-          >
-            <Text
-              style={
-                styles.nextBtnText
-              }
-            >
-              {t(
-                "jobs.btnNext"
-              )}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={[
-              styles.saveBtn,
-              hasReachedJobLimit && {
-                backgroundColor:
-                  "#9CA3AF",
-              },
-            ]}
-            disabled={
-              saving ||
-              hasReachedJobLimit
-            }
-            onPress={
-              saveJob
-            }
-          >
-            {saving ? (
-              <ActivityIndicator
-                color="white"
-              />
-            ) : (
               <Text
                 style={
-                  styles.saveText
+                  styles.backBtnText
                 }
               >
                 {t(
-                  "jobs.createJob"
+                  "jobs.btnBack"
                 )}
               </Text>
-            )}
-          </TouchableOpacity>
-        )}
-      </View>
+            </TouchableOpacity>
+          )}
+
+          {currentStep < 3 ? (
+            <TouchableOpacity
+              style={styles.nextBtn}
+              onPress={
+                handleNext
+              }
+            >
+              <Text
+                style={
+                  styles.nextBtnText
+                }
+              >
+                {t(
+                  "jobs.btnNext"
+                )}
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={[
+                styles.saveBtn,
+                hasReachedJobLimit && {
+                  backgroundColor:
+                    "#9CA3AF",
+                },
+              ]}
+              disabled={
+                saving ||
+                hasReachedJobLimit
+              }
+              onPress={
+                saveJob
+              }
+            >
+              {saving ? (
+                <ActivityIndicator
+                  color="white"
+                />
+              ) : (
+                <Text
+                  style={
+                    styles.saveText
+                  }
+                >
+                  {t(
+                    "jobs.createJob"
+                  )}
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+      </SafeAreaFooter>
     </View>
   )
 }
+
+// ==============================
+// REQUIRED LABEL
+// ==============================
+
+const RequiredLabel = ({
+  text,
+}: {
+  text: string
+}) => (
+  <Text style={styles.label}>
+    {text}
+    <Text
+      style={{
+        color: "#DC2626",
+      }}
+    >
+      {" "}
+      *
+    </Text>
+  </Text>
+)
 
 // ==============================
 // STYLES

@@ -31,6 +31,8 @@ import { useAuth } from "../../context/AuthContext"
 
 import DateTimePicker from "@react-native-community/datetimepicker"
 
+import SafeAreaFooter from "../../components/common/SafeAreaFooter"
+
 export default function EditJobScreen({ route, navigation }: any) {
   const { job } = route.params
 
@@ -531,16 +533,16 @@ export default function EditJobScreen({ route, navigation }: any) {
   // CLOSE DROPDOWNS
   // ==============================
 
+  const closeSuggestionLists = () => {
+    setShowCustomerSuggestions(false)
+    setShowSuggestions(false)
+    setShowWorkerSuggestions(false)
+    setShowPartSuggestions(false)
+  }
+
   const closeDropdowns = () => {
     Keyboard.dismiss()
-
-    setShowCustomerSuggestions(false)
-
-    setShowSuggestions(false)
-
-    setShowWorkerSuggestions(false)
-
-    setShowPartSuggestions(false)
+    closeSuggestionLists()
   }
 
   // ==============================
@@ -679,31 +681,50 @@ export default function EditJobScreen({ route, navigation }: any) {
   }
 
   // ==============================
-  // SEARCH WORKERS
+  // WORKER OPTIONS (OWNER + WORKERS)
   // ==============================
 
-  const searchedWorkers = useMemo(() => {
+  const workerOptions = useMemo(() => {
+    const ownerId = user?.userId || user?.garageId
+    const ownerName = user?.ownerName || user?.name
+
     if (
-      !workerName.trim() ||
-      !Array.isArray(workers)
+      !ownerId ||
+      !ownerName ||
+      (user?.userType !== "owner" && user?.role !== "owner")
     ) {
-      return workers || []
+      return workers
     }
 
-    return workers.filter(
-      (worker) =>
-        (
-          worker?.name || ""
-        )
-          .toLowerCase()
-          .includes(
-            workerName.toLowerCase(),
-          ),
+    const ownerAlreadyExists = workers.some((worker) => {
+      const id = worker.workerId || worker.id || worker._id
+      return String(id) === String(ownerId)
+    })
+
+    if (ownerAlreadyExists) {
+      return workers
+    }
+
+    const ownerOption = {
+      workerId: ownerId,
+      name: ownerName,
+      isOwner: true,
+    }
+
+    return [ownerOption, ...workers]
+  }, [workers, user])
+
+  const searchedWorkers = useMemo(() => {
+    if (!workerName.trim()) {
+      return workerOptions
+    }
+
+    return workerOptions.filter((worker) =>
+      (worker.name || "")
+        .toLowerCase()
+        .includes(workerName.toLowerCase())
     )
-  }, [
-    workerName,
-    workers,
-  ])
+  }, [workerName, workerOptions])
 
   // ==============================
   // SEARCH SERVICES
@@ -2028,7 +2049,7 @@ export default function EditJobScreen({ route, navigation }: any) {
 
               <TextInput
                 onFocus={
-                  closeDropdowns
+                  closeSuggestionLists
                 }
                 style={
                   styles.input
@@ -2082,7 +2103,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                   vehicleNumberRef
                 }
                 onFocus={
-                  closeDropdowns
+                  closeSuggestionLists
                 }
                 style={[
                   styles.input,
@@ -2125,7 +2146,7 @@ export default function EditJobScreen({ route, navigation }: any) {
 
                   <TextInput
                     onFocus={
-                      closeDropdowns
+                      closeSuggestionLists
                     }
                     style={
                       styles.input
@@ -2155,7 +2176,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                       vehicleModelRef
                     }
                     onFocus={
-                      closeDropdowns
+                      closeSuggestionLists
                     }
                     style={[
                       styles.input,
@@ -2186,7 +2207,7 @@ export default function EditJobScreen({ route, navigation }: any) {
 
               <TextInput
                 onFocus={
-                  closeDropdowns
+                  closeSuggestionLists
                 }
                 keyboardType="numeric"
                 maxLength={7}
@@ -2359,14 +2380,9 @@ export default function EditJobScreen({ route, navigation }: any) {
                           }}
                         >
                           <View>
-                            <Text
-                              style={
-                                styles.cardTitle
-                              }
-                            >
-                              {
-                                worker.name
-                              }
+                            <Text style={styles.cardTitle}>
+                              {worker.name}
+                              {worker.isOwner ? " (Owner)" : ""}
                             </Text>
 
                             <Text
@@ -3685,84 +3701,86 @@ export default function EditJobScreen({ route, navigation }: any) {
       {/* FOOTER BUTTONS */}
       {/* ============================== */}
 
-      <View
-        style={
-          styles.footerBar
-        }
-      >
-        {currentStep >
-          1 && (
-          <TouchableOpacity
-            style={
-              styles.backBtn
-            }
-            onPress={
-              handleBack
-            }
-          >
-            <Text
+      <SafeAreaFooter>  
+        <View
+          style={
+            styles.footerBar
+          }
+        >
+          {currentStep >
+            1 && (
+            <TouchableOpacity
               style={
-                styles.backBtnText
+                styles.backBtn
+              }
+              onPress={
+                handleBack
               }
             >
-              {t(
-                "jobs.btnBack",
-              )}
-            </Text>
-          </TouchableOpacity>
-        )}
-
-        {currentStep <
-        3 ? (
-          <TouchableOpacity
-            style={
-              styles.nextBtn
-            }
-            onPress={
-              handleNext
-            }
-          >
-            <Text
-              style={
-                styles.nextBtnText
-              }
-            >
-              {t(
-                "jobs.btnNext",
-              )}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={
-              styles.saveBtn
-            }
-            disabled={
-              saving
-            }
-            onPress={
-              updateCurrentJob
-            }
-          >
-            {saving ? (
-              <ActivityIndicator
-                color="white"
-              />
-            ) : (
               <Text
                 style={
-                  styles.saveText
+                  styles.backBtnText
                 }
               >
                 {t(
-                  "jobs.updateJob",
-                ) ||
-                  "Update Job"}
+                  "jobs.btnBack",
+                )}
               </Text>
-            )}
-          </TouchableOpacity>
-        )}
-      </View>
+            </TouchableOpacity>
+          )}
+
+          {currentStep <
+          3 ? (
+            <TouchableOpacity
+              style={
+                styles.nextBtn
+              }
+              onPress={
+                handleNext
+              }
+            >
+              <Text
+                style={
+                  styles.nextBtnText
+                }
+              >
+                {t(
+                  "jobs.btnNext",
+                )}
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={
+                styles.saveBtn
+              }
+              disabled={
+                saving
+              }
+              onPress={
+                updateCurrentJob
+              }
+            >
+              {saving ? (
+                <ActivityIndicator
+                  color="white"
+                />
+              ) : (
+                <Text
+                  style={
+                    styles.saveText
+                  }
+                >
+                  {t(
+                    "jobs.updateJob",
+                  ) ||
+                    "Update Job"}
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+      </SafeAreaFooter> 
     </View>
   )
 }

@@ -13,3 +13,18 @@
 
 # logs
 npm-debug.log
+
+**/android
+**/ios
+
+**/mechbook-lambda.zip
+
+# Local DynamoDB data
+dynamodb-data/*.db
+dynamodb-data/*.db-journal
+
+# Generated Lambda deployment package
+backend/lambda-package/
+
+# Local test scripts
+backend/test-lambda.cjs

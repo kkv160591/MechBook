@@ -87,6 +87,8 @@ export const login =
     res: Response
   ) => {
 
+    console.log("[AUTH] Login controller reached")
+
     try {
 
       const {

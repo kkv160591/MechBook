@@ -21,7 +21,7 @@ import { useTranslation } from "../../context/LanguageContext"
 
 import {
   openRazorpayCheckout
-} from "../../services/razorpayCheckout.web"
+} from "../../services/razorpayCheckout.native"
 
 import {
   verifySubscriptionPayment,

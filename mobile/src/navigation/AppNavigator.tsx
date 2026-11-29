@@ -1,6 +1,8 @@
 import {
   createNativeStackNavigator
 } from "@react-navigation/native-stack"
+import { Platform } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import LoginScreen from "../screens/auth/LoginScreen"
 import RegisterScreen from "../screens/auth/RegisterScreen"
@@ -58,6 +60,15 @@ export default function AppNavigator() {
     loading
   } = useAuth()
 
+  const insets = useSafeAreaInsets()
+
+  const safeScreenOptions = {
+    headerShown: false,
+    contentStyle: {
+      paddingTop: Platform.OS === "android" ? insets.top : 0,
+    },
+  }
+
   if (loading) {
     return null
   }
@@ -72,9 +83,7 @@ export default function AppNavigator() {
 
       <Stack.Navigator
         key="logged-out"
-        screenOptions={{
-          headerShown: false
-        }}
+        screenOptions={safeScreenOptions}
       >
 
         <Stack.Screen
@@ -116,9 +125,7 @@ export default function AppNavigator() {
 
     <Stack.Navigator
       key="logged-in"
-      screenOptions={{
-        headerShown: false
-      }}
+      screenOptions={safeScreenOptions}
     >
 
       <Stack.Screen
@@ -131,7 +138,8 @@ export default function AppNavigator() {
         component={CreateJobScreen}
         options={{
           headerShown: true,
-          title: "Create Job"
+          title: "Create Job",
+          contentStyle: { paddingTop: 0 },
         }}
       />
 
@@ -140,7 +148,8 @@ export default function AppNavigator() {
         component={EditJobScreen}
         options={{
           headerShown: true,
-          title: "Edit Job"
+          title: "Edit Job",
+          contentStyle: { paddingTop: 0 },
         }}
       />
 
@@ -279,7 +288,8 @@ export default function AppNavigator() {
         component={PlanUsageScreen}
         options={{
           headerShown: true,
-          title: "Subscription & Billing"
+          title: "Subscription & Billing",
+          contentStyle: { paddingTop: 0 },
         }}
       />
 

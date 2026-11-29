@@ -33,6 +33,16 @@ import notificationRoutes
 
 const app = express()
 
+app.use((req, res, next) => {
+  console.log("[EXPRESS] Request received", {
+    method: req.method,
+    path: req.path,
+    time: new Date().toISOString()
+  })
+
+  next()
+})
+
 app.use(cors())
 
 /*
