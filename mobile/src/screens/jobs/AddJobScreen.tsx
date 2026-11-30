@@ -621,6 +621,62 @@ export default function AddJobScreen({ navigation }: any) {
   }
 
   // ==============================
+  // REFRESH MASTER DATA ON RETURN
+  // ==============================
+
+  const refreshMasterLists = async () => {
+    try {
+      const [
+        workersRes,
+        servicesRes,
+        inventoryRes,
+      ] = await Promise.all([
+        getWorkers(),
+        getServiceTypes(),
+        getInventory ? getInventory() : Promise.resolve([]),
+      ])
+
+      setWorkers(workersRes?.workers || [])
+
+      setServiceTypes(
+        servicesRes?.services || []
+      )
+
+      const inventoryPayload =
+        inventoryRes?.data ?? inventoryRes
+
+      const inventoryParts = Array.isArray(inventoryPayload)
+        ? inventoryPayload
+        : Array.isArray(inventoryPayload?.parts)
+          ? inventoryPayload.parts
+          : Array.isArray(inventoryPayload?.inventory)
+            ? inventoryPayload.inventory
+            : Array.isArray(inventoryPayload?.items)
+              ? inventoryPayload.items
+              : []
+
+      setInventoryList(inventoryParts)
+    } catch (err: any) {
+      console.log(
+        "AddJob refreshMasterLists error:",
+        err?.response?.data || err
+      )
+    }
+  }
+
+  // Refresh lists whenever Add Job becomes active again.
+  useEffect(() => {
+    const unsubscribe = navigation.addListener(
+      "focus",
+      () => {
+        refreshMasterLists()
+      }
+    )
+
+    return unsubscribe
+  }, [navigation])
+
+  // ==============================
   // PLAN LIMIT
   // ==============================
 
@@ -1086,12 +1142,39 @@ export default function AddJobScreen({ navigation }: any) {
     ]
   )
 
+  const validatePendingItems = () => {
+    if (serviceName.trim()) {
+      Alert.alert(
+        t("jobs.alertValidationTitle"),
+        "You entered a service but haven't added it yet. Please tap Add Service first."
+      )
+      return false
+    }
+
+    if (partName.trim()) {
+      Alert.alert(
+        t("jobs.alertValidationTitle"),
+        "You entered a part but haven't added it yet. Please tap Add Part first."
+      )
+      return false
+    }
+
+    return true
+  }
+
   // ==============================
   // NEXT STEP
   // ==============================
 
   const handleNext = () => {
     setSubmitted(true)
+
+    if (
+      currentStep === 2 &&
+      !validatePendingItems()
+    ) {
+      return
+    }
 
     if (currentStep === 1) {
       if (
@@ -1160,6 +1243,10 @@ export default function AddJobScreen({ navigation }: any) {
 
   const saveJob = async () => {
     if (hasReachedJobLimit) {
+      return
+    }
+
+    if (!validatePendingItems()) {
       return
     }
 
@@ -1734,13 +1821,26 @@ export default function AddJobScreen({ navigation }: any) {
                 </Text>
               </View>
 
-              <Text
-                style={styles.label}
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 6,
+                }}
               >
-                {t(
-                  "jobs.assignWorker"
-                )}
-              </Text>
+                <Text style={styles.label}>
+                  {t("jobs.assignWorker")}
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() => navigation.navigate("AddWorker")}
+                >
+                  <Text style={{ color: "#2563EB", fontWeight: "600" }}>
+                    + {t("workers.addWorker")}
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
               <View
                 style={[
@@ -1921,13 +2021,26 @@ export default function AddJobScreen({ navigation }: any) {
                     zIndex: 20,
                   }}
                 >
-                  <Text
-                    style={styles.label}
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: 6,
+                    }}
                   >
-                    {t(
-                      "jobs.service"
-                    )}
-                  </Text>
+                    <Text style={styles.label}>
+                      {t("jobs.service")}
+                    </Text>
+
+                    <TouchableOpacity
+                      onPress={() => navigation.navigate("AddServiceType")}
+                    >
+                      <Text style={{ color: "#2563EB", fontWeight: "600" }}>
+                        + {t("services.addTitle")}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
 
                   <View
                     style={
@@ -2175,13 +2288,30 @@ export default function AddJobScreen({ navigation }: any) {
                 </Text>
               </View>
 
-              <Text
-                style={styles.label}
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 6,
+                }}
               >
-                {t(
-                  "jobs.partName"
-                )}
-              </Text>
+                <Text style={styles.label}>
+                  {t("jobs.partName")}
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate("AddEditPart", {
+                      mode: "add",
+                    })
+                  }
+                >
+                  <Text style={{ color: "#2563EB", fontWeight: "600" }}>
+                    + {t("jobs.addPart")}
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
               <View
                 style={[

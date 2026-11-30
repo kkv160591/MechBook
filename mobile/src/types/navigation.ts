@@ -50,4 +50,8 @@ export type RootStackParamList = {
   ForgotPin: undefined
   VerifyPinOtp: undefined
   ResetPin: undefined
+  AddEditPart: {
+    mode?: "add" | "edit"
+    part?: any
+  } | undefined
 }

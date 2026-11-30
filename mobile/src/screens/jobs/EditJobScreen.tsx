@@ -10,7 +10,9 @@ import {
   Alert,
 } from "react-native"
 
-import { useEffect, useMemo, useState, useRef } from "react"
+import { useFocusEffect } from "@react-navigation/native"
+
+import { useEffect, useMemo, useState, useRef, useCallback } from "react"
 
 import { Ionicons } from "@expo/vector-icons"
 
@@ -528,6 +530,50 @@ export default function EditJobScreen({ route, navigation }: any) {
       setLoading(false)
     }
   }
+
+  const refreshMasterLists = async () => {
+    try {
+      const [workersRes, servicesRes, inventoryRes] =
+        await Promise.all([
+          getWorkers(),
+          getServiceTypes(),
+          getInventory(),
+        ])
+
+      const workersData =
+        workersRes?.workers || workersRes || []
+
+      const servicesData =
+        servicesRes?.services || servicesRes || []
+
+      const inventoryData =
+        inventoryRes?.parts ||
+        inventoryRes?.inventory ||
+        inventoryRes?.items ||
+        inventoryRes?.data ||
+        []
+
+      setWorkers(
+        Array.isArray(workersData) ? workersData : []
+      )
+
+      setServiceTypes(
+        Array.isArray(servicesData) ? servicesData : []
+      )
+
+      setInventoryList(
+        Array.isArray(inventoryData) ? inventoryData : []
+      )
+    } catch (error) {
+      console.log("Unable to refresh master lists:", error)
+    }
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshMasterLists()
+    }, [])
+  )
 
   // ==============================
   // CLOSE DROPDOWNS
@@ -1395,12 +1441,39 @@ export default function EditJobScreen({ route, navigation }: any) {
       discountAmount,
     ])
 
+  const validatePendingItems = () => {
+    if (serviceName.trim()) {
+      Alert.alert(
+        t("jobs.alertValidationTitle"),
+        "You entered a service but haven't added it yet. Please tap Add Service first."
+      )
+      return false
+    }
+
+    if (partName.trim()) {
+      Alert.alert(
+        t("jobs.alertValidationTitle"),
+        "You entered a part but haven't added it yet. Please tap Add Part first."
+      )
+      return false
+    }
+
+    return true
+  }
+
   // ==============================
   // STEP VALIDATION
   // ==============================
 
   const handleNext = () => {
     setSubmitted(true)
+
+    if (
+      currentStep === 2 &&
+      !validatePendingItems()
+    ) {
+      return
+    }
 
     if (
       currentStep === 1
@@ -1492,6 +1565,9 @@ export default function EditJobScreen({ route, navigation }: any) {
 
   const updateCurrentJob =
     async () => {
+      if (!validatePendingItems()) {
+        return
+      }
       try {
         setSaving(true)
 
@@ -2284,15 +2360,17 @@ export default function EditJobScreen({ route, navigation }: any) {
                 </Text>
               </View>
 
-              <Text
-                style={
-                  styles.label
-                }
-              >
-                {t(
-                  "jobs.assignWorker",
-                )}
-              </Text>
+              <View style={styles.masterLabelRow}>
+                <Text style={styles.label}>
+                  {t("jobs.assignWorker")}
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() => navigation.navigate("AddWorker")}
+                >
+                  <Text style={styles.addMasterLink}>+ {t("workers.addWorker")}</Text>
+                </TouchableOpacity>
+              </View>
 
               <View
                 style={[
@@ -2530,15 +2608,17 @@ export default function EditJobScreen({ route, navigation }: any) {
                   color="#2563EB"
                 />
 
-                <Text
-                  style={
-                    styles.sectionHeading
-                  }
-                >
-                  {t(
-                    "jobs.services",
-                  )}
-                </Text>
+                <View style={styles.masterLabelRow}>
+                  <Text style={styles.label}>
+                    {t("jobs.service")}
+                  </Text>
+
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate("AddServiceType")}
+                  >
+                    <Text style={styles.addMasterLink}>+ {t("services.addTitle")}</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
 
               <Text
@@ -2892,15 +2972,19 @@ export default function EditJobScreen({ route, navigation }: any) {
                 </Text>
               </View>
 
-              <Text
-                style={
-                  styles.label
-                }
-              >
-                {t(
-                  "jobs.partName",
-                )}
-              </Text>
+              <View style={styles.masterLabelRow}>
+                <Text style={styles.label}>
+                  {t("jobs.partName")}
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate("AddEditPart", { mode: "add" })
+                  }
+                >
+                  <Text style={styles.addMasterLink}>+ {t("jobs.addPart")}</Text>
+                </TouchableOpacity>
+              </View>
 
               <View
                 style={[
@@ -4245,5 +4329,17 @@ const styles = StyleSheet.create({
   selectedChipText: {
     color: "#2563EB",
     fontWeight: "600",
+  },
+  masterLabelRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  addMasterLink: {
+    color: "#2563EB",
+    fontSize: 13,
+    fontWeight: "600",
+    marginBottom: 8,
   },
 })

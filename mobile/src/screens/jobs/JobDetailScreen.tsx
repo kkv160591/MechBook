@@ -668,8 +668,9 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: "white",
     borderRadius: 18,
-    padding: 18,
-    marginBottom: 16
+    paddingHorizontal: 14,
+    paddingVertical: 18,
+    marginBottom: 16,
   },
   cardSectionTitle: {
     fontSize: 16,
@@ -759,36 +760,49 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12
+    marginBottom: 12,
+    gap: 8,
   },
   serviceName: {
     fontWeight: "600",
-    color: "#111827"
+    color: "#111827",
+    flex: 1,
+    flexShrink: 1,
   },
+
   serviceQty: {
-    color: "#6B7280"
+    color: "#6B7280",
+    flexShrink: 0,
+    fontSize: 13,
   },
   priceRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8
+    marginBottom: 8,
+    gap: 12,
   },
   priceLabel: {
     color: "#6B7280",
-    fontSize: 14
+    fontSize: 13,
+    flex: 1,
+    flexShrink: 1,
   },
   estimatedPrice: {
     color: "#2563EB",
     fontWeight: "600",
-    fontSize: 15
+    fontSize: 14,
+    flexShrink: 0,
+    textAlign: "right",
   },
+
   actualPrice: {
     color: "#16A34A",
     fontWeight: "700",
-    fontSize: 15
+    fontSize: 14,
+    flexShrink: 0,
+    textAlign: "right",
   },
-
   totalCard: {
     backgroundColor: "#1E293B",
     borderRadius: 16,
