@@ -72,9 +72,18 @@ export const createJob = async (
       })
     }
 
+    if (
+      error?.code ===
+      "INVALID_JOB_WORKER"
+    ) {
+      return res.status(400).json({
+        code: "INVALID_JOB_WORKER",
+        message: error.message,
+      })
+    }
+
     return res.status(500).json({
       message:
-        error?.message ||
         "Failed to create job",
     })
   }
@@ -234,9 +243,18 @@ export const updateJob = async (
       })
     }
 
+    if (
+      error?.code ===
+      "INVALID_JOB_WORKER"
+    ) {
+      return res.status(400).json({
+        code: "INVALID_JOB_WORKER",
+        message: error.message,
+      })
+    }
+
     return res.status(500).json({
       message:
-        error?.message ||
         "Failed to update job",
     })
   }
@@ -284,6 +302,16 @@ export const assignWorker = async (
       return res.status(404).json({
         message:
           "Job not found",
+      })
+    }
+
+    if (
+      error?.code ===
+      "INVALID_JOB_WORKER"
+    ) {
+      return res.status(400).json({
+        code: "INVALID_JOB_WORKER",
+        message: error.message,
       })
     }
 

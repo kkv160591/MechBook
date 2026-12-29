@@ -9,6 +9,7 @@ import AsyncStorage from
   "@react-native-async-storage/async-storage"
 
 import { useTranslation } from "./LanguageContext"
+import { onUnauthorized } from "../services/api"
 
 const AuthContext =
   createContext<any>(null)
@@ -30,15 +31,22 @@ export function AuthProvider({
     restoreSession()
   }, [])
 
+  useEffect(() => {
+    return onUnauthorized(() => setUser(null))
+  }, [])
+
   const restoreSession =
     async () => {
       try {
-        const userData =
-          await AsyncStorage.getItem(
-            "user"
+        const [userData, token] =
+          await AsyncStorage.multiGet([
+            "user",
+            "token",
+          ]).then((entries) =>
+            entries.map(([, value]) => value)
           )
 
-        if (userData) {
+        if (userData && token) {
           setUser(
             JSON.parse(userData)
           )
@@ -60,12 +68,13 @@ export function AuthProvider({
            * the local language.
            */
           setUser(null)
+          await AsyncStorage.multiRemove([
+            "user",
+            "token",
+          ])
         }
       } catch (error) {
-        console.log(
-          "Restore session error:",
-          error
-        )
+        console.error("[AuthContext] Failed to restore saved session.")
 
         setUser(null)
       } finally {
@@ -106,10 +115,7 @@ export function AuthProvider({
 
       setUser(null)
     } catch (error) {
-      console.log(
-        "Logout error:",
-        error
-      )
+      console.error("[AuthContext] Failed to clear saved session.")
 
       throw error
     }

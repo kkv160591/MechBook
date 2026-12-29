@@ -177,11 +177,6 @@ export default function NotificationSettingsScreen() {
         })
       }
     } catch (err: any) {
-      console.log(
-        "Error loading notification settings",
-        err
-      )
-
       const serverMsg =
         err?.response?.data?.message ||
         err?.message ||
@@ -294,8 +289,10 @@ export default function NotificationSettingsScreen() {
 
     if (
       settings.customer.daysBeforeDue.trim() === "" ||
+      !Number.isInteger(customerDays) ||
       isNaN(customerDays) ||
-      customerDays < 0
+      customerDays < 0 ||
+      customerDays > 365
     ) {
       newErrors.customerDays =
         t("notifications.validation.nonNegative")
@@ -303,8 +300,10 @@ export default function NotificationSettingsScreen() {
 
     if (
       settings.customer.kmBeforeDue.trim() === "" ||
+      !Number.isInteger(customerKm) ||
       isNaN(customerKm) ||
-      customerKm < 0
+      customerKm < 0 ||
+      customerKm > 100000
     ) {
       newErrors.customerKm =
         t("notifications.validation.nonNegative")
@@ -312,8 +311,10 @@ export default function NotificationSettingsScreen() {
 
     if (
       settings.garageOwner.daysBeforeDue.trim() === "" ||
+      !Number.isInteger(ownerDays) ||
       isNaN(ownerDays) ||
-      ownerDays < 0
+      ownerDays < 0 ||
+      ownerDays > 365
     ) {
       newErrors.ownerDays =
         t("notifications.validation.nonNegative")
@@ -321,8 +322,10 @@ export default function NotificationSettingsScreen() {
 
     if (
       settings.garageOwner.kmBeforeDue.trim() === "" ||
+      !Number.isInteger(ownerKm) ||
       isNaN(ownerKm) ||
-      ownerKm < 0
+      ownerKm < 0 ||
+      ownerKm > 100000
     ) {
       newErrors.ownerKm =
         t("notifications.validation.nonNegative")
@@ -330,8 +333,10 @@ export default function NotificationSettingsScreen() {
 
     settings.vehicleRules.forEach(rule => {
       if (
+        !Number.isInteger(rule.serviceIntervalMonths) ||
         rule.serviceIntervalMonths <= 0 ||
-        isNaN(rule.serviceIntervalMonths)
+        isNaN(rule.serviceIntervalMonths) ||
+        rule.serviceIntervalMonths > 120
       ) {
         newErrors.vehicleRules![rule.vehicleType] = {
           ...(newErrors.vehicleRules![rule.vehicleType] || {}),
@@ -341,8 +346,10 @@ export default function NotificationSettingsScreen() {
       }
 
       if (
+        !Number.isInteger(rule.serviceIntervalKm) ||
         rule.serviceIntervalKm <= 0 ||
-        isNaN(rule.serviceIntervalKm)
+        isNaN(rule.serviceIntervalKm) ||
+        rule.serviceIntervalKm > 1000000
       ) {
         newErrors.vehicleRules![rule.vehicleType] = {
           ...(newErrors.vehicleRules![rule.vehicleType] || {}),
@@ -412,11 +419,6 @@ export default function NotificationSettingsScreen() {
         t("notifications.successMsg")
       )
     } catch (err: any) {
-      console.log(
-        "Error saving notification settings",
-        err
-      )
-
       const serverMsg =
         err?.response?.data?.message ||
         err?.message ||

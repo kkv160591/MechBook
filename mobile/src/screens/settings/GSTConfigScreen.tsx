@@ -55,8 +55,8 @@ export default function GSTConfigScreen({ navigation }: any) {
         setDefaultRate(data.defaultRate ?? 18)
         setApplyMode(data.applyMode ?? "invoice")
       }
-    } catch (error) {
-      console.error("Failed to load GST settings:", error)
+    } catch {
+      console.error("[GSTConfig] Failed to load GST settings.")
 
       Alert.alert(
         t("common.errorTitle"),
@@ -75,7 +75,7 @@ export default function GSTConfigScreen({ navigation }: any) {
   // Scroll to the first field containing an error
   const scrollToFirstError = (newErrors: FormErrors) => {
     const errorKeys: (keyof FormErrors)[] = ["gstNumber", "defaultRate", "applyMode"]
-    
+
     for (const key of errorKeys) {
       if (newErrors[key] && sectionPositions.current[key] !== undefined) {
         scrollViewRef.current?.scrollTo({
@@ -178,10 +178,10 @@ export default function GSTConfigScreen({ navigation }: any) {
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.heading}>
-            {t('gstConfig.title') || "GST Settings"}
+            {t('gstConfig.title') }
           </Text>
           <Text style={styles.subHeading}>
-            {t('gstConfig.subtitle') || "Configure GST details and tax preferences"}
+            {t('gstConfig.subtitle') }
           </Text>
         </View>
       </View>

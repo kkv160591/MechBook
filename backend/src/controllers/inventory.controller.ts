@@ -16,30 +16,16 @@ async (
   req: any,
   res: Response
 ) => {
+  const part =
+    await createPart(
+      req.user.garageId,
+      req.body
+    )
 
-  try {
-
-    const part =
-      await createPart(
-        req.user.garageId,
-        req.body
-      )
-
-    res.status(201).json({
-      success: true,
-      part
-    })
-
-  }
-
-  catch (error: any) {
-
-    res.status(500).json({
-      success: false,
-      message: error.message
-    })
-
-  }
+  return res.status(201).json({
+    success: true,
+    part
+  })
 
 }
 

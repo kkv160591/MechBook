@@ -12,6 +12,12 @@ import {
   resetWorkerPin
 } from "../services/worker.service"
 
+const isWorkerNotFoundError = (
+  error: unknown
+) =>
+  error instanceof Error &&
+  error.name === "ConditionalCheckFailedException"
+
 export const createWorkerController =
 async (
   req: Request,
@@ -107,9 +113,14 @@ async (
 
   try {
 
+    const garageId =
+      (req as any).user.garageId
     const workerId = req.params.workerId as string
     const worker =
-      await getWorkerById(workerId)
+      await getWorkerById(
+        workerId,
+        garageId
+      )
 
     if (!worker) {
 
@@ -159,10 +170,13 @@ async (
 
   try {
 
+    const garageId =
+      (req as any).user.garageId
     const workerId = req.params.workerId as string
     const worker =
       await updateWorker(
 
+        garageId,
         workerId,
 
         req.body
@@ -182,6 +196,13 @@ async (
   catch (error) {
 
     console.error(error)
+
+    if (isWorkerNotFoundError(error)) {
+      return res.status(404).json({
+        success: false,
+        message: "Worker not found"
+      })
+    }
 
     return res.status(500).json({
 
@@ -204,9 +225,12 @@ async (
 
   try {
 
+    const garageId =
+      (req as any).user.garageId
     const workerId = req.params.workerId as string
     await updateWorkerStatus(
 
+      garageId,
       workerId,
 
       req.body.active
@@ -227,6 +251,13 @@ async (
   catch (error) {
 
     console.error(error)
+
+    if (isWorkerNotFoundError(error)) {
+      return res.status(404).json({
+        success: false,
+        message: "Worker not found"
+      })
+    }
 
     return res.status(500).json({
 
@@ -249,9 +280,12 @@ async (
 
   try {
 
+    const garageId =
+      (req as any).user.garageId
     const workerId = req.params.workerId as string
     await resetWorkerPin(
 
+      garageId,
       workerId,
 
       req.body.pin
@@ -272,6 +306,13 @@ async (
   catch (error) {
 
     console.error(error)
+
+    if (isWorkerNotFoundError(error)) {
+      return res.status(404).json({
+        success: false,
+        message: "Worker not found"
+      })
+    }
 
     return res.status(500).json({
 

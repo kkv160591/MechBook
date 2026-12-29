@@ -6,11 +6,14 @@ import {
 } from "react-native"
 
 import { Ionicons } from "@expo/vector-icons"
+import { useTranslation } from "../../context/LanguageContext"
+import { localizeWorkerRole } from "../../utils/workerRoles"
 
 export default function WorkerCard({
   worker,
   onPress
 }: any) {
+  const { t } = useTranslation()
 
   return (
     <TouchableOpacity
@@ -24,7 +27,7 @@ export default function WorkerCard({
         </Text>
 
         <Text style={styles.role}>
-          {worker.role}
+          {localizeWorkerRole(worker.role, t)}
         </Text>
 
         <Text style={styles.phone}>
@@ -55,8 +58,8 @@ export default function WorkerCard({
             }}
           >
             {worker.active
-              ? "Active"
-              : "Inactive"}
+              ? t("common.active")
+              : t("common.inactive")}
           </Text>
         </View>
 

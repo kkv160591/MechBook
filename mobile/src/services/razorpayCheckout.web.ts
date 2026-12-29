@@ -88,16 +88,6 @@ async (
     )
   }
 
-  console.log(
-    "Opening Razorpay TEST Checkout",
-    {
-      orderId: payment.orderId,
-      amount: payment.amount,
-      currency: payment.currency,
-      keyId: payment.keyId
-    }
-  )
-
   return new Promise(
     (resolve, reject) => {
 

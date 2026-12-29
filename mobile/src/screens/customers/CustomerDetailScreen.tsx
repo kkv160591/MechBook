@@ -59,25 +59,28 @@ const formatDate = (date: any) => {
   })
 }
 
-const getStatusLabel = (status: string) => {
+const getStatusLabel = (
+  status: string,
+  t: (key: string) => string
+) => {
   switch (status) {
     case "pending":
-      return "Pending"
+      return t("jobs.pending")
 
     case "progress":
-      return "In Progress"
+      return t("jobs.inProgress")
 
     case "waiting_parts":
-      return "Waiting Parts"
+      return t("jobs.waitingParts")
 
     case "ready":
-      return "Ready"
+      return t("jobs.ready")
 
     case "completed":
-      return "Completed"
+      return t("jobs.completed")
 
     case "delivered":
-      return "Delivered"
+      return t("jobs.delivered")
 
     default:
       return status || "-"
@@ -150,12 +153,8 @@ export default function CustomerDetailScreen({
 
       setJobs(customerJobs)
 
-    } catch (error) {
-
-      console.log(
-        "CUSTOMER JOBS ERROR:",
-        error
-      )
+    } catch {
+      console.error("[CustomerDetail] Failed to load customer jobs.")
 
       Alert.alert(
         t("common.errorTitle"),
@@ -266,8 +265,8 @@ export default function CustomerDetailScreen({
     if (!customer.phone) {
 
       Alert.alert(
-        "Phone number unavailable",
-        "This customer does not have a phone number."
+        t("staticUI.customerDetail.phoneUnavailableTitle"),
+        t("staticUI.customerDetail.noPhone")
       )
 
       return
@@ -282,8 +281,8 @@ export default function CustomerDetailScreen({
     } catch {
 
       Alert.alert(
-        "Unable to call",
-        "Your device could not open the phone application."
+        t("staticUI.customerDetail.callErrorTitle"),
+        t("staticUI.customerDetail.callError")
       )
 
     }
@@ -294,8 +293,8 @@ export default function CustomerDetailScreen({
     if (!customer.phone) {
 
       Alert.alert(
-        "Phone number unavailable",
-        "This customer does not have a phone number."
+        t("staticUI.customerDetail.phoneUnavailableTitle"),
+        t("staticUI.customerDetail.noPhone")
       )
 
       return
@@ -317,8 +316,8 @@ export default function CustomerDetailScreen({
     } catch {
 
       Alert.alert(
-        "Unable to open WhatsApp",
-        "WhatsApp could not be opened on this device."
+        t("staticUI.customerDetail.whatsappErrorTitle"),
+        t("staticUI.customerDetail.whatsappError")
       )
 
     }
@@ -578,7 +577,7 @@ export default function CustomerDetailScreen({
           />
 
           <Text style={styles.infoText}>
-            Last Visit: {formatDate(lastVisit)}
+            {t("staticUI.customerDetail.lastVisit")} {formatDate(lastVisit)}
           </Text>
 
         </View>
@@ -615,7 +614,7 @@ export default function CustomerDetailScreen({
             />
 
             <Text style={styles.loadingText}>
-              Loading jobs...
+              {t("staticUI.customerDetail.loadingJobs")}
             </Text>
 
           </View>
@@ -631,11 +630,11 @@ export default function CustomerDetailScreen({
             />
 
             <Text style={styles.emptyTitle}>
-              No jobs found
+              {t("staticUI.customerDetail.noJobsTitle")}
             </Text>
 
             <Text style={styles.emptyText}>
-              This customer does not have any jobs yet.
+              {t("staticUI.customerDetail.noJobsDescription")}
             </Text>
 
           </View>
@@ -697,7 +696,7 @@ export default function CustomerDetailScreen({
                         }
                       ]}
                     >
-                      {getStatusLabel(job.status)}
+                      {getStatusLabel(job.status, t)}
                     </Text>
                   </View>
 
@@ -923,60 +922,6 @@ const styles = StyleSheet.create({
 
   jobCountText: {
     color: "#2563EB",
-    fontWeight: "700"
-  },
-
-  jobTopRow: {
-    flexDirection: "row",
-    alignItems: "flex-start"
-  },
-
-  jobDivider: {
-    height: 1,
-    backgroundColor: "#E5E7EB",
-    marginVertical: 14
-  },
-
-  jobDetailRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 14
-  },
-
-  jobDetailItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1
-  },
-
-  jobDetailText: {
-    marginLeft: 6,
-    color: "#6B7280",
-    fontSize: 12
-  },
-
-  jobBottomRow: {
-    flexDirection: "row",
-    alignItems: "center"
-  },
-
-  jobAmountLabel: {
-    fontSize: 11,
-    color: "#6B7280"
-  },
-
-  dueLabel: {
-    backgroundColor: "#FEE2E2",
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    marginLeft: "auto",
-    marginRight: 10
-  },
-
-  dueText: {
-    color: "#DC2626",
-    fontSize: 11,
     fontWeight: "700"
   },
 

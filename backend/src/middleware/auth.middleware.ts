@@ -1,10 +1,10 @@
-import jwt from "jsonwebtoken"
-
 import {
   Request,
   Response,
   NextFunction
 } from "express"
+
+import { verifyToken as verifyJwtToken } from "../utils/jwt"
 
 
 export const verifyToken = (
@@ -34,10 +34,7 @@ export const verifyToken = (
 
   try {
     const decoded =
-      jwt.verify(
-        token,
-        process.env.JWT_SECRET!
-      ) as any
+      verifyJwtToken(token) as any
 
     /*
      * Every authenticated account must have
@@ -83,4 +80,19 @@ export const verifyToken = (
       message: "Invalid token"
     })
   }
+}
+
+export const requireOwner = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if ((req as any).user?.role?.toLowerCase() !== "owner") {
+    return res.status(403).json({
+      success: false,
+      message: "Owner access required"
+    })
+  }
+
+  next()
 }

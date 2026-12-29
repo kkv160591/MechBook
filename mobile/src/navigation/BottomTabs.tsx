@@ -89,14 +89,14 @@ export default function BottomTabs() {
         name="Dashboard"
         component={DashboardScreen}
         options={{
-          tabBarLabel: t("navigation.dashboard") || "Dashboard"
+          tabBarLabel: t("navigation.dashboard")
         }}
       />
       <Tab.Screen
         name="Jobs"
         component={JobsScreen}
         options={{
-          tabBarLabel: t("navigation.jobs") || "Jobs"
+          tabBarLabel: t("navigation.jobs")
         }}
       />
 
@@ -107,14 +107,14 @@ export default function BottomTabs() {
             name="Customers"
             component={CustomersScreen}
             options={{
-              tabBarLabel: t("navigation.customers") || "Customers"
+              tabBarLabel: t("navigation.customers")
             }}
           />
           <Tab.Screen
             name="Inventory"
             component={InventoryScreen}
             options={{
-              tabBarLabel: t("navigation.inventory") || "Inventory"
+              tabBarLabel: t("navigation.inventory")
             }}
           />
         </>
@@ -125,7 +125,7 @@ export default function BottomTabs() {
         name="Settings"
         component={SettingsScreen}
         options={{
-          tabBarLabel: t("navigation.settings") || "Settings"
+          tabBarLabel: t("navigation.settings")
         }}
       />
     </Tab.Navigator>

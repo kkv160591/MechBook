@@ -6,7 +6,8 @@ import {
 } from "../controllers/garage.controller"
 
 import {
-  verifyToken
+  verifyToken,
+  requireOwner
 } from "../middleware/auth.middleware"
 
 import { validateGarageProfile } from "../validators/garage.validation"
@@ -17,12 +18,14 @@ const router =
 router.get(
   "/profile",
   verifyToken,
+  requireOwner,
   getProfile
 )
 
 router.put(
   "/profile",
   verifyToken,
+  requireOwner,
   validateGarageProfile,
   updateProfile
 )

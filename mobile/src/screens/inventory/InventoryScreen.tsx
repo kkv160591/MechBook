@@ -25,20 +25,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import { getInventory } from "../../services/inventoryService";
 import { useTranslation } from "../../context/LanguageContext";
-
-interface InventoryPart {
-  partId?: string;
-  inventoryId?: string;
-  name?: string;
-  sku?: string;
-  category?: string;
-  stock?: number;
-  minStock?: number;
-  sellingPrice?: number;
-  buyingPrice?: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
+import { InventoryPart } from "../../types/inventory";
 
 type StockFilter = "all" | "inStock" | "lowStock";
 
@@ -110,16 +97,11 @@ export default function InventoryScreen() {
             : [];
 
         setParts(inventoryList);
-      } catch (error: any) {
-        console.log(
-          "Inventory load error:",
-          error?.response?.data || error?.message || error
-        );
-
+      } catch {
+        console.error("[Inventory] Failed to load inventory.");
         Alert.alert(
           t("common.errorTitle"),
-          error?.response?.data?.message ||
-            t("inventory.loadError")
+          t("inventory.loadError")
         );
       } finally {
         setLoading(false);

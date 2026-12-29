@@ -76,6 +76,20 @@ aws dynamodb create-table ^
 --region ap-south-1
 
 aws dynamodb create-table ^
+--table-name AuthRateLimits ^
+--attribute-definitions AttributeName=rateLimitKey,AttributeType=S ^
+--key-schema AttributeName=rateLimitKey,KeyType=HASH ^
+--billing-mode PAY_PER_REQUEST ^
+--endpoint-url http://localhost:8000 ^
+--region ap-south-1
+
+aws dynamodb update-time-to-live ^
+--table-name AuthRateLimits ^
+--time-to-live-specification Enabled=true,AttributeName=expiresAt ^
+--endpoint-url http://localhost:8000 ^
+--region ap-south-1
+
+aws dynamodb create-table ^
 --table-name Notifications ^
 --attribute-definitions AttributeName=garageId,AttributeType=S AttributeName=notificationId,AttributeType=S ^
 --key-schema AttributeName=garageId,KeyType=HASH AttributeName=notificationId,KeyType=RANGE ^

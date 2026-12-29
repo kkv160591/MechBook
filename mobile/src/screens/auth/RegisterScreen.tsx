@@ -17,12 +17,12 @@ import { useTranslation } from "../../context/LanguageContext"
 import LanguageSelector from "../../components/LanguageSelector"
 
 const VEHICLE_SPECIALIZATIONS = [
-  { id: "2-Wheeler", label: "2-Wheeler (Bike/Scooter)" },
-  { id: "3-Wheeler", label: "3-Wheeler (Auto/Rickshaw)" },
-  { id: "Car & SUV", label: "Car & SUV" },
-  { id: "Light Commercial", label: "Light Commercial (Pickup/Van)" },
-  { id: "Heavy Commercial", label: "Heavy Commercial (Truck/Bus)" },
-  { id: "Electric Vehicles (EV)", label: "Electric Vehicles (EV)" }
+  { id: "2-Wheeler", labelKey: "garageProfile.vehicles.twoWheeler" },
+  { id: "3-Wheeler", labelKey: "garageProfile.vehicles.threeWheeler" },
+  { id: "Car & SUV", labelKey: "garageProfile.vehicles.carSuv" },
+  { id: "Light Commercial", labelKey: "garageProfile.vehicles.lightCommercial" },
+  { id: "Heavy Commercial", labelKey: "garageProfile.vehicles.heavyCommercial" },
+  { id: "Electric Vehicles (EV)", labelKey: "garageProfile.vehicles.ev" }
 ]
 
 export default function RegisterScreen() {
@@ -41,14 +41,14 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState("")
   const [address1, setAddress1] = useState("")
   const [address2, setAddress2] = useState("")
-  
+
   // Location States
   const [selectedCountryIso, setSelectedCountryIso] = useState("IN")
   const [country, setCountry] = useState("India")
-  
+
   const [selectedStateIso, setSelectedStateIso] = useState("")
   const [state, setState] = useState("")
-  
+
   const [city, setCity] = useState("")
   const [pincode, setPincode] = useState("")
 
@@ -77,7 +77,10 @@ export default function RegisterScreen() {
       if (selectedVehicles.length > 1) {
         setSelectedVehicles(selectedVehicles.filter((v) => v !== type))
       } else {
-        Alert.alert("Notice", "Please select at least one vehicle type.")
+        Alert.alert(
+          t("staticUI.common.noticeTitle"),
+          t("garageProfile.alerts.selectAtLeastOneVehicle")
+        )
       }
     } else {
       setSelectedVehicles([...selectedVehicles, type])
@@ -89,45 +92,49 @@ export default function RegisterScreen() {
     const newErrors: { [key: string]: string } = {}
 
     if (!ownerName.trim()) {
-      newErrors.ownerName = t("register.validation.ownerNameReq") || "Owner name is required"
+      newErrors.ownerName = t("register.validation.ownerNameReq")
     }
 
     if (!phone.trim()) {
-      newErrors.phone = t("register.validation.phoneReq") || "Phone number is required"
-    } else if (phone.trim().length !== 10) {
-      newErrors.phone = t("register.validation.phoneValid") || "Enter a valid phone number"
+      newErrors.phone = t("register.validation.phoneReq")
+    } else if (!/^[6-9]\d{9}$/.test(phone.trim())) {
+      newErrors.phone = t("register.validation.phoneValid")
     }
 
     if (!pin.trim()) {
-      newErrors.pin = t("register.validation.pinReq") || "PIN is required"
+      newErrors.pin = t("register.validation.pinReq")
     } else if (pin.trim().length !== 4) {
-      newErrors.pin = t("register.validation.pinLength") || "PIN must be 4 digits"
+      newErrors.pin = t("register.validation.pinLength")
     }
 
     if (!confirmPin.trim()) {
-      newErrors.confirmPin = t("register.validation.pinReq") || "Confirm PIN is required"
+      newErrors.confirmPin = t("register.validation.pinReq")
     } else if (pin !== confirmPin) {
-      newErrors.confirmPin = t("register.validation.pinMismatch") || "PINs do not match"
+      newErrors.confirmPin = t("register.validation.pinMismatch")
     }
 
     if (!garageName.trim()) {
-      newErrors.garageName = t("register.validation.garageNameReq") || "Garage name is required"
+      newErrors.garageName = t("register.validation.garageNameReq")
     }
 
     if (!address1.trim()) {
-      newErrors.address1 = t("register.validation.addressReq") || "Address is required"
+      newErrors.address1 = t("register.validation.addressReq")
     }
 
     if (!country.trim()) {
-      newErrors.country = t("register.validation.countryReq") || "Country is required"
+      newErrors.country = t("garageProfile.validation.countryReq")
     }
 
     if (!state.trim()) {
-      newErrors.state = t("register.validation.stateReq") || "State is required"
+      newErrors.state = t("garageProfile.validation.stateReq")
     }
 
     if (!city.trim()) {
-      newErrors.city = t("register.validation.cityReq") || "City is required"
+      newErrors.city = t("garageProfile.validation.cityReq")
+    }
+
+    if (pincode.trim() && !/^\d{6}$/.test(pincode.trim())) {
+      newErrors.pincode = t("garageProfile.validation.pincodeValid")
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -159,11 +166,11 @@ export default function RegisterScreen() {
 
       if (response?.success) {
         Alert.alert(
-          t("common.successTitle") || "Success",
-          t("register.success.message") || "Garage registered successfully!",
+          t("common.successTitle") ,
+          t("register.success.message") ,
           [
             {
-              text: t("register.success.loginBtn") || "Login Now",
+              text: t("register.success.loginBtn") ,
               onPress: () => navigation.replace("Login")
             }
           ]
@@ -171,8 +178,8 @@ export default function RegisterScreen() {
       }
     } catch (error: any) {
       Alert.alert(
-        t("register.error.title") || "Registration Failed",
-        error?.response?.data?.message || t("common.somethingWentWrong") || "Something went wrong"
+        t("register.error.title") ,
+        error?.response?.data?.message || t("common.somethingWentWrong")
       )
     } finally {
       setLoading(false)
@@ -206,10 +213,10 @@ export default function RegisterScreen() {
 
         <View style={styles.headerTextContainer}>
           <Text style={styles.heading} numberOfLines={1} adjustsFontSizeToFit>
-            {t("register.title") || "Register Garage"}
+            {t("register.title") }
           </Text>
           <Text style={styles.subHeading} numberOfLines={1}>
-            {t("register.subtitle") || "Create your account"}
+            {t("register.subtitle") }
           </Text>
         </View>
 
@@ -220,11 +227,11 @@ export default function RegisterScreen() {
 
       {/* SECTION 1: OWNER PROFILE */}
       <View style={styles.cardContainer}>
-        <Text style={styles.sectionTitle}>{t("register.ownerProfile") || "Garage Owner Profile"}</Text>
+        <Text style={styles.sectionTitle}>{t("register.ownerProfile") }</Text>
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.ownerName") || "Owner Name"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.ownerName") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={ownerName}
@@ -239,7 +246,7 @@ export default function RegisterScreen() {
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.mobile") || "Mobile Number"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.mobile") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={phone}
@@ -257,7 +264,7 @@ export default function RegisterScreen() {
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.createPin") || "Create 4 Digit PIN"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.createPin") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={pin}
@@ -276,7 +283,7 @@ export default function RegisterScreen() {
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.confirmPin") || "Confirm PIN"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.confirmPin") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={confirmPin}
@@ -296,11 +303,11 @@ export default function RegisterScreen() {
 
       {/* SECTION 2: GARAGE DETAILS */}
       <View style={styles.cardContainer}>
-        <Text style={styles.sectionTitle}>{t("register.garageDetails") || "Garage Details"}</Text>
+        <Text style={styles.sectionTitle}>{t("register.garageDetails") }</Text>
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.garageName") || "Garage Name"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.garageName") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={garageName}
@@ -314,7 +321,7 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.gstNumber") || "GST Number (Optional)"}</Text>
+          <Text style={styles.label}>{t("register.placeholders.gstNumber") }</Text>
           <TextInput
             value={gstNumber}
             onChangeText={setGstNumber}
@@ -323,7 +330,7 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.email") || "Email (Optional)"}</Text>
+          <Text style={styles.label}>{t("register.placeholders.email") }</Text>
           <TextInput
             value={email}
             onChangeText={setEmail}
@@ -336,11 +343,11 @@ export default function RegisterScreen() {
 
       {/* SECTION 3: ADDRESS & LOCATION */}
       <View style={styles.cardContainer}>
-        <Text style={styles.sectionTitle}>{t("register.address") || "Address"}</Text>
+        <Text style={styles.sectionTitle}>{t("register.address") }</Text>
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.address1") || "Address Line 1"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.address1") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={address1}
@@ -354,7 +361,7 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.address2") || "Address Line 2 (Optional)"}</Text>
+          <Text style={styles.label}>{t("register.placeholders.address2") }</Text>
           <TextInput
             value={address2}
             onChangeText={setAddress2}
@@ -364,7 +371,7 @@ export default function RegisterScreen() {
 
         {/* COUNTRY FIELD & INLINE SEARCHABLE DROPDOWN */}
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.country") || "Country"} <Text style={styles.requiredStar}>*</Text></Text>
+          <Text style={styles.label}>{t("register.placeholders.country")} <Text style={styles.requiredStar}>*</Text></Text>
           <TouchableOpacity
             style={styles.dropdownToggle}
             onPress={() => {
@@ -372,7 +379,7 @@ export default function RegisterScreen() {
               setSearchQuery("")
             }}
           >
-            <Text style={styles.dropdownToggleText}>{country || t("register.placeholders.country") || "Country"}</Text>
+            <Text style={styles.dropdownToggleText}>{country || t("register.placeholders.country")}</Text>
             <Ionicons name={activeDropdown === "country" ? "chevron-up" : "chevron-down"} size={18} color="#6B7280" />
           </TouchableOpacity>
 
@@ -380,7 +387,7 @@ export default function RegisterScreen() {
             <View style={styles.inlineDropdownContainer}>
               <TextInput
                 style={styles.dropdownSearchInput}
-                placeholder="Search country..."
+                placeholder={t("garageProfile.placeholders.searchCountry")}
                 placeholderTextColor="#9CA3AF"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -413,7 +420,7 @@ export default function RegisterScreen() {
 
         {/* STATE FIELD & INLINE SEARCHABLE DROPDOWN */}
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.state") || "State"} <Text style={styles.requiredStar}>*</Text></Text>
+          <Text style={styles.label}>{t("register.placeholders.state")} <Text style={styles.requiredStar}>*</Text></Text>
           <TouchableOpacity
             style={[styles.dropdownToggle, errors.state ? styles.inputError : null]}
             onPress={() => {
@@ -422,7 +429,7 @@ export default function RegisterScreen() {
             }}
           >
             <Text style={[styles.dropdownToggleText, !state && { color: "#9CA3AF" }]}>
-              {state || t("register.placeholders.state") || "State"}
+              {state || t("register.placeholders.state")}
             </Text>
             <Ionicons name={activeDropdown === "state" ? "chevron-up" : "chevron-down"} size={18} color="#6B7280" />
           </TouchableOpacity>
@@ -432,7 +439,7 @@ export default function RegisterScreen() {
             <View style={styles.inlineDropdownContainer}>
               <TextInput
                 style={styles.dropdownSearchInput}
-                placeholder="Search state..."
+                placeholder={t("garageProfile.placeholders.searchState")}
                 placeholderTextColor="#9CA3AF"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -463,7 +470,7 @@ export default function RegisterScreen() {
 
         {/* CITY FIELD & INLINE SEARCHABLE DROPDOWN */}
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.city") || "City"} <Text style={styles.requiredStar}>*</Text></Text>
+          <Text style={styles.label}>{t("register.placeholders.city")} <Text style={styles.requiredStar}>*</Text></Text>
           <TouchableOpacity
             style={[styles.dropdownToggle, errors.city ? styles.inputError : null]}
             onPress={() => {
@@ -472,7 +479,7 @@ export default function RegisterScreen() {
             }}
           >
             <Text style={[styles.dropdownToggleText, !city && { color: "#9CA3AF" }]}>
-              {city || t("register.placeholders.city") || "City"}
+              {city || t("register.placeholders.city")}
             </Text>
             <Ionicons name={activeDropdown === "city" ? "chevron-up" : "chevron-down"} size={18} color="#6B7280" />
           </TouchableOpacity>
@@ -482,7 +489,7 @@ export default function RegisterScreen() {
             <View style={styles.inlineDropdownContainer}>
               <TextInput
                 style={styles.dropdownSearchInput}
-                placeholder="Search city..."
+                placeholder={t("garageProfile.placeholders.searchCity")}
                 placeholderTextColor="#9CA3AF"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -510,19 +517,24 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.pincode") || "Pincode"}</Text>
+          <Text style={styles.label}>{t("register.placeholders.pincode") }</Text>
           <TextInput
             value={pincode}
-            onChangeText={setPincode}
+            onChangeText={(value) => {
+              setPincode(value.replace(/[^0-9]/g, ""))
+              clearError("pincode")
+            }}
             keyboardType="numeric"
-            style={styles.input}
+            maxLength={6}
+            style={[styles.input, errors.pincode ? styles.inputError : null]}
           />
+          {errors.pincode ? <Text style={styles.errorText}>{errors.pincode}</Text> : null}
         </View>
       </View>
 
       {/* SECTION 4: VEHICLE SPECIALIZATION */}
       <View style={styles.cardContainer}>
-        <Text style={styles.sectionTitle}>{t("register.vehicleTypes") || "Vehicle Types Supported"}</Text>
+        <Text style={styles.sectionTitle}>{t("register.vehicleTypes") }</Text>
 
         <View style={styles.vehicleRow}>
           {VEHICLE_SPECIALIZATIONS.map((item) => {
@@ -534,14 +546,14 @@ export default function RegisterScreen() {
                 onPress={() => toggleVehicleType(item.id)}
                 activeOpacity={0.7}
               >
-                <Ionicons 
-                  name={isSelected ? "checkbox" : "square-outline"} 
-                  size={16} 
-                  color={isSelected ? "#2563EB" : "#6B7280"} 
+                <Ionicons
+                  name={isSelected ? "checkbox" : "square-outline"}
+                  size={16}
+                  color={isSelected ? "#2563EB" : "#6B7280"}
                   style={{ marginRight: 6 }}
                 />
                 <Text style={[styles.vehicleText, isSelected && styles.vehicleTextSelected]}>
-                  {item.label}
+                  {t(item.labelKey)}
                 </Text>
               </TouchableOpacity>
             )
@@ -549,7 +561,7 @@ export default function RegisterScreen() {
         </View>
 
         <TouchableOpacity style={styles.logoButton} activeOpacity={0.7}>
-          <Text style={styles.logoButtonText}>{t("register.uploadLogo") || "Upload Garage Logo (Optional)"}</Text>
+          <Text style={styles.logoButtonText}>{t("register.uploadLogo") }</Text>
         </TouchableOpacity>
       </View>
 
@@ -562,7 +574,7 @@ export default function RegisterScreen() {
         {loading ? (
           <ActivityIndicator color="white" />
         ) : (
-          <Text style={styles.buttonText}>{t("register.submitBtn") || "Create Garage Account"}</Text>
+          <Text style={styles.buttonText}>{t("register.submitBtn") }</Text>
         )}
       </TouchableOpacity>
 

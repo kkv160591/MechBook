@@ -37,14 +37,14 @@ export default function LanguageScreen() {
       })
 
       Alert.alert(
-        t("common.successTitle") || "Success",
-        t("settings.languageUpdated") || "Language updated"
+        t("common.successTitle") ,
+        t("settings.languageUpdated")
       )
-    } catch (error) {
-      console.log("Error updating language settings:", error)
+    } catch {
+      console.error("[LanguageSettings] Failed to update language.")
       Alert.alert(
-        t("common.errorTitle") || "Error",
-        t("settings.failedToUpdate") || "Failed to update language"
+        t("common.errorTitle") ,
+        t("settings.failedToUpdate")
       )
     }
   }
@@ -61,10 +61,10 @@ export default function LanguageScreen() {
       </TouchableOpacity>
       <View style={styles.headerTextContainer}>
         <Text style={styles.heading}>
-          {t("settings.chooseLanguage") || "Choose Language"}
+          {t("settings.chooseLanguage") }
         </Text>
         <Text style={styles.subHeading}>
-          {t("settings.selectLanguageSub") || "Select your preferred app language"}
+          {t("settings.selectLanguageSub") }
         </Text>
       </View>
     </View>

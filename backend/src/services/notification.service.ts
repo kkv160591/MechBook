@@ -242,33 +242,23 @@ const normalizeSettings = (
 const getNotificationSettings = async (
   garageId: string
 ): Promise<NotificationSettings> => {
-  try {
-    const result = await db.send(
-      new GetItemCommand({
-        TableName: SETTINGS_TABLE,
+  const result = await db.send(
+    new GetItemCommand({
+      TableName: SETTINGS_TABLE,
+      Key: marshall({
+        garageId,
+        settingType: "NOTIFICATIONS",
+      }),
+    })
+  )
 
-        Key: marshall({
-          garageId,
-          settingType: "NOTIFICATIONS",
-        }),
-      })
-    )
-
-    if (!result.Item) {
-      return DEFAULT_SETTINGS
-    }
-
-    return normalizeSettings(
-      unmarshall(result.Item)
-    )
-  } catch (error) {
-    console.error(
-      "GET NOTIFICATION SETTINGS ERROR:",
-      error
-    )
-
+  if (!result.Item) {
     return DEFAULT_SETTINGS
   }
+
+  return normalizeSettings(
+    unmarshall(result.Item)
+  )
 }
 
 // ============================================================
@@ -696,7 +686,6 @@ export const handleJobCompleted =
     garageId: string,
     job: any
   ) => {
-    console.log("job =>", job);
     try {
       // Immediate owner in-app notification
       await createJobCompletedNotification(

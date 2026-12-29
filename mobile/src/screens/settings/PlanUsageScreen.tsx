@@ -41,8 +41,8 @@ type PlanKey =
 
 type Plan = {
   key: PlanKey
-  name: string
-  description: string
+  nameKey: string
+  descriptionKey: string
   monthly: number
   annual: number
   jobs: number | string
@@ -65,8 +65,8 @@ type Booster = {
 const PLANS: Record<PlanKey, Plan> = {
   free: {
     key: "free",
-    name: "Free",
-    description: "Perfect for getting started",
+    nameKey: "staticUI.planCatalog.names.free",
+    descriptionKey: "staticUI.planCatalog.descriptions.free",
     monthly: 0,
     annual: 0,
     jobs: 20,
@@ -75,8 +75,8 @@ const PLANS: Record<PlanKey, Plan> = {
   },
   basic: {
     key: "basic",
-    name: "Basic",
-    description: "For growing garages",
+    nameKey: "staticUI.planCatalog.names.basic",
+    descriptionKey: "staticUI.planCatalog.descriptions.basic",
     monthly: 299,
     annual: 199,
     jobs: 100,
@@ -85,8 +85,8 @@ const PLANS: Record<PlanKey, Plan> = {
   },
   growth: {
     key: "growth",
-    name: "Growth",
-    description: "For busy professional garages",
+    nameKey: "staticUI.planCatalog.names.growth",
+    descriptionKey: "staticUI.planCatalog.descriptions.growth",
     monthly: 549,
     annual: 399,
     jobs: 250,
@@ -95,8 +95,8 @@ const PLANS: Record<PlanKey, Plan> = {
   },
   corporate: {
     key: "corporate",
-    name: "Corporate",
-    description: "For large garage operations",
+    nameKey: "staticUI.planCatalog.names.corporate",
+    descriptionKey: "staticUI.planCatalog.descriptions.corporate",
     monthly: 899,
     annual: 629,
     jobs: "Unlimited",
@@ -110,113 +110,139 @@ const PLANS: Record<PlanKey, Plan> = {
  */
 const FEATURES = [
   {
-    name: "Jobs per month",
+    nameKey: "staticUI.planCatalog.features.jobsPerMonth",
     free: "20",
     basic: "100",
     growth: "250",
-    corporate: "Unlimited"
+    corporate: "unlimited"
   },
   {
-    name: "Workers / Logins",
-    free: "1 Owner",
+    nameKey: "staticUI.planCatalog.features.workersLogins",
+    free: "oneOwner",
     basic: "3",
     growth: "6",
-    corporate: "Unlimited"
+    corporate: "unlimited"
   },
   {
-    name: "Job Card & History",
-    free: "✓",
-    basic: "✓",
-    growth: "✓",
-    corporate: "✓"
+    nameKey: "staticUI.planCatalog.features.jobCardHistory",
+    free: "included",
+    basic: "included",
+    growth: "included",
+    corporate: "included"
   },
   {
-    name: "Customer Database",
-    free: "✓",
-    basic: "✓",
-    growth: "✓",
-    corporate: "✓"
+    nameKey: "staticUI.planCatalog.features.customerDatabase",
+    free: "included",
+    basic: "included",
+    growth: "included",
+    corporate: "included"
   },
   {
-    name: "Inventory Management",
-    free: "Basic",
-    basic: "Full",
-    growth: "Full",
-    corporate: "Full"
+    nameKey: "staticUI.planCatalog.features.inventoryManagement",
+    free: "basic",
+    basic: "full",
+    growth: "full",
+    corporate: "full"
   },
   {
-    name: "GST Invoicing",
-    free: "—",
-    basic: "✓",
-    growth: "✓",
-    corporate: "✓"
+    nameKey: "staticUI.planCatalog.features.gstInvoicing",
+    free: "notIncluded",
+    basic: "included",
+    growth: "included",
+    corporate: "included"
   },
   {
-    name: "PDF Invoice Share",
-    free: "—",
-    basic: "✓",
-    growth: "✓",
-    corporate: "✓"
+    nameKey: "staticUI.planCatalog.features.pdfInvoiceShare",
+    free: "notIncluded",
+    basic: "included",
+    growth: "included",
+    corporate: "included"
   },
   {
-    name: "Reports & Analytics",
-    free: "Basic",
-    basic: "Standard",
-    growth: "Advanced",
-    corporate: "Advanced"
+    nameKey: "staticUI.planCatalog.features.reportsAnalytics",
+    free: "basic",
+    basic: "standard",
+    growth: "advanced",
+    corporate: "advanced"
   },
   {
-    name: "Data Backup",
-    free: "Manual",
-    basic: "Daily",
-    growth: "Daily",
-    corporate: "Real-time"
+    nameKey: "staticUI.planCatalog.features.dataBackup",
+    free: "manual",
+    basic: "daily",
+    growth: "daily",
+    corporate: "realTime"
   },
   {
-    name: "Priority Support",
-    free: "—",
-    basic: "—",
-    growth: "✓",
-    corporate: "✓"
+    nameKey: "staticUI.planCatalog.features.prioritySupport",
+    free: "notIncluded",
+    basic: "notIncluded",
+    growth: "included",
+    corporate: "included"
   }
 ] as const
+
+type FeatureValue =
+  (typeof FEATURES)[number][PlanKey]
 
 /*
  * HELPER UTILITIES
  */
-const boosterTitle = (code: string) => {
+const boosterTitleKey = (code: string) => {
   switch (code) {
     case "MINI_BOOST":
-      return "Mini Boost"
+      return "staticUI.planCatalog.boosters.mini"
     case "STANDARD_BOOST":
-      return "Standard Boost"
+      return "staticUI.planCatalog.boosters.standard"
     case "BIG_BOOST":
-      return "Big Boost"
+      return "staticUI.planCatalog.boosters.big"
     default:
-      return code
+      return "staticUI.planCatalog.boosters.additional"
   }
 }
 
-const boosterBestFor = (code: string) => {
+const boosterBestForKey = (code: string) => {
   switch (code) {
     case "MINI_BOOST":
-      return "Free plan overflow"
+      return "staticUI.planCatalog.boosterBestFor.free"
     case "STANDARD_BOOST":
-      return "Basic plan users"
+      return "staticUI.planCatalog.boosterBestFor.basic"
     case "BIG_BOOST":
-      return "Growth plan users"
+      return "staticUI.planCatalog.boosterBestFor.growth"
     default:
-      return "Additional jobs"
+      return "staticUI.planCatalog.boosterBestFor.additional"
   }
 }
 
-const boosterCost = (jobs: number, price: number) => {
+const localizedFeatureValue = (
+  value: FeatureValue,
+  t: (keyPath: string) => string
+) => {
+  if (/^\d+$/.test(value)) return value
+
+  switch (value) {
+    case "unlimited":
+      return t("staticUI.planCatalog.values.unlimited")
+    case "oneOwner":
+      return `1 ${t("staticUI.planCatalog.values.owner")}`
+    case "included":
+      return "✓"
+    case "notIncluded":
+      return "—"
+    default:
+      return t(`staticUI.planCatalog.values.${value}`)
+  }
+}
+
+const boosterCost = (jobs: number, price: number, perJob: string) => {
   if (!jobs) return ""
-  return `₹${(price / jobs).toFixed(2)}/job`
+  return `₹${(price / jobs).toFixed(2)}${perJob}`
 }
 
 const normalizePlanKey = (value?: string | null): PlanKey => {
-  const normalized = String(value ?? "").toLowerCase().trim()
+  const normalized = String(value ?? "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+plan$/, "")
   if (
     normalized === "free" ||
     normalized === "basic" ||
@@ -236,7 +262,7 @@ const normalizeBillingCycle = (value?: string | null): BillingCycle | null => {
 }
 
 export default function PlanUsageScreen() {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
 
   const [plan, setPlan] = useState<PlanUsageResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -266,8 +292,8 @@ export default function PlanUsageScreen() {
       if (backendCycle) {
         setBillingCycle(backendCycle)
       }
-    } catch (error) {
-      console.log("Failed to load subscription:", error)
+    } catch {
+      console.error("[PlanUsage] Failed to load subscription.")
       setLoadError(true)
       setPlan(null)
     } finally {
@@ -289,7 +315,7 @@ export default function PlanUsageScreen() {
   )
 
   const currentPlan = PLANS[currentPlanKey]
-  const currentPlanName = plan?.planName || currentPlan.name
+  const currentPlanName = t(currentPlan.nameKey)
   const currentBillingCycle = normalizeBillingCycle(plan?.billingCycle) || billingCycle
 
   const getDaysRemaining = (renewalDate?: string | null): number | null => {
@@ -305,7 +331,7 @@ export default function PlanUsageScreen() {
     if (!date) return "—"
     const parsed = new Date(date)
     if (Number.isNaN(parsed.getTime())) return "—"
-    return parsed.toLocaleDateString(undefined, {
+    return parsed.toLocaleDateString(`${language}-IN`, {
       day: "2-digit",
       month: "short",
       year: "numeric"
@@ -349,6 +375,16 @@ export default function PlanUsageScreen() {
           0
         )
 
+  const totalJobsAvailableLabel =
+    totalJobsAvailable === "Unlimited"
+      ? t("jobs.unlimited")
+      : totalJobsAvailable
+
+  const jobsRemainingLabel =
+    jobsRemaining === "Unlimited"
+      ? t("jobs.unlimited")
+      : jobsRemaining
+
   const isNearLimit = jobsLimit !== "Unlimited" && usagePercentage >= 80
   const isLimitReached = jobsLimit !== "Unlimited" && jobsUsed >= Number(jobsLimit)
 
@@ -376,10 +412,15 @@ export default function PlanUsageScreen() {
 
     const confirmationMessage =
       selectedPlan.key === "free"
-        ? t("plan.confirmFree") || "Your account will be moved to the Free plan."
+        ? t("plan.confirmFree")
         : billingCycle === "monthly"
-        ? `Continue with ${selectedPlan.name} at ₹${monthlyPrice}/month?`
-        : `Continue with ${selectedPlan.name} for ₹${annualPrice}/year (₹${annualMonthlyEquivalent}/month equivalent)?`
+        ? t("staticUI.planCatalog.confirmMonthly")
+            .replace("{plan}", t(selectedPlan.nameKey))
+            .replace("{price}", String(monthlyPrice))
+        : t("staticUI.planCatalog.confirmAnnual")
+            .replace("{plan}", t(selectedPlan.nameKey))
+            .replace("{annualPrice}", String(annualPrice))
+            .replace("{monthlyPrice}", String(annualMonthlyEquivalent))
 
     const continueUpgrade = async () => {
       try {
@@ -389,14 +430,14 @@ export default function PlanUsageScreen() {
         if (!result?.paymentRequired) {
           await loadPlan()
           Alert.alert(
-            t("common.successTitle") || "Plan updated",
-            `${selectedPlan.name} ${t("plan.planNowActive") || "plan is now active."}`
+            t("common.successTitle") ,
+            `${t(selectedPlan.nameKey)} ${t("plan.planNowActive") }`
           )
           return
         }
 
         if (!result?.payment) {
-          throw new Error("Payment order was not created by the server.")
+          throw new Error(t("plan.paymentFailed"))
         }
 
         const paymentResult = await openRazorpayCheckout(result.payment)
@@ -406,7 +447,7 @@ export default function PlanUsageScreen() {
           !paymentResult?.razorpay_order_id ||
           !paymentResult?.razorpay_signature
         ) {
-          throw new Error("Razorpay returned incomplete payment information.")
+          throw new Error(t("plan.paymentFailed"))
         }
 
         let verification
@@ -424,20 +465,17 @@ export default function PlanUsageScreen() {
 
           if (!paymentVerified) {
             throw new Error(
-              verification.message || "Payment verification is not yet confirmed."
+              verification.message || t("staticUI.plan.paymentPending")
             )
           }
-        } catch (verificationError) {
-          console.error(
-            "Plan payment verification pending:",
-            verificationError
-          )
+        } catch {
+          console.error("[PlanUsage] Plan payment verification is pending.")
 
           await loadPlan(true)
 
           Alert.alert(
-            "Payment verification pending",
-            "We couldn't confirm your payment right now. Your payment may still be processed. Please refresh your plan status shortly."
+            t("staticUI.plan.paymentPending"),
+            t("staticUI.plan.paymentPendingMessage")
           )
 
           return
@@ -445,19 +483,19 @@ export default function PlanUsageScreen() {
 
         await loadPlan()
         Alert.alert(
-          t("common.successTitle") || "Payment successful",
-          `${selectedPlan.name} ${t("plan.planNowActive") || "plan is now active."}`
+          t("common.successTitle") ,
+          `${t(selectedPlan.nameKey)} ${t("plan.planNowActive") }`
         )
       } catch (error: any) {
         if (error?.code === "PAYMENT_CANCELLED") {
           Alert.alert(
-            t("common.errorTitle") || "Payment cancelled",
-            t("plan.planNotChanged") || "Your plan was not changed."
+            t("common.errorTitle") ,
+            t("plan.planNotChanged")
           )
         } else {
           Alert.alert(
-            t("common.errorTitle") || "Payment unsuccessful",
-            error?.message || t("plan.paymentFailed") || "We could not complete your payment. Please try again."
+            t("common.errorTitle") ,
+            error?.message || t("plan.paymentFailed")
           )
         }
       } finally {
@@ -473,12 +511,12 @@ export default function PlanUsageScreen() {
 
     Alert.alert(
       selectedPlan.key === "free"
-        ? t("plan.switchToFree") || "Switch to Free"
-        : `${t("plan.upgradeTo") || "Upgrade to"} ${selectedPlan.name}`,
+        ? t("plan.switchToFree")
+        : `${t("plan.upgradeTo") } ${t(selectedPlan.nameKey)}`,
       confirmationMessage,
       [
-        { text: t("common.cancel") || "Cancel", style: "cancel" },
-        { text: t("common.continue") || "Continue", onPress: () => void continueUpgrade() }
+        { text: t("common.cancel") , style: "cancel" },
+        { text: t("common.continue") , onPress: () => void continueUpgrade() }
       ]
     )
   }
@@ -488,7 +526,9 @@ export default function PlanUsageScreen() {
    */
   const handleBooster = (booster: Booster) => {
     if (buyingBooster || changingPlan) return
-    const confirmationMessage = `Add ${booster.jobs} jobs for ₹${booster.price}?`
+    const confirmationMessage = t("staticUI.planCatalog.confirmBooster")
+      .replace("{jobs}", String(booster.jobs))
+      .replace("{price}", String(booster.price))
 
     const continueBooster = async () => {
       try {
@@ -498,14 +538,14 @@ export default function PlanUsageScreen() {
         if (!result?.paymentRequired) {
           await loadPlan()
           Alert.alert(
-            t("common.successTitle") || "Booster added",
-            `${booster.jobs} ${t("plan.additionalJobsAdded") || "additional jobs have been added."}`
+            t("common.successTitle") ,
+            `${booster.jobs} ${t("plan.additionalJobsAdded") }`
           )
           return
         }
 
         if (!result?.payment) {
-          throw new Error("Booster payment order was not created by the server.")
+          throw new Error(t("plan.boosterFailed"))
         }
 
         const paymentResult = await openRazorpayCheckout(result.payment)
@@ -515,7 +555,7 @@ export default function PlanUsageScreen() {
           !paymentResult?.razorpay_order_id ||
           !paymentResult?.razorpay_signature
         ) {
-          throw new Error("Razorpay returned incomplete payment information.")
+          throw new Error(t("plan.boosterFailed"))
         }
 
         let verification
@@ -533,20 +573,17 @@ export default function PlanUsageScreen() {
 
           if (!paymentVerified) {
             throw new Error(
-              verification.message || "Payment verification is not yet confirmed."
+              verification.message || t("staticUI.plan.paymentPending")
             )
           }
-        } catch (verificationError) {
-          console.error(
-            "Booster payment verification pending:",
-            verificationError
-          )
+        } catch {
+          console.error("[PlanUsage] Booster payment verification is pending.")
 
           await loadPlan(true)
 
           Alert.alert(
-            "Payment verification pending",
-            "We couldn't confirm your payment right now. Your payment may still be processed. Please refresh your plan status shortly."
+            t("staticUI.plan.paymentPending"),
+            t("staticUI.plan.paymentPendingMessage")
           )
 
           return
@@ -554,19 +591,19 @@ export default function PlanUsageScreen() {
 
         await loadPlan()
         Alert.alert(
-          t("common.successTitle") || "Payment successful",
-          `${booster.jobs} ${t("plan.additionalJobsAdded") || "additional jobs have been added."}`
+          t("common.successTitle") ,
+          `${booster.jobs} ${t("plan.additionalJobsAdded") }`
         )
       } catch (error: any) {
         if (error?.code === "PAYMENT_CANCELLED") {
           Alert.alert(
-            t("common.errorTitle") || "Payment cancelled",
-            t("plan.boosterNotAdded") || "The booster was not added."
+            t("common.errorTitle") ,
+            t("plan.boosterNotAdded")
           )
         } else {
           Alert.alert(
-            t("common.errorTitle") || "Payment unsuccessful",
-            error?.message || t("plan.boosterFailed") || "We could not complete the booster purchase."
+            t("common.errorTitle") ,
+            error?.message || t("plan.boosterFailed")
           )
         }
       } finally {
@@ -580,9 +617,9 @@ export default function PlanUsageScreen() {
       return
     }
 
-    Alert.alert(booster.title, confirmationMessage, [
-      { text: t("common.cancel") || "Cancel", style: "cancel" },
-      { text: t("common.continue") || "Continue", onPress: () => void continueBooster() }
+    Alert.alert(t(booster.title), confirmationMessage, [
+      { text: t("common.cancel") , style: "cancel" },
+      { text: t("common.continue") , onPress: () => void continueBooster() }
     ])
   }
 
@@ -592,7 +629,7 @@ export default function PlanUsageScreen() {
         <MaterialIcons name="workspace-premium" size={40} color="#2563EB" />
         <ActivityIndicator size="small" color="#2563EB" style={{ marginTop: 14 }} />
         <Text style={styles.loadingText}>
-          {t("plan.loading") || "Loading subscription..."}
+          {t("plan.loading") }
         </Text>
       </View>
     )
@@ -607,9 +644,9 @@ export default function PlanUsageScreen() {
       {/* HEADER */}
       <View style={styles.pageHeader}>
         <View>
-          <Text style={styles.pageTitle}>{t("plan.title") || "Plan & Usage"}</Text>
+          <Text style={styles.pageTitle}>{t("plan.title") }</Text>
           <Text style={styles.pageSubtitle}>
-            {t("plan.subtitle") || "Manage your subscription, billing and job usage"}
+            {t("plan.subtitle") }
           </Text>
         </View>
 
@@ -622,8 +659,8 @@ export default function PlanUsageScreen() {
             <MaterialIcons name="refresh" size={18} color="#2563EB" />
             <Text style={styles.retryText}>
               {refreshing
-                ? t("common.refreshing") || "Refreshing..."
-                : t("common.retry") || "Retry"}
+                ? t("common.refreshing")
+                : t("common.retry") }
             </Text>
           </TouchableOpacity>
         )}
@@ -638,38 +675,38 @@ export default function PlanUsageScreen() {
 
           <View style={styles.currentPlanInfo}>
             <Text style={styles.currentPlanLabel}>
-              {t("plan.currentPlan") || "CURRENT PLAN"}
+              {t("plan.currentPlan") }
             </Text>
             <Text style={styles.currentPlanName}>{currentPlanName}</Text>
           </View>
 
           <View style={styles.activeBadge}>
             <View style={styles.activeDot} />
-            <Text style={styles.activeText}>{t("plan.active") || "ACTIVE"}</Text>
+            <Text style={styles.activeText}>{t("plan.active") }</Text>
           </View>
         </View>
 
         <View style={styles.compactDetailsRow}>
           <View style={styles.compactDetail}>
-            <Text style={styles.compactDetailLabel}>{t("plan.billing") || "Billing"}</Text>
+            <Text style={styles.compactDetailLabel}>{t("plan.billing") }</Text>
             <Text style={styles.compactDetailValue}>
               {currentPlan.monthly === 0
-                ? t("plan.free") || "Free"
+                ? t("plan.free")
                 : currentBillingCycle === "annual"
-                ? `₹${currentPlan.annual}/mo`
-                : `₹${currentPlan.monthly}/mo`}
+                ? `₹${currentPlan.annual}${t("plan.perMonth")}`
+                : `₹${currentPlan.monthly}${t("plan.perMonth")}`}
             </Text>
           </View>
 
           <View style={styles.compactDetail}>
-            <Text style={styles.compactDetailLabel}>{t("plan.renewal") || "Renewal"}</Text>
+            <Text style={styles.compactDetailLabel}>{t("plan.renewal") }</Text>
             <Text style={styles.compactDetailValue}>
               {formatRenewalDate(plan?.renewalDate)}
             </Text>
           </View>
 
           <View style={styles.compactDetail}>
-            <Text style={styles.compactDetailLabel}>{t("plan.daysLeft") || "Days left"}</Text>
+            <Text style={styles.compactDetailLabel}>{t("plan.daysLeft") }</Text>
             <Text
               style={[
                 styles.compactDetailValue,
@@ -687,10 +724,10 @@ export default function PlanUsageScreen() {
             <MaterialIcons name="bolt" size={18} color="#FBBF24" />
             <View style={styles.compactBoosterInfo}>
               <Text style={styles.compactBoosterTitle}>
-                {boosterTitle(plan.lastBoosterCode)}
+                {t(boosterTitleKey(plan.lastBoosterCode))}
               </Text>
               <Text style={styles.compactBoosterJobs}>
-                +{plan.lastBoosterJobs ?? 0} {t("plan.jobs") || "jobs"}
+                +{plan.lastBoosterJobs ?? 0} {t("plan.jobs") }
               </Text>
             </View>
             <Text style={styles.compactBoosterDate}>
@@ -702,13 +739,13 @@ export default function PlanUsageScreen() {
         {/* USAGE METRICS */}
         <View style={styles.compactUsageHeader}>
           <Text style={styles.compactUsageTitle}>
-            {t("plan.jobsUsed") || "Jobs used"}
+            {t("plan.jobsUsed") }
           </Text>
           <Text style={styles.compactUsageNumber}>
             {jobsUsed}
             <Text style={styles.compactUsageLimit}>
               {" / "}
-              {totalJobsAvailable}
+              {totalJobsAvailableLabel}
             </Text>
           </Text>
         </View>
@@ -732,7 +769,9 @@ export default function PlanUsageScreen() {
             </View>
 
             <View style={styles.compactUsageFooter}>
-              <Text style={styles.compactUsagePercent}>{usagePercentage}% used</Text>
+              <Text style={styles.compactUsagePercent}>
+                {usagePercentage}{t("staticUI.common.percentUsed")}
+              </Text>
               <Text
                 style={[
                   styles.compactRemaining,
@@ -740,8 +779,8 @@ export default function PlanUsageScreen() {
                 ]}
               >
                 {isLimitReached
-                  ? t("plan.limitReached") || "Limit reached"
-                  : `${jobsRemaining} ${t("plan.remaining") || "remaining"}`}
+                  ? t("plan.limitReached")
+                  : `${jobsRemainingLabel} ${t("plan.remaining") }`}
               </Text>
             </View>
           </>
@@ -751,10 +790,10 @@ export default function PlanUsageScreen() {
       {/* BILLING TOGGLE */}
       <View style={styles.billingSection}>
         <Text style={styles.sectionTitle}>
-          {t("plan.choosePlan") || "Choose your plan"}
+          {t("plan.choosePlan") }
         </Text>
         <Text style={styles.sectionSubtitle}>
-          {t("plan.upgradeSubtitle") || "Upgrade whenever your garage grows"}
+          {t("plan.upgradeSubtitle") }
         </Text>
 
         <View style={styles.billingToggle}>
@@ -772,7 +811,7 @@ export default function PlanUsageScreen() {
                 billingCycle === "monthly" && styles.billingTextActive
               ]}
             >
-              {t("plan.monthly") || "Monthly"}
+              {t("plan.monthly") }
             </Text>
           </TouchableOpacity>
 
@@ -790,10 +829,10 @@ export default function PlanUsageScreen() {
                 billingCycle === "annual" && styles.billingTextActive
               ]}
             >
-              {t("plan.annual") || "Annual"}
+              {t("plan.annual") }
             </Text>
             <View style={styles.saveBadge}>
-              <Text style={styles.saveBadgeText}>{t("plan.save") || "SAVE"}</Text>
+              <Text style={styles.saveBadgeText}>{t("plan.save") }</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -818,35 +857,35 @@ export default function PlanUsageScreen() {
             {item.popular && (
               <View style={styles.popularBadge}>
                 <Text style={styles.popularBadgeText}>
-                  {t("plan.mostPopular") || "MOST POPULAR"}
+                  {t("plan.mostPopular") }
                 </Text>
               </View>
             )}
 
             <View style={styles.planOptionHeader}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.planOptionName}>{item.name}</Text>
-                <Text style={styles.planDescription}>{item.description}</Text>
+                <Text style={styles.planOptionName}>{t(item.nameKey)}</Text>
+                <Text style={styles.planDescription}>{t(item.descriptionKey)}</Text>
               </View>
 
               {isCurrent && (
                 <View style={styles.selectedBadge}>
                   <MaterialIcons name="check-circle" size={20} color="#16A34A" />
-                  <Text style={styles.selectedText}>{t("plan.current") || "Current"}</Text>
+                  <Text style={styles.selectedText}>{t("plan.current") }</Text>
                 </View>
               )}
             </View>
 
             {item.key === "free" ? (
               <View style={styles.priceBlock}>
-                <Text style={styles.freePrice}>{t("plan.free") || "Free"}</Text>
+                <Text style={styles.freePrice}>{t("plan.free") }</Text>
               </View>
             ) : billingCycle === "monthly" ? (
               <View style={styles.priceBlock}>
                 <View style={styles.priceRow}>
                   <Text style={styles.currency}>₹</Text>
                   <Text style={styles.price}>{monthlyPrice}</Text>
-                  <Text style={styles.pricePeriod}>{t("plan.perMonth") || "/month"}</Text>
+                  <Text style={styles.pricePeriod}>{t("plan.perMonth") }</Text>
                 </View>
               </View>
             ) : (
@@ -854,15 +893,15 @@ export default function PlanUsageScreen() {
                 <View style={styles.priceRow}>
                   <Text style={styles.currency}>₹</Text>
                   <Text style={styles.price}>{annualMonthlyEquivalent}</Text>
-                  <Text style={styles.pricePeriod}>{t("plan.perMonth") || "/month"}</Text>
+                  <Text style={styles.pricePeriod}>{t("plan.perMonth") }</Text>
                 </View>
 
                 <View style={styles.annualTotalRow}>
                   <Text style={styles.annualTotalLabel}>
-                    {t("plan.billedAnnually") || "Billed annually:"}
+                    {t("plan.billedAnnually") }
                   </Text>
                   <Text style={styles.annualTotalPrice}>
-                    ₹{annualPrice}{t("plan.perYear") || "/year"}
+                    ₹{annualPrice}{t("plan.perYear") }
                   </Text>
                 </View>
               </View>
@@ -872,14 +911,18 @@ export default function PlanUsageScreen() {
               <View style={styles.planSummaryItem}>
                 <MaterialIcons name="work-outline" size={18} color="#2563EB" />
                 <Text style={styles.summaryText}>
-                  {item.jobs} {t("plan.jobs") || "jobs"}
+                  {typeof item.jobs === "string"
+                    ? t("staticUI.planCatalog.values.unlimited")
+                    : item.jobs} {t("plan.jobs") }
                 </Text>
               </View>
 
               <View style={styles.planSummaryItem}>
                 <MaterialIcons name="people-outline" size={18} color="#2563EB" />
                 <Text style={styles.summaryText}>
-                  {item.workers} {t("plan.workers") || "workers"}
+                  {typeof item.workers === "string"
+                    ? t("staticUI.planCatalog.values.unlimited")
+                    : item.workers} {t("plan.workers") }
                 </Text>
               </View>
             </View>
@@ -901,12 +944,12 @@ export default function PlanUsageScreen() {
                   ]}
                 >
                   {changingPlan
-                    ? t("common.processing") || "Processing..."
+                    ? t("common.processing")
                     : item.key === "free"
-                    ? t("plan.switchToFree") || "Switch to Free"
+                    ? t("plan.switchToFree")
                     : billingCycle === "annual"
-                    ? `${t("plan.upgradeTo") || "Upgrade to"} · ₹${annualPrice}${t("plan.perYear") || "/year"}`
-                    : `${t("plan.upgradeTo") || "Upgrade to"} ${item.name}`}
+                    ? `${t("plan.upgradeTo") } · ₹${annualPrice}${t("plan.perYear") }`
+                    : `${t("plan.upgradeTo") } ${t(item.nameKey)}`}
                 </Text>
 
                 {!changingPlan && (
@@ -931,10 +974,10 @@ export default function PlanUsageScreen() {
           <MaterialIcons name="compare" size={22} color="#2563EB" />
           <View>
             <Text style={styles.featureToggleTitle}>
-              {t("plan.compareFeatures") || "Compare all features"}
+              {t("plan.compareFeatures") }
             </Text>
             <Text style={styles.featureToggleSubtitle}>
-              {t("plan.currentPlanFeatures") || "Features included in your current plan"}
+              {t("plan.currentPlanFeatures") }
             </Text>
           </View>
         </View>
@@ -949,19 +992,21 @@ export default function PlanUsageScreen() {
       {showFeatures && (
         <View style={styles.featureCard}>
           <View style={styles.featurePlanHeader}>
-            <Text style={styles.featurePlanHeaderTitle}>{currentPlan.name}</Text>
+            <Text style={styles.featurePlanHeaderTitle}>{t(currentPlan.nameKey)}</Text>
             <Text style={styles.featurePlanHeaderText}>
-              {t("plan.currentPlan") || "CURRENT PLAN"}
+              {t("plan.currentPlan") }
             </Text>
           </View>
 
           {FEATURES.map((feature, index) => (
             <View
-              key={feature.name}
+              key={feature.nameKey}
               style={[styles.featureRow, index !== 0 && styles.featureBorder]}
             >
-              <Text style={styles.featureName}>{feature.name}</Text>
-              <Text style={styles.featureValue}>{feature[currentPlanKey]}</Text>
+              <Text style={styles.featureName}>{t(feature.nameKey)}</Text>
+              <Text style={styles.featureValue}>
+                {localizedFeatureValue(feature[currentPlanKey], t)}
+              </Text>
             </View>
           ))}
         </View>
@@ -970,17 +1015,17 @@ export default function PlanUsageScreen() {
       {/* BOOSTERS */}
       <View style={styles.boosterSectionHeader}>
         <Text style={styles.sectionTitle}>
-          {t("plan.extraJobs") || "Need extra jobs?"}
+          {t("plan.extraJobs") }
         </Text>
         <Text style={styles.sectionSubtitle}>
-          {t("plan.oneTimeTopup") || "One-time job top-ups"}
+          {t("plan.oneTimeTopup") }
         </Text>
       </View>
 
       <View style={styles.boosterInfo}>
         <MaterialIcons name="info-outline" size={19} color="#2563EB" />
         <Text style={styles.boosterInfoText}>
-          {t("plan.boosterWarning") || "Booster jobs are valid only for the current billing month and do not carry over."}
+          {t("plan.boosterWarning") }
         </Text>
       </View>
 
@@ -991,19 +1036,19 @@ export default function PlanUsageScreen() {
           </View>
 
           <View style={styles.boosterInfoColumn}>
-            <Text style={styles.boosterTitle}>{boosterTitle(booster.code)}</Text>
+            <Text style={styles.boosterTitle}>{t(boosterTitleKey(booster.code))}</Text>
             <Text style={styles.boosterJobs}>
-              +{booster.jobs} {t("plan.jobs") || "jobs"}
+              +{booster.jobs} {t("plan.jobs") }
             </Text>
             <Text style={styles.boosterBestFor}>
-              {t("plan.bestFor") || "Best for:"} {boosterBestFor(booster.code)}
+              {t("plan.bestFor") } {t(boosterBestForKey(booster.code))}
             </Text>
           </View>
 
           <View style={styles.boosterRight}>
             <Text style={styles.boosterPrice}>₹{booster.price}</Text>
             <Text style={styles.boosterCost}>
-              {boosterCost(booster.jobs, booster.price)}
+              {boosterCost(booster.jobs, booster.price, t("staticUI.planCatalog.perJob"))}
             </Text>
 
             <TouchableOpacity
@@ -1015,16 +1060,16 @@ export default function PlanUsageScreen() {
               onPress={() =>
                 handleBooster({
                   code: booster.code,
-                  title: boosterTitle(booster.code),
+                  title: boosterTitleKey(booster.code),
                   jobs: booster.jobs,
                   price: booster.price,
-                  cost: boosterCost(booster.jobs, booster.price),
-                  bestFor: boosterBestFor(booster.code)
+                  cost: boosterCost(booster.jobs, booster.price, t("staticUI.planCatalog.perJob")),
+                  bestFor: t(boosterBestForKey(booster.code))
                 })
               }
             >
               <Text style={styles.boosterBuyText}>
-                {buyingBooster ? "..." : t("plan.buy") || "Buy"}
+                {buyingBooster ? "..." : t("plan.buy") }
               </Text>
             </TouchableOpacity>
           </View>

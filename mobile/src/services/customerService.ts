@@ -1,27 +1,4 @@
-import axios from "axios"
-
-import AsyncStorage from
-  "@react-native-async-storage/async-storage"
-
-const API_URL =
-  `${process.env.EXPO_PUBLIC_API_URL}/api`
-
-
-const getAuthHeaders = async () => {
-
-  const token =
-    await AsyncStorage.getItem(
-      "token"
-    )
-
-  return {
-
-    Authorization:
-      `Bearer ${token}`
-
-  }
-}
-
+import api from "./api"
 
 /*
 |--------------------------------------------------------------------------
@@ -33,13 +10,7 @@ export const getCustomers =
 async () => {
 
   const response =
-    await axios.get(
-      `${API_URL}/customers`,
-      {
-        headers:
-          await getAuthHeaders()
-      }
-    )
+    await api.get("/api/customers")
 
   return response.data
 }
@@ -57,13 +28,7 @@ async (
 ) => {
 
   const response =
-    await axios.get(
-      `${API_URL}/customers/${customerId}`,
-      {
-        headers:
-          await getAuthHeaders()
-      }
-    )
+    await api.get(`/api/customers/${customerId}`)
 
   return response.data
 }
@@ -81,14 +46,7 @@ async (
 ) => {
 
   const response =
-    await axios.post(
-      `${API_URL}/customers`,
-      customerData,
-      {
-        headers:
-          await getAuthHeaders()
-      }
-    )
+    await api.post("/api/customers", customerData)
 
   return response.data
 }
@@ -107,13 +65,9 @@ async (
 ) => {
 
   const response =
-    await axios.put(
-      `${API_URL}/customers/${customerId}`,
-      customerData,
-      {
-        headers:
-          await getAuthHeaders()
-      }
+    await api.put(
+      `/api/customers/${customerId}`,
+      customerData
     )
 
   return response.data
@@ -132,13 +86,7 @@ async (
 ) => {
 
   const response =
-    await axios.delete(
-      `${API_URL}/customers/${customerId}`,
-      {
-        headers:
-          await getAuthHeaders()
-      }
-    )
+    await api.delete(`/api/customers/${customerId}`)
 
   return response.data
 }

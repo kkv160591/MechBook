@@ -4,8 +4,10 @@
 # expo
 **/.expo
 
-# env
+# Environment variables and secrets
 **/.env
+**/.env.*
+!**/.env.example
 
 # builds
 **/dist
@@ -17,7 +19,8 @@ npm-debug.log
 **/android
 **/ios
 
-**/mechbook-lambda.zip
+# Generated Lambda deployment archives
+backend/*.zip
 
 # Local DynamoDB data
 dynamodb-data/*.db

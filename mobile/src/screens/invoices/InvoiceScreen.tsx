@@ -34,6 +34,7 @@ import {
 } from "../../services/settingsService"
 
 import { useTranslation } from "../../context/LanguageContext"
+import { localizeStoredValue } from "../../utils/localizeStoredValue"
 
 // -----------------------------------------------------------------------------
 // DEFAULT SETTINGS
@@ -42,8 +43,7 @@ import { useTranslation } from "../../context/LanguageContext"
 // A user should be able to generate/view an invoice even if they never saved
 // invoice settings.
 //
-// We use these defaults when the settings endpoint returns null, undefined,
-// empty data, or a 404.
+// These defaults apply only when the settings endpoints return no saved value.
 // -----------------------------------------------------------------------------
 
 const DEFAULT_INVOICE_SETTINGS = {
@@ -53,18 +53,20 @@ const DEFAULT_INVOICE_SETTINGS = {
   showCustomerAddress: true,
   showVehicleDetails: true,
 
-  defaultWarranty:
-    "• Genuine spare warranty depends on manufacturer terms.",
-
-  terms:
-    "• Please inspect your vehicle before taking delivery.",
-
   footerNote: "",
 
   defaultLaborCost: 0,
   defaultDiscount: 0,
   defaultDiscountType: "percentage",
 }
+
+const getDefaultInvoiceSettings = (
+  t: (key: string) => string
+) => ({
+  ...DEFAULT_INVOICE_SETTINGS,
+  defaultWarranty: t("staticUI.invoice.defaultWarranty"),
+  terms: t("staticUI.invoice.defaultTerms"),
+})
 
 const DEFAULT_GST_SETTINGS = {
   enabled: false,
@@ -83,6 +85,7 @@ export default function InvoiceScreen({ navigation }: any) {
   // ---------------------------------------------------------------------------
 
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const [job, setJob] = useState<any>(null)
   const [garage, setGarage] = useState<any>(null)
@@ -94,7 +97,7 @@ export default function InvoiceScreen({ navigation }: any) {
   )
 
   const [invoiceSettings, setInvoiceSettings] = useState<any>(
-    DEFAULT_INVOICE_SETTINGS
+    () => getDefaultInvoiceSettings(t)
   )
 
   const [workers, setWorkers] = useState<any[]>([])
@@ -105,11 +108,7 @@ export default function InvoiceScreen({ navigation }: any) {
 
   useEffect(() => {
     if (!jobId) {
-      Alert.alert(
-        "Error",
-        "Job ID is missing."
-      )
-
+      setLoadFailed(true)
       setLoading(false)
       return
     }
@@ -120,6 +119,7 @@ export default function InvoiceScreen({ navigation }: any) {
   const loadAll = async () => {
     try {
       setLoading(true)
+      setLoadFailed(false)
 
       // -----------------------------------------------------------------------
       // REQUIRED DATA
@@ -156,6 +156,10 @@ export default function InvoiceScreen({ navigation }: any) {
         garageResult?.data ||
         null
 
+      if (!loadedJob || !loadedGarage) {
+        throw new Error("Required invoice data is missing")
+      }
+
       // -----------------------------------------------------------------------
       // WORKERS
       // -----------------------------------------------------------------------
@@ -175,29 +179,19 @@ export default function InvoiceScreen({ navigation }: any) {
       // Missing GST settings MUST NOT stop the invoice from loading.
       // -----------------------------------------------------------------------
 
-      try {
-        const gstResponse = await getGSTSettings()
+      const gstResponse = await getGSTSettings()
 
-        const loadedGST =
-          gstResponse?.settings ||
-          gstResponse?.gstSettings ||
-          gstResponse?.data?.settings ||
-          gstResponse?.data ||
-          gstResponse
+      const loadedGST =
+        gstResponse?.settings ||
+        gstResponse?.gstSettings ||
+        gstResponse?.data?.settings ||
+        gstResponse?.data ||
+        gstResponse
 
-        setGSTSettings({
-          ...DEFAULT_GST_SETTINGS,
-          ...(loadedGST || {}),
-        })
-      } catch (error: any) {
-        console.log(
-          "GST settings not found. Using defaults.",
-          error?.response?.status ||
-            error?.message
-        )
-
-        setGSTSettings(DEFAULT_GST_SETTINGS)
-      }
+      setGSTSettings({
+        ...DEFAULT_GST_SETTINGS,
+        ...(loadedGST || {}),
+      })
 
       // -----------------------------------------------------------------------
       // OPTIONAL INVOICE SETTINGS
@@ -205,44 +199,25 @@ export default function InvoiceScreen({ navigation }: any) {
       // Missing invoice settings MUST NOT stop the invoice from loading.
       // -----------------------------------------------------------------------
 
-      try {
-        const invoiceResponse =
-          await getInvoiceSettings()
+      const invoiceResponse =
+        await getInvoiceSettings()
 
-        const loadedInvoice =
-          invoiceResponse?.settings ||
-          invoiceResponse?.invoiceSettings ||
-          invoiceResponse?.data?.settings ||
-          invoiceResponse?.data ||
-          invoiceResponse
+      const loadedInvoice =
+        invoiceResponse?.settings ||
+        invoiceResponse?.invoiceSettings ||
+        invoiceResponse?.data?.settings ||
+        invoiceResponse?.data ||
+        invoiceResponse
 
-        setInvoiceSettings({
-          ...DEFAULT_INVOICE_SETTINGS,
-          ...(loadedInvoice || {}),
-        })
-      } catch (error: any) {
-        console.log(
-          "Invoice settings not found. Using defaults.",
-          error?.response?.status ||
-            error?.message
-        )
-
-        setInvoiceSettings(
-          DEFAULT_INVOICE_SETTINGS
-        )
-      }
+      setInvoiceSettings({
+        ...getDefaultInvoiceSettings(t),
+        ...(loadedInvoice || {}),
+      })
     } catch (error: any) {
-      console.error(
-        "Failed to load invoice:",
-        error
-      )
-
-      Alert.alert(
-        "Error",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Unable to load invoice."
-      )
+      console.error("[Invoice] Failed to load invoice data.")
+      setLoadFailed(true)
+      setJob(null)
+      setGarage(null)
     } finally {
       setLoading(false)
     }
@@ -846,12 +821,12 @@ export default function InvoiceScreen({ navigation }: any) {
               <h1>
                 ${escapeHTML(
                   garage?.garageName ||
-                    "Garage Invoice"
+                    t("invoice.title")
                 )}
               </h1>
 
               <p>
-                Owner:
+                ${escapeHTML(t("invoice.owner"))}:
                 ${escapeHTML(
                   garage?.ownerName ||
                     "-"
@@ -869,7 +844,7 @@ export default function InvoiceScreen({ navigation }: any) {
               </p>
 
               <p>
-                Phone:
+                ${escapeHTML(t("customers.labels.phone"))}:
                 ${escapeHTML(
                   garage?.phone ||
                     "-"
@@ -879,15 +854,15 @@ export default function InvoiceScreen({ navigation }: any) {
 
             <div style="text-align:right;">
 
-              <h2>INVOICE</h2>
+              <h2>${escapeHTML(t("invoice.title"))}</h2>
 
               <p>
-                <b>Invoice No:</b>
+                <b>${escapeHTML(t("invoice.number"))}:</b>
                 ${invoiceNumber}
               </p>
 
               <p>
-                <b>Date:</b>
+                <b>${escapeHTML(t("invoice.date"))}:</b>
                 ${new Date(
                   job?.createdAt ||
                     Date.now()
@@ -901,11 +876,12 @@ export default function InvoiceScreen({ navigation }: any) {
           <div class="section">
 
             <h3>
-              Customer & Vehicle Details
+              ${escapeHTML(t("invoice.customerDetails"))} &amp;
+              ${escapeHTML(t("invoice.vehicleDetails"))}
             </h3>
 
             <p>
-              <b>Customer:</b>
+              <b>${escapeHTML(t("customers.title"))}:</b>
               ${escapeHTML(
                 job?.customerName
               )}
@@ -915,7 +891,7 @@ export default function InvoiceScreen({ navigation }: any) {
             </p>
 
             <p>
-              <b>Vehicle:</b>
+              <b>${escapeHTML(t("invoice.vehicleDetails"))}:</b>
               ${escapeHTML(
                 job?.vehicleNumber
               )}
@@ -933,22 +909,22 @@ export default function InvoiceScreen({ navigation }: any) {
           <div class="section">
 
             <h3>
-              Services Performed
+              ${escapeHTML(t("invoice.servicesPerformed"))}
             </h3>
 
             <table class="table">
 
               <thead>
                 <tr>
-                  <th>Service</th>
+                  <th>${escapeHTML(t("invoice.service"))}</th>
                   <th style="text-align:center;">
-                    Qty
+                    ${escapeHTML(t("invoice.qty"))}
                   </th>
                   <th style="text-align:right;">
-                    Rate
+                    ${escapeHTML(t("invoice.rate"))}
                   </th>
                   <th style="text-align:right;">
-                    Amount
+                    ${escapeHTML(t("invoice.amount"))}
                   </th>
                 </tr>
               </thead>
@@ -959,7 +935,7 @@ export default function InvoiceScreen({ navigation }: any) {
                   `
                   <tr>
                     <td colspan="4">
-                      No services added
+                      ${escapeHTML(t("jobs.noServicesAdded"))}
                     </td>
                   </tr>
                   `
@@ -973,22 +949,22 @@ export default function InvoiceScreen({ navigation }: any) {
           <div class="section">
 
             <h3>
-              Parts Supplied
+              ${escapeHTML(t("invoice.partsSupplied"))}
             </h3>
 
             <table class="table">
 
               <thead>
                 <tr>
-                  <th>Part</th>
+                  <th>${escapeHTML(t("invoice.part"))}</th>
                   <th style="text-align:center;">
-                    Qty
+                    ${escapeHTML(t("invoice.qty"))}
                   </th>
                   <th style="text-align:right;">
-                    Rate
+                    ${escapeHTML(t("invoice.rate"))}
                   </th>
                   <th style="text-align:right;">
-                    Amount
+                    ${escapeHTML(t("invoice.amount"))}
                   </th>
                 </tr>
               </thead>
@@ -999,7 +975,7 @@ export default function InvoiceScreen({ navigation }: any) {
                   `
                   <tr>
                     <td colspan="4">
-                      No parts added
+                      ${escapeHTML(t("jobs.noPartsAdded"))}
                     </td>
                   </tr>
                   `
@@ -1014,7 +990,7 @@ export default function InvoiceScreen({ navigation }: any) {
 
             <div class="summary-row">
               <span>
-                Services Subtotal:
+                ${escapeHTML(t("invoice.servicesSubtotal"))}:
               </span>
 
               <span>
@@ -1026,7 +1002,7 @@ export default function InvoiceScreen({ navigation }: any) {
 
             <div class="summary-row">
               <span>
-                Parts Subtotal:
+                ${escapeHTML(t("invoice.partsSubtotal"))}:
               </span>
 
               <span>
@@ -1038,7 +1014,7 @@ export default function InvoiceScreen({ navigation }: any) {
 
             <div class="summary-row">
               <span>
-                Labor Fee:
+                ${escapeHTML(t("invoice.laborFee"))}:
               </span>
 
               <span>
@@ -1053,7 +1029,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 ? `
                 <div class="summary-row">
                   <span>
-                    Discount:
+                    ${escapeHTML(t("invoice.discount"))}:
                   </span>
 
                   <span>
@@ -1071,7 +1047,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 ? `
                 <div class="summary-row">
                   <span>
-                    GST (${gstPercent}%):
+                    ${escapeHTML(t("staticUI.invoice.gst"))} (${gstPercent}%):
                   </span>
 
                   <span>
@@ -1087,7 +1063,7 @@ export default function InvoiceScreen({ navigation }: any) {
             <div class="summary-row grand-total">
 
               <span>
-                Grand Total:
+                ${escapeHTML(t("invoice.grandTotal"))}:
               </span>
 
               <span>
@@ -1112,8 +1088,8 @@ export default function InvoiceScreen({ navigation }: any) {
       try {
         if (!job) {
           Alert.alert(
-            "Error",
-            "Job data is not available."
+            t("common.errorTitle"),
+            t("staticUI.invoice.dataUnavailable")
           )
           return
         }
@@ -1157,25 +1133,22 @@ export default function InvoiceScreen({ navigation }: any) {
                 mimeType:
                   "application/pdf",
                 dialogTitle:
-                  "Save or View PDF Invoice",
+                  t("invoice.generatePDF"),
               }
             )
           } else {
             Alert.alert(
-              "Success",
-              `Invoice saved to: ${uri}`
+              t("common.successTitle"),
+              `${t("staticUI.invoice.savedTo")} ${uri}`
             )
           }
         }
-      } catch (error) {
-        console.error(
-          "PDF Generation Error:",
-          error
-        )
+      } catch {
+        console.error("[Invoice] Failed to generate PDF.")
 
         Alert.alert(
-          "Error",
-          "Failed to generate PDF invoice."
+          t("common.errorTitle"),
+          t("staticUI.invoice.pdfFailed")
         )
       }
     }
@@ -1189,8 +1162,8 @@ export default function InvoiceScreen({ navigation }: any) {
       try {
         if (!job) {
           Alert.alert(
-            "Error",
-            "Job data is not available."
+            t("common.errorTitle"),
+            t("staticUI.invoice.dataUnavailable")
           )
           return
         }
@@ -1213,14 +1186,14 @@ export default function InvoiceScreen({ navigation }: any) {
 
             await navigator.share({
               title:
-                `Invoice INV-${String(
+                `${t("invoice.title")} INV-${String(
                   invoiceId
                 )
                   .slice(0, 8)
                   .toUpperCase()}`,
 
               text:
-                `Invoice for ${job?.customerName || "customer"}`,
+                `${t("invoice.title")} - ${job?.customerName || t("customers.title")}`,
 
               url:
                 typeof window !==
@@ -1230,8 +1203,8 @@ export default function InvoiceScreen({ navigation }: any) {
             })
           } else {
             Alert.alert(
-              "Notice",
-              "Sharing is not supported on this browser. Please use Print or PDF generation."
+              t("staticUI.common.noticeTitle"),
+              t("staticUI.invoice.shareWebUnavailable")
             )
           }
         } else {
@@ -1253,28 +1226,25 @@ export default function InvoiceScreen({ navigation }: any) {
                 mimeType:
                   "application/pdf",
                 dialogTitle:
-                  `Share Invoice for ${
+                  `${t("invoice.share")} ${
                     job?.customerName ||
-                    "Customer"
+                    t("customers.title")
                   }`,
               }
             )
           } else {
             Alert.alert(
-              "Error",
-              "Sharing is not available on this device."
+              t("common.errorTitle"),
+              t("staticUI.invoice.shareDeviceUnavailable")
             )
           }
         }
-      } catch (error) {
-        console.error(
-          "Share Invoice Error:",
-          error
-        )
+      } catch {
+        console.error("[Invoice] Failed to share invoice.")
 
         Alert.alert(
-          "Error",
-          "Failed to share invoice."
+          t("common.errorTitle"),
+          t("staticUI.invoice.shareFailed")
         )
       }
     }
@@ -1288,8 +1258,8 @@ export default function InvoiceScreen({ navigation }: any) {
       try {
         if (!job) {
           Alert.alert(
-            "Error",
-            "Job data is not available."
+            t("common.errorTitle"),
+            t("staticUI.invoice.dataUnavailable")
           )
           return
         }
@@ -1322,15 +1292,12 @@ export default function InvoiceScreen({ navigation }: any) {
             html,
           })
         }
-      } catch (error) {
-        console.error(
-          "Print Invoice Error:",
-          error
-        )
+      } catch {
+        console.error("[Invoice] Failed to print invoice.")
 
         Alert.alert(
-          "Error",
-          "Failed to print invoice."
+          t("common.errorTitle"),
+          t("staticUI.invoice.printFailed")
         )
       }
     }
@@ -1344,11 +1311,26 @@ export default function InvoiceScreen({ navigation }: any) {
   // They are optional.
   // ---------------------------------------------------------------------------
 
-  if (
-    loading ||
-    !garage ||
-    !job
-  ) {
+  if (loadFailed) {
+    return (
+      <View style={styles.container}>
+        <SafeAreaView />
+        <View style={styles.loader}>
+          <Text style={{ marginBottom: 12 }}>
+            {t("staticUI.invoice.loadFailed")}
+          </Text>
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={() => void loadAll()}
+          >
+            <Text style={styles.primaryButtonText}>{t("common.retry")}</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    )
+  }
+
+  if (loading || !garage || !job) {
     return (
       <View
         style={styles.container}
@@ -1386,10 +1368,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 styles.heading
               }
             >
-              {t(
-                "invoice.title"
-              ) ||
-                "Invoice Details"}
+              {t("invoice.title")}
             </Text>
 
             <Text
@@ -1397,10 +1376,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 styles.subHeading
               }
             >
-              {t(
-                "invoice.loadingSubtitle"
-              ) ||
-                "Loading invoice breakdown..."}
+              {t("invoice.loadingSubtitle")}
             </Text>
           </View>
         </View>
@@ -1461,10 +1437,7 @@ export default function InvoiceScreen({ navigation }: any) {
               styles.heading
             }
           >
-            {t(
-              "invoice.title"
-            ) ||
-              "Invoice Details"}
+            {t("invoice.title")}
           </Text>
 
           <Text
@@ -1472,10 +1445,7 @@ export default function InvoiceScreen({ navigation }: any) {
               styles.subHeading
             }
           >
-            {t(
-              "invoice.subtitle"
-            ) ||
-              "View complete job sheet & billing summary"}
+            {t("invoice.subtitle")}
           </Text>
         </View>
       </View>
@@ -1519,7 +1489,7 @@ export default function InvoiceScreen({ navigation }: any) {
           }
         >
           {garage.garageName ||
-            "Garage"}
+            t("garageProfile.title")}
         </Text>
 
         <Text
@@ -1527,9 +1497,7 @@ export default function InvoiceScreen({ navigation }: any) {
             styles.garageSubtitle
           }
         >
-          {t(
-            "invoice.owner"
-          ) || "Owner"}{" "}
+          {t("invoice.owner")}{" "}
           :{" "}
           {garage.ownerName ||
             "-"}
@@ -1576,7 +1544,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 styles.gst
               }
             >
-              GSTIN :{" "}
+              {t("staticUI.invoice.gstin")}{" "}
               {
                 gstSettings.gstNumber
               }
@@ -1594,10 +1562,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 styles.invoiceLabel
               }
             >
-              {t(
-                "invoice.number"
-              ) ||
-                "Invoice No"}
+              {t("invoice.number")}
             </Text>
 
             <Text
@@ -1622,10 +1587,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 styles.invoiceLabel
               }
             >
-              {t(
-                "invoice.date"
-              ) ||
-                "Invoice Date"}
+              {t("invoice.date")}
             </Text>
 
             <Text
@@ -1656,8 +1618,7 @@ export default function InvoiceScreen({ navigation }: any) {
         >
           {t(
             "invoice.customerDetails"
-          ) ||
-            "Customer Details"}
+          ) }
         </Text>
 
         <View
@@ -1739,8 +1700,7 @@ export default function InvoiceScreen({ navigation }: any) {
           >
             {t(
               "invoice.vehicleDetails"
-            ) ||
-              "Vehicle Details"}
+            ) }
           </Text>
 
           <View
@@ -1750,8 +1710,10 @@ export default function InvoiceScreen({ navigation }: any) {
           >
             <MaterialCommunityIcons
               name={
-                job.vehicleType ===
-                "2 Wheeler"
+              job.vehicleType === "2 Wheeler" ||
+              job.vehicleType === "2-Wheeler" ||
+              job.vehicleType === t("jobs.twoWheeler") ||
+              job.vehicleType === t("garageProfile.vehicles.twoWheeler")
                   ? "motorbike"
                   : "car"
               }
@@ -1807,8 +1769,7 @@ export default function InvoiceScreen({ navigation }: any) {
               >
                 {t(
                   "invoice.vehicleType"
-                ) ||
-                  "Vehicle Type"}
+                ) }
               </Text>
 
               <Text
@@ -1816,8 +1777,17 @@ export default function InvoiceScreen({ navigation }: any) {
                   styles.value
                 }
               >
-                {job.vehicleType ||
-                  "-"}
+                {localizeStoredValue(
+                  job.vehicleType,
+                  [
+                    "jobs.twoWheeler",
+                    "jobs.fourWheeler",
+                    "garageProfile.vehicles.twoWheeler",
+                    "garageProfile.vehicles.threeWheeler",
+                    "garageProfile.vehicles.carSuv",
+                  ],
+                  t
+                ) || "-"}
               </Text>
             </View>
 
@@ -1833,8 +1803,7 @@ export default function InvoiceScreen({ navigation }: any) {
               >
                 {t(
                   "invoice.odometer"
-                ) ||
-                  "Odometer"}
+                ) }
               </Text>
 
               <Text
@@ -1860,8 +1829,7 @@ export default function InvoiceScreen({ navigation }: any) {
               >
                 {t(
                   "invoice.assignedWorker"
-                ) ||
-                  "Assigned Worker"}
+                ) }
               </Text>
 
               <Text
@@ -1887,8 +1855,7 @@ export default function InvoiceScreen({ navigation }: any) {
               >
                 {t(
                   "invoice.priority"
-                ) ||
-                  "Priority"}
+                ) }
               </Text>
 
               <Text
@@ -1896,8 +1863,11 @@ export default function InvoiceScreen({ navigation }: any) {
                   styles.value
                 }
               >
-                {job.priority ||
-                  "Normal"}
+                {localizeStoredValue(
+                  job.priority,
+                  ["jobs.priorityLow", "jobs.priorityNormal", "jobs.priorityHigh"],
+                  t
+                ) || t("jobs.priorityNormal")}
               </Text>
             </View>
           </View>
@@ -1916,10 +1886,7 @@ export default function InvoiceScreen({ navigation }: any) {
             styles.cardTitle
           }
         >
-          {t(
-            "invoice.jobInfo"
-          ) ||
-            "Job Information"}
+          {t("invoice.jobInfo")}
         </Text>
 
         <Text
@@ -1927,10 +1894,7 @@ export default function InvoiceScreen({ navigation }: any) {
             styles.sectionLabel
           }
         >
-          {t(
-            "invoice.complaint"
-          ) ||
-            "Complaint"}
+          {t("invoice.complaint")}
         </Text>
 
         <Text
@@ -1953,10 +1917,7 @@ export default function InvoiceScreen({ navigation }: any) {
             styles.sectionLabel
           }
         >
-          {t(
-            "invoice.inspectionNotes"
-          ) ||
-            "Inspection Notes"}
+          {t("invoice.inspectionNotes")}
         </Text>
 
         <Text
@@ -1981,10 +1942,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 styles.sectionLabel
               }
             >
-              {t(
-                "invoice.estDelivery"
-              ) ||
-                "Estimated Delivery"}
+              {t("invoice.estDelivery")}
             </Text>
 
             <Text
@@ -2004,202 +1962,68 @@ export default function InvoiceScreen({ navigation }: any) {
       {/* SERVICES */}
       {/* ------------------------------------------------------------------ */}
 
-      <View
-        style={styles.card}
-      >
-        <Text
-          style={
-            styles.cardTitle
-          }
-        >
-          {t(
-            "invoice.servicesPerformed"
-          ) ||
-            "Services Performed"}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>
+          {t("invoice.servicesPerformed")}
         </Text>
 
-        <View
-          style={
-            styles.tableHeader
-          }
-        >
-          <Text
-            style={[
-              styles.tableCell,
-              {
-                flex: 3,
-                fontWeight:
-                  "700",
-                textAlign:
-                  "left",
-              },
-            ]}
-          >
-            {t(
-              "invoice.service"
-            ) ||
-              "Service"}
-          </Text>
-
-          <Text
-            style={
-              styles.tableCell
-            }
-          >
-            {t(
-              "invoice.qty"
-            ) || "Qty"}
-          </Text>
-
-          <Text
-            style={
-              styles.tableCell
-            }
-          >
-            {t(
-              "invoice.rate"
-            ) || "Rate"}
-          </Text>
-
-          <Text
-            style={[
-              styles.tableCell,
-              {
-                textAlign:
-                  "right",
-              },
-            ]}
-          >
-            {t(
-              "invoice.amount"
-            ) ||
-              "Amount"}
-          </Text>
-        </View>
-
-        {(
-          job.services || []
-        ).length === 0 ? (
-          <Text
-            style={{
-              color:
-                "#9CA3AF",
-              marginVertical: 8,
-            }}
-          >
-            No services added
+        {(job.services || []).length === 0 ? (
+          <Text style={{ color: "#9CA3AF", marginVertical: 8 }}>
+            {t("jobs.noServicesAdded")}
           </Text>
         ) : (
-          (
-            job.services || []
-          ).map(
-            (
-              service: any,
-              index: number
-            ) => {
-              const quantity =
-                Number(
-                  service.quantity ??
-                    1
-                )
+          (job.services || []).map((service: any, index: number) => {
+            const quantity = Number(service.quantity ?? 1)
 
-              const estimatedPrice =
-                Number(
-                  service.estimatedPrice ??
-                    0
-                )
+            const estimatedPrice = Number(
+              service.estimatedPrice ?? 0
+            )
 
-              const actualPrice =
-                service.actualPrice !==
-                  undefined &&
-                service.actualPrice !==
-                  null &&
-                service.actualPrice !==
-                  ""
-                  ? Number(
-                      service.actualPrice
-                    )
-                  : estimatedPrice
+            const actualPrice =
+              service.actualPrice !== undefined &&
+              service.actualPrice !== null &&
+              service.actualPrice !== ""
+                ? Number(service.actualPrice)
+                : estimatedPrice
 
-              const safeQuantity =
-                Number.isFinite(
-                  quantity
-                )
-                  ? quantity
-                  : 1
+            const safeQuantity = Number.isFinite(quantity)
+              ? quantity
+              : 1
 
-              const safePrice =
-                Number.isFinite(
-                  actualPrice
-                )
-                  ? actualPrice
-                  : 0
+            const safePrice = Number.isFinite(actualPrice)
+              ? actualPrice
+              : 0
 
-              const itemTotal =
-                safeQuantity *
-                safePrice
+            const itemTotal = safeQuantity * safePrice
 
-              return (
-                <View
-                  key={index}
-                  style={
-                    styles.tableRow
-                  }
-                >
-                  <Text
-                    style={[
-                      styles.tableCell,
-                      {
-                        flex: 3,
-                        textAlign:
-                          "left",
-                      },
-                    ]}
-                  >
-                    {
-                      service.name
-                    }
+            return (
+              <View key={index} style={styles.invoiceItem}>
+                {/* Row 1: Name + Qty */}
+                <View style={styles.invoiceItemTopRow}>
+                  <Text style={styles.invoiceItemName}>
+                    {service.name}
                   </Text>
 
-                  <Text
-                    style={
-                      styles.tableCell
-                    }
-                  >
-                    {
-                      safeQuantity
-                    }
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.tableCell
-                    }
-                  >
-                    ₹
-                    {safePrice.toFixed(
-                      2
-                    )}
-                  </Text>
-
-                  <Text
-                    style={[
-                      styles.tableCell,
-                      {
-                        textAlign:
-                          "right",
-                      },
-                    ]}
-                  >
-                    ₹
-                    {itemTotal.toFixed(
-                      2
-                    )}
+                  <Text style={styles.invoiceItemQty}>
+                    {t("invoice.qty")}: {safeQuantity}
                   </Text>
                 </View>
-              )
-            }
-          )
+
+                {/* Row 2: Rate + Amount */}
+                <View style={styles.invoiceItemBottomRow}>
+                  <Text style={styles.invoiceItemRate}>
+                    {t("invoice.rate")}: ₹
+                    {safePrice.toFixed(2)}
+                  </Text>
+
+                  <Text style={styles.invoiceItemAmount}>
+                    {t("invoice.amount")}: ₹
+                    {itemTotal.toFixed(2)}
+                  </Text>
+                </View>
+              </View>
+            )
+          })
         )}
       </View>
 
@@ -2207,183 +2031,54 @@ export default function InvoiceScreen({ navigation }: any) {
       {/* PARTS */}
       {/* ------------------------------------------------------------------ */}
 
-      <View
-        style={styles.card}
-      >
-        <Text
-          style={
-            styles.cardTitle
-          }
-        >
-          {t(
-            "invoice.partsSupplied"
-          ) ||
-            "Parts Supplied"}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>
+          {t("invoice.partsSupplied")}
         </Text>
 
-        <View
-          style={
-            styles.tableHeader
-          }
-        >
-          <Text
-            style={[
-              styles.tableCell,
-              {
-                flex: 3,
-                fontWeight:
-                  "700",
-                textAlign:
-                  "left",
-              },
-            ]}
-          >
-            {t(
-              "invoice.part"
-            ) ||
-              "Part Name"}
-          </Text>
-
-          <Text
-            style={
-              styles.tableCell
-            }
-          >
-            {t(
-              "invoice.qty"
-            ) || "Qty"}
-          </Text>
-
-          <Text
-            style={
-              styles.tableCell
-            }
-          >
-            {t(
-              "invoice.rate"
-            ) || "Rate"}
-          </Text>
-
-          <Text
-            style={[
-              styles.tableCell,
-              {
-                textAlign:
-                  "right",
-              },
-            ]}
-          >
-            {t(
-              "invoice.amount"
-            ) ||
-              "Amount"}
-          </Text>
-        </View>
-
-        {(
-          job.parts || []
-        ).length === 0 ? (
-          <Text
-            style={{
-              color:
-                "#9CA3AF",
-              marginVertical: 8,
-            }}
-          >
-            No parts added
+        {(job.parts || []).length === 0 ? (
+          <Text style={{ color: "#9CA3AF", marginVertical: 8 }}>
+            {t("jobs.noPartsAdded")}
           </Text>
         ) : (
-          (
-            job.parts || []
-          ).map(
-            (
-              part: any,
-              index: number
-            ) => {
-              const quantity =
-                Number(
-                  part.quantity ??
-                    1
-                )
+          (job.parts || []).map((part: any, index: number) => {
+            const quantity = Number(part.quantity ?? 1)
 
-              const safeQuantity =
-                Number.isFinite(
-                  quantity
-                )
-                  ? quantity
-                  : 1
+            const safeQuantity = Number.isFinite(quantity)
+              ? quantity
+              : 1
 
-              const actualUnitPrice =
-                getPartUnitPrice(
-                  part
-                )
+            const actualUnitPrice = getPartUnitPrice(part)
+            const itemTotal = getPartTotal(part)
 
-              const itemTotal =
-                getPartTotal(
-                  part
-                )
-
-              return (
-                <View
-                  key={index}
-                  style={
-                    styles.tableRow
-                  }
-                >
-                  <Text
-                    style={[
-                      styles.tableCell,
-                      {
-                        flex: 3,
-                        textAlign:
-                          "left",
-                      },
-                    ]}
-                  >
-                    {
-                      part.name
-                    }
+            return (
+              <View key={index} style={styles.invoiceItem}>
+                {/* Row 1: Name + Qty */}
+                <View style={styles.invoiceItemTopRow}>
+                  <Text style={styles.invoiceItemName}>
+                    {part.name}
                   </Text>
 
-                  <Text
-                    style={
-                      styles.tableCell
-                    }
-                  >
-                    {
-                      safeQuantity
-                    }
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.tableCell
-                    }
-                  >
-                    ₹
-                    {actualUnitPrice.toFixed(
-                      2
-                    )}
-                  </Text>
-
-                  <Text
-                    style={[
-                      styles.tableCell,
-                      {
-                        textAlign:
-                          "right",
-                      },
-                    ]}
-                  >
-                    ₹
-                    {itemTotal.toFixed(
-                      2
-                    )}
+                  <Text style={styles.invoiceItemQty}>
+                    {t("invoice.qty")}: {safeQuantity}
                   </Text>
                 </View>
-              )
-            }
-          )
+
+                {/* Row 2: Rate + Amount */}
+                <View style={styles.invoiceItemBottomRow}>
+                  <Text style={styles.invoiceItemRate}>
+                    {t("invoice.rate")}: ₹
+                    {actualUnitPrice.toFixed(2)}
+                  </Text>
+
+                  <Text style={styles.invoiceItemAmount}>
+                    {t("invoice.amount")}: ₹
+                    {itemTotal.toFixed(2)}
+                  </Text>
+                </View>
+              </View>
+            )
+          })
         )}
       </View>
 
@@ -2399,10 +2094,7 @@ export default function InvoiceScreen({ navigation }: any) {
             styles.cardTitle
           }
         >
-          {t(
-            "invoice.billSummary"
-          ) ||
-            "Bill Summary"}
+          {t("invoice.billSummary")}
         </Text>
 
         <View
@@ -2415,10 +2107,7 @@ export default function InvoiceScreen({ navigation }: any) {
               styles.summaryLabel
             }
           >
-            {t(
-              "invoice.servicesSubtotal"
-            ) ||
-              "Services Subtotal"}
+            {t("invoice.servicesSubtotal")}
           </Text>
 
           <Text
@@ -2442,10 +2131,7 @@ export default function InvoiceScreen({ navigation }: any) {
               styles.summaryLabel
             }
           >
-            {t(
-              "invoice.partsSubtotal"
-            ) ||
-              "Parts Subtotal"}
+            {t("invoice.partsSubtotal")}
           </Text>
 
           <Text
@@ -2470,10 +2156,7 @@ export default function InvoiceScreen({ navigation }: any) {
               styles.summaryLabel
             }
           >
-            {t(
-              "invoice.laborFee"
-            ) ||
-              "Labor Fee"}
+            {t("invoice.laborFee")}
           </Text>
 
           <Text
@@ -2498,10 +2181,7 @@ export default function InvoiceScreen({ navigation }: any) {
               styles.summaryLabel
             }
           >
-            {t(
-              "invoice.subtotal"
-            ) ||
-              "Subtotal"}
+            {t("invoice.subtotal")}
           </Text>
 
           <Text
@@ -2527,14 +2207,11 @@ export default function InvoiceScreen({ navigation }: any) {
                 styles.summaryLabel
               }
             >
-              {t(
-                "invoice.discount"
-              ) ||
-                "Discount"}{" "}
+              {t("invoice.discount")}{" "}
               {discountType ===
               "percentage"
                 ? `(${rawDiscountValue}%)`
-                : "(Fixed)"}
+                : t("staticUI.common.fixed")}
             </Text>
 
             <Text
@@ -2565,7 +2242,7 @@ export default function InvoiceScreen({ navigation }: any) {
                 styles.summaryLabel
               }
             >
-              GST (
+              {t("staticUI.invoice.gst")} (
               {gstPercent}%)
             </Text>
 
@@ -2592,10 +2269,7 @@ export default function InvoiceScreen({ navigation }: any) {
               styles.summaryLabel
             }
           >
-            {t(
-              "invoice.roundOff"
-            ) ||
-              "Round Off"}
+            {t("invoice.roundOff")}
           </Text>
 
           <Text
@@ -2623,27 +2297,17 @@ export default function InvoiceScreen({ navigation }: any) {
             styles.summaryRow
           }
         >
-          <Text
-            style={
-              styles.grandLabel
-            }
-          >
-            {t(
-              "invoice.grandTotal"
-            ) ||
-              "Grand Total"}
-          </Text>
 
-          <Text
-            style={
-              styles.grandValue
-            }
-          >
-            ₹
-            {grandTotal.toFixed(
-              2
-            )}
-          </Text>
+
+          <View style={styles.grandTotalRow}>
+            <Text style={styles.grandLabel}>
+              {t("invoice.grandTotal") }
+            </Text>
+
+            <Text style={styles.grandValue}>
+              ₹{grandTotal.toFixed(2)}
+            </Text>
+          </View>
         </View>
       </View>
 
@@ -2661,8 +2325,7 @@ export default function InvoiceScreen({ navigation }: any) {
         >
           {t(
             "invoice.warrantyTerms"
-          ) ||
-            "Warranty Terms"}
+          ) }
         </Text>
 
         <Text
@@ -2671,7 +2334,7 @@ export default function InvoiceScreen({ navigation }: any) {
           }
         >
           {invoiceSettings?.defaultWarranty ||
-            DEFAULT_INVOICE_SETTINGS.defaultWarranty}
+            t("staticUI.invoice.defaultWarranty")}
         </Text>
       </View>
 
@@ -2689,8 +2352,7 @@ export default function InvoiceScreen({ navigation }: any) {
         >
           {t(
             "invoice.terms"
-          ) ||
-            "Terms & Conditions"}
+          ) }
         </Text>
 
         <Text
@@ -2699,7 +2361,7 @@ export default function InvoiceScreen({ navigation }: any) {
           }
         >
           {invoiceSettings?.terms ||
-            DEFAULT_INVOICE_SETTINGS.terms}
+            t("staticUI.invoice.defaultTerms")}
         </Text>
       </View>
 
@@ -2760,8 +2422,7 @@ export default function InvoiceScreen({ navigation }: any) {
             >
               {t(
                 "invoice.customerSig"
-              ) ||
-                "Customer Signature"}
+              ) }
             </Text>
           </View>
 
@@ -2784,8 +2445,7 @@ export default function InvoiceScreen({ navigation }: any) {
             >
               {t(
                 "invoice.authSig"
-              ) ||
-                "Authorized Signatory"}
+              ) }
             </Text>
           </View>
         </View>
@@ -2823,8 +2483,7 @@ export default function InvoiceScreen({ navigation }: any) {
         >
           {t(
             "invoice.generatePDF"
-          ) ||
-            "Generate PDF Invoice"}
+          ) }
         </Text>
       </TouchableOpacity>
 
@@ -2849,8 +2508,7 @@ export default function InvoiceScreen({ navigation }: any) {
         >
           {t(
             "invoice.share"
-          ) ||
-            "Share Invoice"}
+          ) }
         </Text>
       </TouchableOpacity>
 
@@ -2875,8 +2533,7 @@ export default function InvoiceScreen({ navigation }: any) {
         >
           {t(
             "invoice.print"
-          ) ||
-            "Print Invoice"}
+          ) }
         </Text>
       </TouchableOpacity>
 
@@ -3183,33 +2840,6 @@ const styles = StyleSheet.create({
   // TABLE
   // ---------------------------------------------------------------------------
 
-  tableHeader: {
-    flexDirection:
-      "row",
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor:
-      "#E5E7EB",
-  },
-
-  tableRow: {
-    flexDirection:
-      "row",
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor:
-      "#F3F4F6",
-  },
-
-  tableCell: {
-    flex: 1,
-    fontSize: 13,
-    color:
-      "#374151",
-    textAlign:
-      "center",
-  },
-
   // ---------------------------------------------------------------------------
   // SUMMARY
   // ---------------------------------------------------------------------------
@@ -3240,19 +2870,28 @@ const styles = StyleSheet.create({
   },
 
   grandLabel: {
-    fontSize: 21,
-    fontWeight:
-      "700",
-    color:
-      "#111827",
+    flex: 1,
+    flexShrink: 1,
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#111827",
   },
 
   grandValue: {
-    fontSize: 28,
-    fontWeight:
-      "700",
-    color:
-      "#16A34A",
+    flexShrink: 1,
+    fontSize: 19,
+    fontWeight: "700",
+    color: "#16A34A",
+    textAlign: "right",
+  },
+
+  grandTotalRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+    width: "100%",
   },
 
   // ---------------------------------------------------------------------------
@@ -3333,4 +2972,51 @@ const styles = StyleSheet.create({
     backgroundColor:
       "#9CA3AF",
   },
+  invoiceItem: {
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E7EB",
+    gap: 8,
+  },
+
+  invoiceItemTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 10,
+  },
+
+  invoiceItemName: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#111827",
+  },
+
+  invoiceItemQty: {
+    fontSize: 12,
+    color: "#6B7280",
+    fontWeight: "500",
+  },
+
+  invoiceItemBottomRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 10,
+  },
+
+  invoiceItemRate: {
+    flex: 1,
+    fontSize: 12,
+    color: "#6B7280",
+  },
+
+  invoiceItemAmount: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#111827",
+    textAlign: "right",
+  }
 })

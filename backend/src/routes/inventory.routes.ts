@@ -8,37 +8,41 @@ import {
   lowStock
 } from "../controllers/inventory.controller"
 
-import { verifyToken } from "../middleware/auth.middleware"
+import {
+  verifyToken,
+  requireOwner
+} from "../middleware/auth.middleware"
 import {
   inventoryValidationRules,
   partIdParamValidation,
   validateRequest
 } from "../validators/inventory.validator"
+import { asyncHandler } from "../middleware/asyncHandler"
 
 const router = express.Router()
 
-router.use(verifyToken)
+router.use(verifyToken, requireOwner)
 
 // POST /
 router.post(
   "/",
   inventoryValidationRules,
   validateRequest,
-  addPart
+  asyncHandler(addPart)
 )
 
 // GET /
-router.get("/", getParts)
+router.get("/", asyncHandler(getParts))
 
 // GET /low-stock
-router.get("/low-stock", lowStock)
+router.get("/low-stock", asyncHandler(lowStock))
 
 // GET /:partId
 router.get(
   "/:partId",
   partIdParamValidation,
   validateRequest,
-  getPart
+  asyncHandler(getPart)
 )
 
 // PUT /:partId
@@ -47,7 +51,7 @@ router.put(
   partIdParamValidation,
   inventoryValidationRules,
   validateRequest,
-  editPart
+  asyncHandler(editPart)
 )
 
 // DELETE /:partId
@@ -55,7 +59,7 @@ router.delete(
   "/:partId",
   partIdParamValidation,
   validateRequest,
-  removePart
+  asyncHandler(removePart)
 )
 
 export default router

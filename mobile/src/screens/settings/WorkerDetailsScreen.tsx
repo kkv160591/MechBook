@@ -17,10 +17,12 @@ import {
   updateWorkerStatus
 } from "../../services/workerService"
 import { useTranslation } from "../../context/LanguageContext"
+import { localizeWorkerRole } from "../../utils/workerRoles"
 
 export default function WorkerDetailsScreen({ route, navigation }: any) {
   const { t } = useTranslation()
   const [worker, setWorker] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
 
   // PIN Modal State
   const [pinModalVisible, setPinModalVisible] = useState(false)
@@ -33,22 +35,26 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
   }, [])
 
   const loadWorker = async () => {
+    setLoading(true)
+
     try {
       const response = await getWorkerById(route.params.workerId)
       setWorker(response.worker)
-    } catch (error) {
-      console.log(error)
+    } catch {
+      console.error("[WorkerDetails] Failed to load worker.")
+    } finally {
+      setLoading(false)
     }
   }
 
   const handleResetPin = async () => {
     setPinError("")
     if (!newPin || newPin.length !== 4) {
-      setPinError(t("workers.validation.pinReq") || "PIN must be 4 digits")
+      setPinError(t("workers.validation.pinReq") )
       return
     }
     if (newPin !== confirmNewPin) {
-      setPinError(t("workers.validation.pinMatch") || "PINs do not match")
+      setPinError(t("workers.validation.pinMatch") )
       return
     }
 
@@ -58,21 +64,46 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
       setNewPin("")
       setConfirmNewPin("")
       Alert.alert(
-        t("common.successTitle") || "Success",
-        t("workers.pinUpdated") || "PIN Updated Successfully"
+        t("common.successTitle") ,
+        t("workers.pinUpdated")
       )
     } catch (error: any) {
-      setPinError(error?.response?.data?.message || "Failed to update PIN")
+      setPinError(
+        error?.response?.data?.message || t("common.somethingWentWrong")
+      )
     }
+  }
+
+  if (loading) {
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#2563EB" />
+        <Text style={{ marginTop: 10, color: "#6B7280" }}>
+          {t("common.loading") }
+        </Text>
+      </View>
+    )
   }
 
   if (!worker) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#2563EB" />
-        <Text style={{ marginTop: 10, color: "#6B7280" }}>
-          {t("common.loading") || "Loading..."}
+        <Text style={{ marginBottom: 12, color: "#6B7280" }}>
+          {t("common.somethingWentWrong")}
         </Text>
+        <TouchableOpacity
+          onPress={() => void loadWorker()}
+          style={{
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            borderRadius: 8,
+            backgroundColor: "#2563EB",
+          }}
+        >
+          <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>
+            {t("common.retry")}
+          </Text>
+        </TouchableOpacity>
       </View>
     )
   }
@@ -91,10 +122,10 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
           </TouchableOpacity>
           <View style={styles.headerTextContainer}>
             <Text style={styles.heading}>
-              {t("workers.workerDetailsTitle") || "Worker Details"}
+              {t("workers.workerDetailsTitle") }
             </Text>
             <Text style={styles.subHeading}>
-              {t("workers.workerDetailsSubtitle") || "View and manage staff profile"}
+              {t("workers.workerDetailsSubtitle") }
             </Text>
           </View>
         </View>
@@ -105,7 +136,9 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
             <Ionicons name="person" size={34} color="#2563EB" />
           </View>
           <Text style={styles.name}>{worker.name}</Text>
-          <Text style={styles.role}>{worker.role}</Text>
+          <Text style={styles.role}>
+            {localizeWorkerRole(worker.role, t)}
+          </Text>
 
           <View
             style={[
@@ -120,8 +153,8 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
               }}
             >
               {worker.active
-                ? t("workers.active") || "ACTIVE"
-                : t("workers.inactive") || "INACTIVE"}
+                ? t("workers.active")
+                : t("workers.inactive") }
             </Text>
           </View>
         </View>
@@ -129,16 +162,16 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
         {/* Contact Info */}
         <View style={styles.infoCard}>
           <Text style={styles.sectionTitle}>
-            {t("workers.contactInfo") || "Contact Information"}
+            {t("workers.contactInfo") }
           </Text>
-          <Text style={styles.label}>{t("workers.placeholders.phone") || "Phone"}</Text>
+          <Text style={styles.label}>{t("workers.placeholders.phone") }</Text>
           <Text style={styles.value}>{worker.phone}</Text>
         </View>
 
         {/* Login History */}
         <View style={styles.infoCard}>
           <Text style={styles.sectionTitle}>
-            {t("workers.loginActivity") || "Recent Login Activity"}
+            {t("workers.loginActivity") }
           </Text>
 
           {(worker.loginHistory || []).slice(0, 3).map((item: any, index: number) => (
@@ -154,7 +187,7 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
             onPress={() => navigation.navigate("LoginHistory", { worker })}
           >
             <Text style={styles.viewAll}>
-              {t("workers.viewHistory") || "View Full History"}
+              {t("workers.viewHistory") }
             </Text>
           </TouchableOpacity>
         </View>
@@ -167,7 +200,7 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
         >
           <MaterialIcons name="edit" size={20} color="white" />
           <Text style={styles.btnText}>
-            {t("workers.editWorker") || "Edit Worker"}
+            {t("workers.editWorker") }
           </Text>
         </TouchableOpacity>
 
@@ -178,7 +211,7 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
         >
           <MaterialIcons name="lock-reset" size={20} color="white" />
           <Text style={styles.btnText}>
-            {t("workers.changePin") || "Change PIN"}
+            {t("workers.changePin") }
           </Text>
         </TouchableOpacity>
 
@@ -191,8 +224,8 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
               await loadWorker()
             } catch {
               Alert.alert(
-                t("common.errorTitle") || "Error",
-                t("workers.statusError") || "Failed to update worker status"
+                t("common.errorTitle") ,
+                t("workers.statusError")
               )
             }
           }}
@@ -200,8 +233,8 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
           <MaterialIcons name="block" size={20} color="white" />
           <Text style={styles.btnText}>
             {worker.active
-              ? t("workers.deactivate") || "Deactivate Worker"
-              : t("workers.activate") || "Activate Worker"}
+              ? t("workers.deactivate")
+              : t("workers.activate") }
           </Text>
         </TouchableOpacity>
 
@@ -213,11 +246,11 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>
-              {t("workers.changePin") || "Change PIN"}
+              {t("workers.changePin") }
             </Text>
 
             <TextInput
-              placeholder={t("workers.placeholders.pin") || "Enter 4 digit PIN"}
+              placeholder={t("workers.placeholders.pin") }
               style={styles.modalInput}
               value={newPin}
               onChangeText={(val) => setNewPin(val.replace(/[^0-9]/g, ""))}
@@ -227,7 +260,7 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
             />
 
             <TextInput
-              placeholder={t("workers.placeholders.confirmPin") || "Confirm 4 digit PIN"}
+              placeholder={t("workers.placeholders.confirmPin") }
               style={styles.modalInput}
               value={confirmNewPin}
               onChangeText={(val) => setConfirmNewPin(val.replace(/[^0-9]/g, ""))}
@@ -249,7 +282,7 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
                 }}
               >
                 <Text style={styles.modalCancelText}>
-                  {t("common.cancel") || "Cancel"}
+                  {t("common.cancel") }
                 </Text>
               </TouchableOpacity>
 
@@ -258,7 +291,7 @@ export default function WorkerDetailsScreen({ route, navigation }: any) {
                 onPress={handleResetPin}
               >
                 <Text style={styles.modalSubmitText}>
-                  {t("common.save") || "Save"}
+                  {t("common.save") }
                 </Text>
               </TouchableOpacity>
             </View>

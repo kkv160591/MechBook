@@ -1,8 +1,4 @@
-import axios from "axios"
-
-const API_BASE_URL =
-  `${process.env.EXPO_PUBLIC_API_URL}/auth`
-
+import api from "./api"
 
 // ==================================================
 // LOGIN
@@ -15,8 +11,8 @@ export const loginUser =
   ) => {
 
     const response =
-      await axios.post(
-        `${API_BASE_URL}/login`,
+      await api.post(
+        "/auth/login",
         {
           phone,
           pin
@@ -37,8 +33,8 @@ export const registerGarage =
   ) => {
 
     const response =
-      await axios.post(
-        `${API_BASE_URL}/register`,
+      await api.post(
+        "/auth/register",
         payload
       )
 
@@ -56,8 +52,8 @@ export const forgotPin =
   ) => {
 
     const response =
-      await axios.post(
-        `${API_BASE_URL}/forgot-pin`,
+      await api.post(
+        "/auth/forgot-pin",
         {
           phone
         }
@@ -78,8 +74,8 @@ export const verifyPinResetOtp =
   ) => {
 
     const response =
-      await axios.post(
-        `${API_BASE_URL}/verify-pin-reset-otp`,
+      await api.post(
+        "/auth/verify-pin-reset-otp",
         {
           phone,
           otp
@@ -101,8 +97,8 @@ export const resetPin =
   ) => {
 
     const response =
-      await axios.post(
-        `${API_BASE_URL}/reset-pin`,
+      await api.post(
+        "/auth/reset-pin",
         {
           resetToken,
           newPin

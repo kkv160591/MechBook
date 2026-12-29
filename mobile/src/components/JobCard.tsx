@@ -50,7 +50,7 @@ export default function JobCard({ job }: any) {
   }
 
   const status = statusConfig[job.status] ?? {
-    label: String(job.status ?? "pending").replace(/_/g, " "),
+    label: t("staticUI.common.unknown"),
     color: "#475569",
     background: "#F1F5F9",
   }
@@ -71,7 +71,8 @@ export default function JobCard({ job }: any) {
 
   const vehicleIcon = isTwoWheeler ? "motorbike" : "car"
 
-  const workerName = job.workerName?.trim() || "Unassigned"
+  const workerName =
+    job.workerName?.trim() || t("staticUI.jobs.unassigned")
 
   const formatDeliveryDate = (value: any): string | null => {
     if (!value || !String(value).trim()) return null
@@ -106,7 +107,7 @@ export default function JobCard({ job }: any) {
             color="#2563EB"
           />
           <Text style={styles.vehicleNumber} numberOfLines={1}>
-            {job.vehicleNumber || job.jobId || "Job"}
+            {job.vehicleNumber || job.jobId || t("jobs.jobSingular")}
           </Text>
         </View>
 
@@ -124,7 +125,7 @@ export default function JobCard({ job }: any) {
         <View style={styles.customerSection}>
           <Ionicons name="person-outline" size={12} color="#64748B" />
           <Text style={styles.customerName} numberOfLines={1}>
-            {job.customerName || "Unknown"}
+            {job.customerName || t("staticUI.common.unknown")}
           </Text>
         </View>
 

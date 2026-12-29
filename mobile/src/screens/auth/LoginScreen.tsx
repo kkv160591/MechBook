@@ -133,9 +133,7 @@ export default function LoginScreen() {
 
         hasError = true
 
-      } else if (
-        trimmedPhone.length !== 10
-      ) {
+      } else if (!/^[6-9]\d{9}$/.test(trimmedPhone)) {
 
         setPhoneError(
           t("login.validation.validPhone")
@@ -160,7 +158,7 @@ export default function LoginScreen() {
       ) {
 
         setPinError(
-          "PIN must be exactly 4 digits"
+          t("register.validation.pinLength")
         )
 
         hasError = true
@@ -337,7 +335,7 @@ export default function LoginScreen() {
       >
 
         <Text style={styles.forgotText}>
-          Forgot PIN?
+          {t("staticUI.auth.forgotPinLink")}
         </Text>
 
       </TouchableOpacity>

@@ -156,7 +156,8 @@ export const getWorkers =
 
 export const getWorkerById =
   async (
-    workerId: string
+    workerId: string,
+    garageId: string
   ) => {
 
     const response =
@@ -183,6 +184,10 @@ export const getWorkerById =
         response.Item
       )
 
+    if (worker.garageId !== garageId) {
+      return null
+    }
+
     /*
      * Never return pinHash.
      */
@@ -203,6 +208,7 @@ export const getWorkerById =
 
 export const updateWorker =
   async (
+    garageId: string,
     workerId: string,
     data: any
   ) => {
@@ -226,6 +232,9 @@ export const updateWorker =
         phone = :phone
         `,
 
+        ConditionExpression:
+          "garageId = :garageId",
+
         ExpressionAttributeNames: {
 
           "#name": "name",
@@ -245,19 +254,25 @@ export const updateWorker =
 
           ":phone": {
             S: data.phone
+          },
+
+          ":garageId": {
+            S: garageId
           }
         }
       })
     )
 
     return getWorkerById(
-      workerId
+      workerId,
+      garageId
     )
   }
 
 
 export const updateWorkerStatus =
   async (
+    garageId: string,
     workerId: string,
     active: boolean
   ) => {
@@ -277,10 +292,17 @@ export const updateWorkerStatus =
         UpdateExpression:
           "SET active = :active",
 
+        ConditionExpression:
+          "garageId = :garageId",
+
         ExpressionAttributeValues: {
 
           ":active": {
             BOOL: active
+          },
+
+          ":garageId": {
+            S: garageId
           }
         }
       })
@@ -290,6 +312,7 @@ export const updateWorkerStatus =
 
 export const resetWorkerPin =
   async (
+    garageId: string,
     workerId: string,
     pin: string
   ) => {
@@ -315,10 +338,17 @@ export const resetWorkerPin =
         UpdateExpression:
           "SET pinHash = :pinHash",
 
+        ConditionExpression:
+          "garageId = :garageId",
+
         ExpressionAttributeValues: {
 
           ":pinHash": {
             S: pinHash
+          },
+
+          ":garageId": {
+            S: garageId
           }
         }
       })

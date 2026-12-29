@@ -8,41 +8,46 @@ import {
   validateNotificationMiddleware
 } from "../middleware/settings.validator"
 
-import { verifyToken } from "../middleware/auth.middleware"
+import {
+  verifyToken,
+  requireOwner
+} from "../middleware/auth.middleware"
 
 const router = Router()
 
-router.get("/", verifyToken, settingsController.getAllSettings)
+router.get("/", verifyToken, requireOwner, settingsController.getAllSettings)
 // GST Settings
-router.get("/gst", verifyToken, settingsController.getGST)
-router.put("/gst", verifyToken, validateGSTMiddleware, settingsController.updateGST)
+router.get("/gst", verifyToken, requireOwner, settingsController.getGST)
+router.put("/gst", verifyToken, requireOwner, validateGSTMiddleware, settingsController.updateGST)
 
 // Invoice Settings
-router.get("/invoice", verifyToken, settingsController.getInvoice)
-router.put("/invoice", validateInvoiceMiddleware, settingsController.updateInvoice)
+router.get("/invoice", verifyToken, requireOwner, settingsController.getInvoice)
+router.put("/invoice", verifyToken, requireOwner, validateInvoiceMiddleware, settingsController.updateInvoice)
 
 // Language Settings
 router.get("/language", verifyToken, settingsController.getLanguage)
 router.put("/language", verifyToken, validateLanguageMiddleware, settingsController.updateLanguage)
 
 // Backup Settings
-router.get("/backup", verifyToken, settingsController.getBackup)
-router.put("/backup", verifyToken, validateBackupMiddleware, settingsController.updateBackup)
-router.post("/backup/run", verifyToken, settingsController.runBackup)
+router.get("/backup", verifyToken, requireOwner, settingsController.getBackup)
+router.put("/backup", verifyToken, requireOwner, validateBackupMiddleware, settingsController.updateBackup)
+router.post("/backup/run", verifyToken, requireOwner, settingsController.runBackup)
 
 // Subscription / Plan
-router.get("/plan", verifyToken, settingsController.getPlan)
+router.get("/plan", verifyToken, requireOwner, settingsController.getPlan)
 
 // Notification / Service Reminder Settings
 router.get(
   "/notifications",
   verifyToken,
+  requireOwner,
   settingsController.getNotifications
 )
 
 router.put(
   "/notifications",
   verifyToken,
+  requireOwner,
   validateNotificationMiddleware,
   settingsController.updateNotifications
 )

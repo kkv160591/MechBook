@@ -11,9 +11,10 @@ import { RouteProp, useNavigation } from "@react-navigation/native"
 import { Ionicons, MaterialIcons } from "@expo/vector-icons"
 import { useTranslation } from "../../context/LanguageContext"
 import { removeInventory } from "../../services/inventoryService"
+import { RootStackParamList } from "../../types/navigation"
 
 type Props = {
-  route: RouteProp<any, any>
+  route: RouteProp<RootStackParamList, "PartDetails">
 }
 
 export default function PartDetailsScreen({ route }: Props) {
@@ -21,33 +22,42 @@ export default function PartDetailsScreen({ route }: Props) {
   const { t } = useTranslation()
 
   const { part } = route.params
-  const lowStock = part.stock <= part.minStock
+  const lowStock =
+    (part.stock ?? 0) <= (part.minStock ?? 0)
   const partId = part.partId || part.inventoryId || part._id
 
   const handleDelete = () => {
+    if (!partId) {
+      Alert.alert(
+        t("common.errorTitle") ,
+        t("staticUI.inventory.missingPartId")
+      )
+      return
+    }
+
     Alert.alert(
-      t("inventory.deleteConfirmTitle") || "Delete Part",
-      t("inventory.deleteConfirmMessage") || "Are you sure you want to delete this part? This action cannot be undone.",
+      t("inventory.deleteConfirmTitle") ,
+      t("inventory.deleteConfirmMessage") ,
       [
         {
-          text: t("common.cancel") || "Cancel",
+          text: t("common.cancel") ,
           style: "cancel"
         },
         {
-          text: t("common.delete") || "Delete",
+          text: t("common.delete") ,
           style: "destructive",
           onPress: async () => {
             try {
               await removeInventory(partId)
               Alert.alert(
-                t("common.successTitle") || "Success",
-                t("inventory.messages.deleteSuccess") || "Part deleted successfully"
+                t("common.successTitle") ,
+                t("inventory.messages.deleteSuccess")
               )
               navigation.goBack()
             } catch (error: any) {
               Alert.alert(
-                t("common.errorTitle") || "Error",
-                error?.response?.data?.message || t("common.somethingWentWrong") || "Failed to delete part"
+                t("common.errorTitle") ,
+                error?.response?.data?.message || t("common.somethingWentWrong")
               )
             }
           }
@@ -61,15 +71,15 @@ export default function PartDetailsScreen({ route }: Props) {
       {/* HEADER BAR */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity 
-            style={styles.backBtn} 
+          <TouchableOpacity
+            style={styles.backBtn}
             onPress={() => navigation.goBack()}
             activeOpacity={0.7}
           >
             <Ionicons name="arrow-back" size={24} color="#111827" />
           </TouchableOpacity>
           <View>
-            <Text style={styles.title}>{t("inventory.partDetails") || "Part Details"}</Text>
+            <Text style={styles.title}>{t("inventory.partDetails") }</Text>
             <Text style={styles.subtitle}>{part.name}</Text>
           </View>
         </View>
@@ -86,7 +96,9 @@ export default function PartDetailsScreen({ route }: Props) {
         </View>
 
         <Text style={styles.name}>{part.name}</Text>
-        <Text style={styles.sku}>{part.sku || "N/A"}</Text>
+        <Text style={styles.sku}>
+          {part.sku || t("staticUI.common.notAvailable")}
+        </Text>
 
         <View
           style={[
@@ -142,7 +154,7 @@ export default function PartDetailsScreen({ route }: Props) {
           }
         >
           <MaterialIcons name="edit" size={20} color="white" />
-          <Text style={styles.actionText}>{t("inventory.editPart") || "Edit Part"}</Text>
+          <Text style={styles.actionText}>{t("inventory.editPart") }</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -150,7 +162,7 @@ export default function PartDetailsScreen({ route }: Props) {
           onPress={handleDelete}
         >
           <MaterialIcons name="delete-outline" size={20} color="#DC2626" />
-          <Text style={styles.deleteText}>{t("common.delete") || "Delete Part"}</Text>
+          <Text style={styles.deleteText}>{t("common.delete") }</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

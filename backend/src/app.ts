@@ -1,5 +1,6 @@
 import express from "express"
 import cors from "cors"
+import { randomUUID } from "crypto"
 
 import authRoutes
   from "./routes/auth.routes"
@@ -30,20 +31,42 @@ import subscriptionRoutes
 
 import notificationRoutes 
   from "./routes/notification.routes"
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware"
 
 const app = express()
 
 app.use((req, res, next) => {
-  console.log("[EXPRESS] Request received", {
-    method: req.method,
-    path: req.path,
-    time: new Date().toISOString()
+  const incomingRequestId = req.get("x-request-id")
+  const requestId =
+    incomingRequestId &&
+    /^[A-Za-z0-9._-]{1,80}$/.test(incomingRequestId)
+      ? incomingRequestId
+      : randomUUID()
+  const startedAt = Date.now()
+  res.locals.requestId = requestId
+  res.setHeader("x-request-id", requestId)
+
+  res.on("finish", () => {
+    console.info(JSON.stringify({
+      level: "info",
+      event: "http.request_completed",
+      requestId,
+      method: req.method,
+      path: req.path,
+      statusCode: res.statusCode,
+      durationMs: Date.now() - startedAt,
+    }))
   })
 
   next()
 })
 
-app.use(cors())
+app.use(
+  cors({
+    origin: (origin, callback) => callback(null, !origin),
+    exposedHeaders: ["x-request-id"],
+  })
+)
 
 /*
 |--------------------------------------------------------------------------
@@ -132,5 +155,8 @@ app.use(
   "/api/notifications",
   notificationRoutes
 )
+
+app.use(notFoundHandler)
+app.use(errorHandler)
 
 export default app

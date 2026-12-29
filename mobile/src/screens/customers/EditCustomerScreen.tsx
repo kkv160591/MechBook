@@ -60,6 +60,8 @@ export default function EditCustomerScreen({
 
     if (!name.trim()) {
       newErrors.name = t("customers.validation.nameReq")
+    } else if (name.trim().length > 100) {
+      newErrors.name = t("staticUI.common.maxLength").replace("{count}", "100")
     }
 
     if (!phone.trim()) {
@@ -125,18 +127,13 @@ export default function EditCustomerScreen({
         t("customers.messages.updateSuccess"),
         [
           {
-            text: "OK",
+            text: t("common.ok"),
             onPress: () => navigation.goBack()
           }
         ]
       )
     } catch (error: any) {
-      console.log(
-        "Update customer error:",
-        error?.response?.data ||
-          error?.message ||
-          error
-      )
+      console.error("[EditCustomer] Failed to update customer.")
 
       Alert.alert(
         t("common.errorTitle"),
@@ -219,6 +216,7 @@ export default function EditCustomerScreen({
                 styles.inputError
             ]}
             value={name}
+            maxLength={100}
             onChangeText={(val) => {
               setName(val)
 
@@ -343,6 +341,7 @@ export default function EditCustomerScreen({
             ]}
             multiline
             value={address}
+            maxLength={500}
             onChangeText={setAddress}
           />
         </View>
@@ -367,6 +366,7 @@ export default function EditCustomerScreen({
             ]}
             multiline
             value={notes}
+            maxLength={2000}
             onChangeText={setNotes}
           />
         </View>
@@ -381,7 +381,7 @@ export default function EditCustomerScreen({
       >
         <Text style={styles.saveText}>
           {loading
-            ? t("common.saving") || "Saving..."
+            ? t("common.saving")
             : t("customers.editSave")}
         </Text>
       </TouchableOpacity>

@@ -6,6 +6,7 @@ import {
 
 import {
   body,
+  param,
   validationResult
 } from "express-validator"
 
@@ -56,13 +57,21 @@ export const validateRequest = (
 export const createCustomerValidationRules = [
 
   body("name")
+    .isString()
+    .withMessage("Customer name must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage(
       "Customer name is required"
-    ),
+    )
+    .isLength({ max: 100 })
+    .withMessage("Customer name cannot exceed 100 characters"),
 
   body("phone")
+    .isString()
+    .withMessage("Phone number must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage(
@@ -77,6 +86,9 @@ export const createCustomerValidationRules = [
     .optional({
       checkFalsy: true
     })
+    .isString()
+    .withMessage("Alternate phone number must be text")
+    .bail()
     .trim()
     .matches(/^[0-9]{10}$/)
     .withMessage(
@@ -85,11 +97,21 @@ export const createCustomerValidationRules = [
 
   body("address")
     .optional()
-    .trim(),
+    .isString()
+    .withMessage("Address must be text")
+    .bail()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage("Address cannot exceed 500 characters"),
 
   body("notes")
     .optional()
-    .trim(),
+    .isString()
+    .withMessage("Notes must be text")
+    .bail()
+    .trim()
+    .isLength({ max: 2000 })
+    .withMessage("Notes cannot exceed 2000 characters"),
 
   validateRequest
 
@@ -109,13 +131,21 @@ export const createCustomerValidationRules = [
 export const updateCustomerValidationRules = [
 
   body("name")
+    .isString()
+    .withMessage("Customer name must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage(
       "Customer name is required"
-    ),
+    )
+    .isLength({ max: 100 })
+    .withMessage("Customer name cannot exceed 100 characters"),
 
   body("phone")
+    .isString()
+    .withMessage("Phone number must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage(
@@ -130,6 +160,9 @@ export const updateCustomerValidationRules = [
     .optional({
       checkFalsy: true
     })
+    .isString()
+    .withMessage("Alternate phone number must be text")
+    .bail()
     .trim()
     .matches(/^[0-9]{10}$/)
     .withMessage(
@@ -138,12 +171,35 @@ export const updateCustomerValidationRules = [
 
   body("address")
     .optional()
-    .trim(),
+    .isString()
+    .withMessage("Address must be text")
+    .bail()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage("Address cannot exceed 500 characters"),
 
   body("notes")
     .optional()
-    .trim(),
+    .isString()
+    .withMessage("Notes must be text")
+    .bail()
+    .trim()
+    .isLength({ max: 2000 })
+    .withMessage("Notes cannot exceed 2000 characters"),
 
   validateRequest
 
+]
+
+export const customerIdParamValidation = [
+  param("customerId")
+    .isString()
+    .withMessage("Customer ID is required")
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage("Customer ID is required")
+    .isUUID()
+    .withMessage("Invalid customer ID format"),
+  validateRequest
 ]

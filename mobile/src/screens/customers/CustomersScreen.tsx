@@ -238,12 +238,8 @@ export default function CustomerScreen({ navigation }: any) {
 
       setCustomers(normalizedCustomers);
 
-    } catch (error) {
-
-      console.log("Customer load error:", error);
-
-
-
+    } catch {
+      console.error("[Customers] Failed to load customers.");
       Alert.alert(
 
         t("common.errorTitle"),

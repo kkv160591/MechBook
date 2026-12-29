@@ -4,7 +4,8 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Modal
+  Modal,
+  Alert,
 } from "react-native"
 import { useState } from "react"
 import { MaterialIcons, Feather } from "@expo/vector-icons"
@@ -25,86 +26,78 @@ export default function SettingsScreen() {
   // Raw full settings list (for Owners)
   const allSections = [
     {
-      title: t("settings.sections.garage") || "Garage",
+      title: t("settings.sections.garage") ,
       items: [
         {
-          title: t("settings.items.garageProfile.title") || "Garage Profile",
+          title: t("settings.items.garageProfile.title") ,
           subtitle:
-            t("settings.items.garageProfile.subtitle") ||
-            "Name, address, GST, logo",
+            t("settings.items.garageProfile.subtitle") ,
           icon: "storefront",
           screen: "GarageProfile"
         }
       ]
     },
     {
-      title: t("settings.sections.operations") || "Operations",
+      title: t("settings.sections.operations") ,
       items: [
         {
-          title: t("settings.items.workers.title") || "Workers",
+          title: t("settings.items.workers.title") ,
           subtitle:
-            t("settings.items.workers.subtitle") ||
-            "Manage mechanics & staff",
+            t("settings.items.workers.subtitle") ,
           icon: "people",
           screen: "Workers"
         },
         {
-          title: t("settings.items.serviceTypes.title") || "Service Types",
+          title: t("settings.items.serviceTypes.title") ,
           subtitle:
-            t("settings.items.serviceTypes.subtitle") ||
-            "Manage available services",
+            t("settings.items.serviceTypes.subtitle") ,
           icon: "build",
           screen: "ServiceTypes"
         },
         {
           title:
-            t("settings.items.notifications.title") ||
-            "Notifications & Reminders",
+            t("settings.items.notifications.title") ,
           subtitle:
-            t("settings.items.notifications.subtitle") ||
-            "Service reminders and notification preferences",
+            t("settings.items.notifications.subtitle") ,
           icon: "notifications",
           screen: "NotificationSettings"
         }
       ]
     },
     {
-      title: t("settings.sections.billing") || "Billing & Invoices",
+      title: t("settings.sections.billing") ,
       items: [
         {
-          title: t("settings.items.gstConfig.title") || "GST Configuration",
+          title: t("settings.items.gstConfig.title") ,
           subtitle:
-            t("settings.items.gstConfig.subtitle") || "Default GST settings",
+            t("settings.items.gstConfig.subtitle") ,
           icon: "receipt-long",
           screen: "GSTConfig"
         },
         {
           title:
-            t("settings.items.invoiceSettings.title") || "Invoice Settings",
+            t("settings.items.invoiceSettings.title") ,
           subtitle:
-            t("settings.items.invoiceSettings.subtitle") ||
-            "PDF & invoice customization",
+            t("settings.items.invoiceSettings.subtitle") ,
           icon: "description",
           screen: "InvoiceSettings"
         }
       ]
     },
     {
-      title: t("settings.sections.dataAccount") || "Data & Account",
+      title: t("settings.sections.dataAccount") ,
       items: [
         {
-          title: t("settings.items.plan.title") || "Plan & Usage",
+          title: t("settings.items.plan.title") ,
           subtitle:
-            t("settings.items.plan.subtitle") ||
-            "Subscription and usage information",
+            t("settings.items.plan.subtitle") ,
           icon: "workspace-premium",
           screen: "PlanUsage"
         },
         {
-          title: t("settings.items.language.title") || "Language",
+          title: t("settings.items.language.title") ,
           subtitle:
-            t("settings.items.language.subtitle") ||
-            "Hindi, Tamil, Telugu etc.",
+            t("settings.items.language.subtitle") ,
           icon: "language",
           screen: "Language"
         }
@@ -116,13 +109,12 @@ export default function SettingsScreen() {
   const sections = isWorker
     ? [
         {
-          title: t("settings.sections.preferences") || "Preferences",
+          title: t("settings.sections.preferences") ,
           items: [
             {
-              title: t("settings.items.language.title") || "Language",
+              title: t("settings.items.language.title") ,
               subtitle:
-                t("settings.items.language.subtitle") ||
-                "Hindi, Tamil, Telugu etc.",
+                t("settings.items.language.subtitle") ,
               icon: "language",
               screen: "Language"
             }
@@ -139,8 +131,12 @@ export default function SettingsScreen() {
     try {
       setLogoutVisible(false)
       await logout()
-    } catch (error) {
-      console.log("Logout error:", error)
+    } catch {
+      console.error("[Settings] Failed to log out.")
+      Alert.alert(
+        t("common.errorTitle"),
+        t("common.somethingWentWrong")
+      )
     }
   }
 
@@ -152,12 +148,11 @@ export default function SettingsScreen() {
     >
       {/* HEADER WITH PROFILE BADGE */}
       <View style={styles.header}>
-        <Text style={styles.title}>{t("settings.title") || "Settings"}</Text>
+        <Text style={styles.title}>{t("settings.title") }</Text>
         <Text style={styles.subtitle}>
           {isWorker
-            ? t("settings.workerSubtitle") || "Manage app language and account"
-            : t("settings.subtitle") ||
-              "Manage your garage configuration and account"}
+            ? t("settings.workerSubtitle")
+            : t("settings.subtitle") }
         </Text>
       </View>
 
@@ -202,7 +197,7 @@ export default function SettingsScreen() {
       {/* LOGOUT */}
       <View style={styles.logoutSection}>
         <Text style={styles.sectionTitle}>
-          {t("settings.sections.account") || "Account"}
+          {t("settings.sections.account") }
         </Text>
 
         <TouchableOpacity
@@ -216,11 +211,10 @@ export default function SettingsScreen() {
 
           <View style={styles.textContainer}>
             <Text style={styles.logoutTitle}>
-              {t("settings.logout.title") || "Logout"}
+              {t("settings.logout.title") }
             </Text>
             <Text style={styles.logoutSubtitle}>
-              {t("settings.logout.subtitle") ||
-                "Sign out of your GarageBook account"}
+              {t("settings.logout.subtitle") }
             </Text>
           </View>
 
@@ -244,12 +238,11 @@ export default function SettingsScreen() {
             </View>
 
             <Text style={styles.modalTitle}>
-              {t("settings.logout.modalTitle") || "Logout"}
+              {t("settings.logout.modalTitle") }
             </Text>
 
             <Text style={styles.modalMessage}>
-              {t("settings.logout.modalMessage") ||
-                "Are you sure you want to logout from your GarageBook account?"}
+              {t("settings.logout.modalMessage") }
             </Text>
 
             <View style={styles.modalActions}>
@@ -259,7 +252,7 @@ export default function SettingsScreen() {
                 onPress={() => setLogoutVisible(false)}
               >
                 <Text style={styles.cancelButtonText}>
-                  {t("common.cancel") || "Cancel"}
+                  {t("common.cancel") }
                 </Text>
               </TouchableOpacity>
 
@@ -269,7 +262,7 @@ export default function SettingsScreen() {
                 onPress={confirmLogout}
               >
                 <Text style={styles.confirmButtonText}>
-                  {t("settings.logout.confirm") || "Logout"}
+                  {t("settings.logout.confirm") }
                 </Text>
               </TouchableOpacity>
             </View>

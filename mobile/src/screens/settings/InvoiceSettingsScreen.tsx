@@ -85,7 +85,6 @@ export default function InvoiceSettingsScreen() {
         })
       }
     } catch (err: any) {
-      console.log("Error loading invoice settings", err)
       const serverMsg =
         err?.response?.data?.message || err?.message || t("invoiceSettings.errorMsg")
       Alert.alert(t("common.errorTitle"), serverMsg)
@@ -169,7 +168,7 @@ export default function InvoiceSettingsScreen() {
 
     if (settings.defaultLaborCost && settings.defaultLaborCost.trim() !== "") {
       const laborVal = Number(settings.defaultLaborCost)
-      if (isNaN(laborVal)) {
+      if (!Number.isFinite(laborVal) || laborVal > 100000000) {
         newErrors.defaultLaborCost = t("invoiceSettings.validation.invalidNumber")
       } else if (laborVal < 0) {
         newErrors.defaultLaborCost = t("invoiceSettings.validation.negativeNotAllowed")
@@ -178,7 +177,7 @@ export default function InvoiceSettingsScreen() {
 
     if (settings.defaultDiscount && settings.defaultDiscount.trim() !== "") {
       const discountVal = Number(settings.defaultDiscount)
-      if (isNaN(discountVal)) {
+      if (!Number.isFinite(discountVal) || discountVal > 100000000) {
         newErrors.defaultDiscount = t("invoiceSettings.validation.invalidNumber")
       } else if (discountVal < 0) {
         newErrors.defaultDiscount = t("invoiceSettings.validation.negativeNotAllowed")
@@ -231,7 +230,6 @@ export default function InvoiceSettingsScreen() {
       })
       Alert.alert(t("common.successTitle"), t("invoiceSettings.successMsg"))
     } catch (err: any) {
-      console.log("Error saving settings", err)
       const serverMsg =
         err?.response?.data?.message || err?.message || t("invoiceSettings.errorMsg")
       Alert.alert(t("common.errorTitle"), serverMsg)
@@ -264,10 +262,10 @@ export default function InvoiceSettingsScreen() {
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.heading}>
-            {t("invoiceSettings.title") || "Invoice Settings"}
+            {t("invoiceSettings.title") }
           </Text>
           <Text style={styles.subHeading}>
-            {t("invoiceSettings.subtitle") || "Configure billing defaults and PDF details"}
+            {t("invoiceSettings.subtitle") }
           </Text>
         </View>
       </View>

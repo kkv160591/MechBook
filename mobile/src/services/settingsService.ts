@@ -17,6 +17,11 @@ export const updateGSTSettings = async (data: any) => {
   return response.data
 }
 
+export const getInvoiceSettings = async () => {
+  const response = await api.get("/api/settings/invoice")
+  return response.data
+}
+
 export const updateInvoiceSettings = async (data: any) => {
   const response = await api.put("/api/settings/invoice", data)
   return response.data

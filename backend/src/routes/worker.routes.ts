@@ -10,14 +10,16 @@ import {
 } from "../controllers/worker.controller"
 
 import {
-  verifyToken
+  verifyToken,
+  requireOwner
 } from "../middleware/auth.middleware"
 
 import {
   validateCreateWorker,
   validateUpdateWorker,
   validateUpdateWorkerStatus,
-  validateResetWorkerPin
+  validateResetWorkerPin,
+  validateWorkerIdParam
 } from "../validators/worker.validation"
 
 const router =
@@ -26,6 +28,7 @@ const router =
 router.post(
   "/",
   verifyToken,
+  requireOwner,
   validateCreateWorker,
   createWorkerController
 )
@@ -33,18 +36,23 @@ router.post(
 router.get(
   "/",
   verifyToken,
+  requireOwner,
   getWorkersController
 )
 
 router.get(
   "/:workerId",
   verifyToken,
+  requireOwner,
+  validateWorkerIdParam,
   getWorkerController
 )
 
 router.put(
   "/:workerId",
   verifyToken,
+  requireOwner,
+  validateWorkerIdParam,
   validateUpdateWorker,
   updateWorkerController
 )
@@ -52,6 +60,8 @@ router.put(
 router.patch(
   "/:workerId/status",
   verifyToken,
+  requireOwner,
+  validateWorkerIdParam,
   validateUpdateWorkerStatus,
   updateWorkerStatusController
 )
@@ -59,6 +69,8 @@ router.patch(
 router.patch(
   "/:workerId/reset-pin",
   verifyToken,
+  requireOwner,
+  validateWorkerIdParam,
   validateResetWorkerPin,
   resetWorkerPinController
 )

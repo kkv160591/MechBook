@@ -8,6 +8,7 @@ import {
 } from "react-native"
 
 import { MaterialIcons } from "@expo/vector-icons"
+import { useTranslation } from "../context/LanguageContext"
 
 type Props = {
   item: any
@@ -18,6 +19,7 @@ export default function InventoryCard({
   item,
   onPress
 }: Props) {
+  const { t } = useTranslation()
 
   const lowStock =
     item.stock <= item.minStock
@@ -48,7 +50,7 @@ export default function InventoryCard({
           </Text>
 
           <Text style={styles.sku}>
-            SKU: {item.sku}
+            {t("staticUI.inventory.sku")} {item.sku}
           </Text>
 
           <Text style={styles.price}>

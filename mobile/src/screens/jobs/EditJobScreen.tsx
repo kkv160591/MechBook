@@ -34,6 +34,8 @@ import { useAuth } from "../../context/AuthContext"
 import DateTimePicker from "@react-native-community/datetimepicker"
 
 import SafeAreaFooter from "../../components/common/SafeAreaFooter"
+import { localizeStoredValue } from "../../utils/localizeStoredValue"
+import { localizeWorkerRole } from "../../utils/workerRoles"
 
 export default function EditJobScreen({ route, navigation }: any) {
   const { job } = route.params
@@ -163,13 +165,13 @@ export default function EditJobScreen({ route, navigation }: any) {
   // VEHICLE CONFIG & TYPES MAPPING
   // ==============================
 
-  const VEHICLE_CONFIGS: Record<string, { label: string; icon: string }> = {
-    "2-Wheeler": { label: "2-Wheeler (Bike/Scooter)", icon: "🏍" },
-    "3-Wheeler": { label: "3-Wheeler (Auto/Rickshaw)", icon: "🛺" },
-    "Car & SUV": { label: "Car & SUV", icon: "🚗" },
-    "Light Commercial": { label: "Light Commercial (Pickup/Van)", icon: "🚐" },
-    "Heavy Commercial": { label: "Heavy Commercial (Truck/Bus)", icon: "🚚" },
-    "Electric Vehicles (EV)": { label: "Electric Vehicles (EV)", icon: "⚡" },
+  const VEHICLE_CONFIGS: Record<string, { labelKey: string; icon: string }> = {
+    "2-Wheeler": { labelKey: "garageProfile.vehicles.twoWheeler", icon: "🏍" },
+    "3-Wheeler": { labelKey: "garageProfile.vehicles.threeWheeler", icon: "🛺" },
+    "Car & SUV": { labelKey: "garageProfile.vehicles.carSuv", icon: "🚗" },
+    "Light Commercial": { labelKey: "garageProfile.vehicles.lightCommercial", icon: "🚐" },
+    "Heavy Commercial": { labelKey: "garageProfile.vehicles.heavyCommercial", icon: "🚚" },
+    "Electric Vehicles (EV)": { labelKey: "garageProfile.vehicles.ev", icon: "⚡" },
   }
 
   // Get registered vehicle types from garage settings context or user object
@@ -348,8 +350,11 @@ export default function EditJobScreen({ route, navigation }: any) {
       // ==============================
 
       setPriority(
-        latestJob?.priority ||
-        t("jobs.priorityNormal"),
+        localizeStoredValue(
+          latestJob?.priority,
+          ["jobs.priorityLow", "jobs.priorityNormal", "jobs.priorityHigh"],
+          t
+        ) || t("jobs.priorityNormal"),
       )
 
       if (
@@ -523,8 +528,7 @@ export default function EditJobScreen({ route, navigation }: any) {
         err?.response?.data?.message ||
           t(
             "jobs.unableToLoadJobDetails",
-          ) ||
-          "Unable to load job details",
+          ) ,
       )
     } finally {
       setLoading(false)
@@ -564,8 +568,8 @@ export default function EditJobScreen({ route, navigation }: any) {
       setInventoryList(
         Array.isArray(inventoryData) ? inventoryData : []
       )
-    } catch (error) {
-      console.log("Unable to refresh master lists:", error)
+    } catch {
+      console.error("[EditJob] Failed to refresh job selection data.")
     }
   }
 
@@ -965,8 +969,7 @@ export default function EditJobScreen({ route, navigation }: any) {
       Alert.alert(
         t("jobs.alertValidationTitle"),
 
-        t("jobs.serviceRequired") ||
-          "Please enter a service",
+        t("jobs.serviceRequired") ,
       )
 
       return
@@ -1063,8 +1066,7 @@ export default function EditJobScreen({ route, navigation }: any) {
       Alert.alert(
         t("jobs.alertErrorTitle"),
 
-        t("jobs.valErrPartName") ||
-          "Part name is required",
+        t("jobs.valErrPartName") ,
       )
 
       return
@@ -1076,7 +1078,7 @@ export default function EditJobScreen({ route, navigation }: any) {
     if (requestedQty <= 0) {
       Alert.alert(
         t("jobs.alertErrorTitle"),
-        "Quantity must be greater than 0",
+        t("staticUI.jobs.quantityPositive"),
       )
 
       return
@@ -1163,8 +1165,7 @@ export default function EditJobScreen({ route, navigation }: any) {
           additionalQty
       ) {
         Alert.alert(
-          t("jobs.outOfStock") ||
-            "Insufficient Stock",
+          t("jobs.outOfStock") ,
 
           t(
             "jobs.insufficientStock",
@@ -1445,7 +1446,7 @@ export default function EditJobScreen({ route, navigation }: any) {
     if (serviceName.trim()) {
       Alert.alert(
         t("jobs.alertValidationTitle"),
-        "You entered a service but haven't added it yet. Please tap Add Service first."
+        t("staticUI.jobs.serviceNotAdded")
       )
       return false
     }
@@ -1453,7 +1454,7 @@ export default function EditJobScreen({ route, navigation }: any) {
     if (partName.trim()) {
       Alert.alert(
         t("jobs.alertValidationTitle"),
-        "You entered a part but haven't added it yet. Please tap Add Part first."
+        t("staticUI.jobs.partNotAdded")
       )
       return false
     }
@@ -1480,8 +1481,7 @@ export default function EditJobScreen({ route, navigation }: any) {
     ) {
       if (
         !customerName.trim() ||
-        phone.trim()
-          .length !== 10 ||
+        !/^\d{10}$/.test(phone.trim()) ||
         !vehicleNumber.trim() ||
         !vehicleModel.trim()
       ) {
@@ -1492,8 +1492,7 @@ export default function EditJobScreen({ route, navigation }: any) {
 
           t(
             "jobs.fillStep1Alert",
-          ) ||
-            "Please fill all required fields",
+          ) ,
         )
 
         return
@@ -1516,8 +1515,7 @@ export default function EditJobScreen({ route, navigation }: any) {
 
           t(
             "jobs.atLeastOneServiceField",
-          ) ||
-            "Please add at least one service or part",
+          ) ,
         )
 
         return
@@ -1642,8 +1640,7 @@ export default function EditJobScreen({ route, navigation }: any) {
 
           t(
             "jobs.jobUpdatedSuccess",
-          ) ||
-            "Job updated successfully",
+          ) ,
         )
 
         navigation.goBack()
@@ -1657,8 +1654,7 @@ export default function EditJobScreen({ route, navigation }: any) {
             ?.data?.message ||
             t(
               "jobs.unableToUpdateJob",
-            ) ||
-            "Unable to update job",
+            ) ,
         )
       } finally {
         setSaving(false)
@@ -1964,6 +1960,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                   value={
                     customerName
                   }
+                  maxLength={100}
                   onChangeText={
                     handleCustomerNameChange
                   }
@@ -2133,6 +2130,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                 value={
                   customerAddress
                 }
+                maxLength={500}
                 onChangeText={
                   setCustomerAddress
                 }
@@ -2191,6 +2189,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                 value={
                   vehicleNumber
                 }
+                maxLength={30}
                 onChangeText={(
                   text,
                 ) =>
@@ -2230,6 +2229,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                     value={
                       vehicleBrand
                     }
+                    maxLength={50}
                     onChangeText={
                       setVehicleBrand
                     }
@@ -2264,6 +2264,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                     value={
                       vehicleModel
                     }
+                    maxLength={50}
                     onChangeText={
                       setVehicleModel
                     }
@@ -2298,11 +2299,14 @@ export default function EditJobScreen({ route, navigation }: any) {
                 }
               />
 
-              <RequiredLabel text={t("jobs.vehicleType") || "Vehicle Type"} />
+              <RequiredLabel text={t("jobs.vehicleType") } />
 
               <View style={styles.chipContainer}>
                 {registeredVehicleTypes.map((typeKey: string) => {
-                  const config = VEHICLE_CONFIGS[typeKey] || { label: typeKey, icon: "🚗" };
+                  const config = VEHICLE_CONFIGS[typeKey] || {
+                    labelKey: "staticUI.common.unknown",
+                    icon: "🚗",
+                  }
                   const isSelected = vehicleType === typeKey;
 
                   return (
@@ -2313,7 +2317,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                       activeOpacity={0.7}
                     >
                       <Text style={[styles.chipText, isSelected && styles.selectedChipText]}>
-                        {config.icon} {config.label}
+                        {config.icon} {t(config.labelKey)}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -2460,7 +2464,9 @@ export default function EditJobScreen({ route, navigation }: any) {
                           <View>
                             <Text style={styles.cardTitle}>
                               {worker.name}
-                              {worker.isOwner ? " (Owner)" : ""}
+                              {worker.isOwner
+                                ? ` (${t("jobs.owner")})`
+                                : ""}
                             </Text>
 
                             <Text
@@ -2468,9 +2474,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                                 styles.cardSubtitle
                               }
                             >
-                              {
-                                worker.role
-                              }
+                              {localizeWorkerRole(worker.role, t)}
                             </Text>
                           </View>
 
@@ -2557,8 +2561,7 @@ export default function EditJobScreen({ route, navigation }: any) {
               >
                 {t(
                   "jobs.deliveryDate",
-                ) ||
-                  "Delivery Date & Time"}
+                ) }
               </Text>
 
               <TouchableOpacity
@@ -2585,7 +2588,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                     ? formatDate(
                         deliveryDate,
                       )
-                    : "Select Delivery Date & Time"}
+                    : t("jobs.deliveryDate")}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -2597,39 +2600,30 @@ export default function EditJobScreen({ route, navigation }: any) {
                 styles.sectionCard
               }
             >
-              <View
-                style={
-                  styles.sectionHeader
-                }
-              >
-                <Ionicons
-                  name="construct-outline"
-                  size={20}
-                  color="#2563EB"
-                />
 
-                <View style={styles.masterLabelRow}>
-                  <Text style={styles.label}>
-                    {t("jobs.service")}
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionTitleGroup}>
+                  <Ionicons
+                    name="construct-outline"
+                    size={20}
+                    color="#2563EB"
+                  />
+
+                  <Text style={styles.sectionHeading}>
+                    {t("jobs.services")}
                   </Text>
-
-                  <TouchableOpacity
-                    onPress={() => navigation.navigate("AddServiceType")}
-                  >
-                    <Text style={styles.addMasterLink}>+ {t("services.addTitle")}</Text>
-                  </TouchableOpacity>
                 </View>
-              </View>
 
-              <Text
-                style={
-                  styles.label
-                }
-              >
-                {t(
-                  "jobs.service",
-                )}
-              </Text>
+                <TouchableOpacity
+                  style={styles.masterAddButton}
+                  onPress={() => navigation.navigate("AddServiceType")}
+                >
+                  <Ionicons name="add" size={16} color="#2563EB" />
+                  <Text style={styles.masterAddButtonText}>
+                    {t("jobs.newService")}
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
               <View
                 style={[
@@ -2950,41 +2944,37 @@ export default function EditJobScreen({ route, navigation }: any) {
                 styles.sectionCard
               }
             >
-              <View
-                style={
-                  styles.sectionHeader
-                }
-              >
-                <Ionicons
-                  name="cube-outline"
-                  size={20}
-                  color="#2563EB"
-                />
 
-                <Text
-                  style={
-                    styles.sectionHeading
-                  }
-                >
-                  {t(
-                    "jobs.sparePartsAndInventory",
-                  )}
-                </Text>
-              </View>
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionTitleGroup}>
+                  <Ionicons
+                    name="cube-outline"
+                    size={20}
+                    color="#2563EB"
+                  />
 
-              <View style={styles.masterLabelRow}>
-                <Text style={styles.label}>
-                  {t("jobs.partName")}
-                </Text>
+                  <Text style={styles.sectionHeading}>
+                    {t("jobs.sparePartsAndInventory")}
+                  </Text>
+                </View>
 
                 <TouchableOpacity
+                  style={styles.masterAddButton}
                   onPress={() =>
                     navigation.navigate("AddEditPart", { mode: "add" })
                   }
                 >
-                  <Text style={styles.addMasterLink}>+ {t("jobs.addPart")}</Text>
+                  <Ionicons name="add" size={16} color="#2563EB" />
+                  <Text style={styles.masterAddButtonText}>
+                    {t("jobs.newPart")}
+                  </Text>
                 </TouchableOpacity>
               </View>
+
+
+              <Text style={styles.label}>
+                {t("jobs.partName")}
+              </Text>
 
               <View
                 style={[
@@ -3102,7 +3092,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                                     styles.cardSubtitle
                                   }
                                 >
-                                  Stock:{" "}
+                                  {t("staticUI.jobs.stock")}{" "}
                                   {
                                     stock
                                   }
@@ -3384,7 +3374,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                           styles.totalServiceText
                         }
                       >
-                        Total Subtotal:
+                        {t("staticUI.jobs.totalSubtotal")}
                       </Text>
 
                       <Text
@@ -3613,7 +3603,7 @@ export default function EditJobScreen({ route, navigation }: any) {
                         },
                       ]}
                     >
-                      Discount
+                      {t("jobs.discountLabel")}
                       {discountType ===
                       "percentage"
                         ? ` (${parsedDiscount}%)`
@@ -3785,7 +3775,7 @@ export default function EditJobScreen({ route, navigation }: any) {
       {/* FOOTER BUTTONS */}
       {/* ============================== */}
 
-      <SafeAreaFooter>  
+      <SafeAreaFooter>
         <View
           style={
             styles.footerBar
@@ -3857,14 +3847,13 @@ export default function EditJobScreen({ route, navigation }: any) {
                 >
                   {t(
                     "jobs.updateJob",
-                  ) ||
-                    "Update Job"}
+                  ) }
                 </Text>
               )}
             </TouchableOpacity>
           )}
         </View>
-      </SafeAreaFooter> 
+      </SafeAreaFooter>
     </View>
   )
 }
@@ -3985,44 +3974,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     gap: 10,
-  },
-
-  typeRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 12,
-  },
-
-  typeButton: {
-    width: "48%",
-    paddingVertical: 8,
-    paddingHorizontal: 6,
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFF",
-    minHeight: 40,
-  },
-
-  selectedType: {
-    backgroundColor: "#EFF6FF",
-    borderColor: "#2563EB",
-  },
-
-  typeButtonText: {
-    fontSize: 11,
-    fontWeight: "500",
-    color: "#374151",
-    textAlign: "center",
-  },
-
-  selectedTypeButtonText: {
-    color: "#2563EB",
-    fontWeight: "700",
-    fontSize: 11,
   },
 
   priorityRow: {
@@ -4294,6 +4245,29 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 8,
     alignItems: "center",
+  },
+
+
+  sectionTitleGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    gap: 8,
+  },
+
+  masterAddButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: "#EFF6FF",
+  },
+
+  masterAddButtonText: {
+    color: "#2563EB",
+    fontSize: 12,
+    fontWeight: "600",
   },
 
   saveText: {

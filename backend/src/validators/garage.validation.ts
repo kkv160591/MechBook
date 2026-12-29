@@ -1,7 +1,109 @@
 import { Request, Response, NextFunction } from "express"
 
-export const validateGarageProfile = (req: Request, res: Response, next: NextFunction) => {
-  const {
+export const validateGarageProfile = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const body = req.body
+  const errors: Record<string, string> = {}
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid garage profile",
+      errors: { body: "Garage profile must be an object" }
+    })
+  }
+
+  const textField = (
+    field: string,
+    maxLength: number,
+    required = false
+  ): string => {
+    const value = body[field]
+    if (value === undefined || value === null) {
+      if (required) errors[field] = `${field} is required`
+      return ""
+    }
+    if (typeof value !== "string") {
+      errors[field] = `${field} must be text`
+      return ""
+    }
+
+    const normalized = value.trim()
+    if (required && !normalized) {
+      errors[field] = `${field} is required`
+    } else if (normalized.length > maxLength) {
+      errors[field] = `${field} cannot exceed ${maxLength} characters`
+    }
+    return normalized
+  }
+
+  const garageName = textField("garageName", 50, true)
+  const ownerName = textField("ownerName", 50, true)
+  const phone = textField("phone", 10, true)
+  const email = textField("email", 254)
+  const gstNumber = textField("gstNumber", 15).toUpperCase()
+  const address = textField("address", 120, true)
+  const city = textField("city", 100, true)
+  const state = textField("state", 100, true)
+  const pincode = textField("pincode", 6, true)
+
+  if (phone && !/^[6-9]\d{9}$/.test(phone)) {
+    errors.phone = "Enter a valid 10 digit mobile number"
+  }
+
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = "Enter a valid email address"
+  }
+
+  if (
+    gstNumber &&
+    !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstNumber)
+  ) {
+    errors.gstNumber = "Enter a valid 15-character GSTIN"
+  }
+
+  if (pincode && !/^\d{6}$/.test(pincode)) {
+    errors.pincode = "Enter a valid 6-digit pincode"
+  }
+
+  const vehicleTypes = body.vehicleTypes
+  if (
+    !Array.isArray(vehicleTypes) ||
+    vehicleTypes.length === 0 ||
+    vehicleTypes.length > 20
+  ) {
+    errors.vehicleTypes = "Select between 1 and 20 vehicle types"
+  } else {
+    const normalizedTypes: string[] = []
+    vehicleTypes.forEach((value: unknown, index: number) => {
+      if (
+        typeof value !== "string" ||
+        !value.trim() ||
+        value.trim().length > 50
+      ) {
+        errors[`vehicleTypes.${index}`] =
+          "Vehicle type must be text and cannot exceed 50 characters"
+      } else {
+        normalizedTypes.push(value.trim())
+      }
+    })
+    if (new Set(normalizedTypes).size !== normalizedTypes.length) {
+      errors.vehicleTypes = "Vehicle types cannot contain duplicates"
+    }
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: Object.values(errors)[0],
+      errors
+    })
+  }
+
+  req.body = {
     garageName,
     ownerName,
     phone,
@@ -11,83 +113,7 @@ export const validateGarageProfile = (req: Request, res: Response, next: NextFun
     city,
     state,
     pincode,
-    vehicleTypes
-  } = req.body
-
-  const errors: { [key: string]: string } = {}
-
-  // 1. Garage Name Validation
-  if (!garageName || !garageName.trim()) {
-    errors.garageName = "Garage name is required"
-  } else if (garageName.length > 50) {
-    errors.garageName = "Garage name cannot exceed 50 characters"
+    vehicleTypes: vehicleTypes.map((value: string) => value.trim())
   }
-
-  // 2. Owner Name Validation
-  if (!ownerName || !ownerName.trim()) {
-    errors.ownerName = "Owner name is required"
-  } else if (ownerName.length > 50) {
-    errors.ownerName = "Owner name cannot exceed 50 characters"
-  }
-
-  // 3. Phone Validation (Must start with 6-9 and be 10 digits)
-  const phoneRegex = /^[6-9]\d{9}$/
-  if (!phone || !phone.trim()) {
-    errors.phone = "Phone number is required"
-  } else if (!phoneRegex.test(phone.trim())) {
-    errors.phone = "Enter a valid 10 digit phone number"
-  }
-
-  // 4. Email Validation (Optional)
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  if (email && email.trim() && !emailRegex.test(email.trim())) {
-    errors.email = "Enter a valid email address"
-  }
-
-  // 5. GST Validation (Optional - 15 Alphanumeric)
-  const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/
-  if (gstNumber && gstNumber.trim() && !gstRegex.test(gstNumber.trim().toUpperCase())) {
-    errors.gstNumber = "Enter a valid 15-character GSTIN"
-  }
-
-  // 6. Address Validation
-  if (!address || !address.trim()) {
-    errors.address = "Address is required"
-  } else if (address.length > 120) {
-    errors.address = "Address cannot exceed 120 characters"
-  }
-
-  // 7. City Validation
-  if (!city || !city.trim()) {
-    errors.city = "City is required"
-  }
-
-  // 8. State Validation
-  if (!state || !state.trim()) {
-    errors.state = "State is required"
-  }
-
-  // 9. Pincode Validation
-  const pinRegex = /^\d{6}$/
-  if (!pincode || !pincode.trim()) {
-    errors.pincode = "Pincode is required"
-  } else if (!pinRegex.test(pincode.trim())) {
-    errors.pincode = "Enter a valid 6-digit pincode"
-  }
-
-  // 10. Vehicle Types Validation
-  if (!vehicleTypes || !Array.isArray(vehicleTypes) || vehicleTypes.length === 0) {
-    errors.vehicleTypes = "Select at least one vehicle type"
-  }
-
-  // Return validation response if errors exist
-  if (Object.keys(errors).length > 0) {
-    return res.status(400).json({
-      success: false,
-      message: Object.values(errors)[0], // First error message for alert modal
-      errors
-    })
-  }
-
-  next()
+  return next()
 }

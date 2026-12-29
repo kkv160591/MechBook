@@ -1,8 +1,10 @@
 import jwt from "jsonwebtoken"
 
-const JWT_SECRET =
-  process.env.JWT_SECRET ||
-  "garagebook-secret"
+const JWT_SECRET = process.env.JWT_SECRET
+
+if (!JWT_SECRET) {
+  throw new Error("JWT_SECRET must be configured")
+}
 
 export const generateToken = (
   payload: any

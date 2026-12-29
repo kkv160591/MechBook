@@ -16,6 +16,7 @@ import { useState, useCallback, useMemo } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { getWorkers } from "../../services/workerService";
 import { useTranslation } from "../../context/LanguageContext";
+import { localizeWorkerRole } from "../../utils/workerRoles"
 
 interface Worker {
   workerId: string;
@@ -59,8 +60,8 @@ export default function WorkersScreen({ navigation }: any) {
       }
 
       setVisibleCount(PAGE_SIZE);
-    } catch (error) {
-      console.error("Failed to load workers:", error);
+    } catch {
+      console.error("[Workers] Failed to load workers.");
 
       Alert.alert(
         t("common.errorTitle"),
@@ -184,7 +185,7 @@ export default function WorkersScreen({ navigation }: any) {
 
           <View style={styles.workerBottomLine}>
             <Text style={styles.workerRole} numberOfLines={1}>
-              {item.role || t("workers.noRole")}
+              {item.role ? localizeWorkerRole(item.role, t) : t("workers.noRole")}
             </Text>
 
             <Text style={styles.workerPhone} numberOfLines={1}>

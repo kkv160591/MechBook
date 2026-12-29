@@ -6,8 +6,16 @@ import * as subscriptionController
 from "../controllers/subscription.controller"
 
 import {
-  verifyToken
+  verifyToken,
+  requireOwner
 } from "../middleware/auth.middleware"
+
+import {
+  validatePlanOrder,
+  validateBoosterOrder,
+  validatePaymentVerification,
+  validateBoosterPaymentVerification
+} from "../validators/subscription.validator"
 
 
 const router =
@@ -23,6 +31,7 @@ const router =
 router.get(
   "/",
   verifyToken,
+  requireOwner,
   subscriptionController.getPlanUsage
 )
 
@@ -36,6 +45,8 @@ router.get(
 router.post(
   "/payment/order",
   verifyToken,
+  requireOwner,
+  validatePlanOrder,
   subscriptionController.createPaymentOrder
 )
 
@@ -43,6 +54,8 @@ router.post(
 router.post(
   "/payment/verify",
   verifyToken,
+  requireOwner,
+  validatePaymentVerification,
   subscriptionController.verifyPayment
 )
 
@@ -56,6 +69,8 @@ router.post(
 router.post(
   "/booster/order",
   verifyToken,
+  requireOwner,
+  validateBoosterOrder,
   subscriptionController.createBoosterOrder
 )
 
@@ -63,6 +78,8 @@ router.post(
 router.post(
   "/booster/verify",
   verifyToken,
+  requireOwner,
+  validateBoosterPaymentVerification,
   subscriptionController.verifyBoosterPayment
 )
 

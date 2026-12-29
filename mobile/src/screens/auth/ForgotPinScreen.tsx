@@ -71,19 +71,17 @@ export default function ForgotPinScreen() {
       if (!trimmedPhone) {
 
         setPhoneError(
-          "Phone number is required"
+          t("register.validation.phoneReq")
         )
 
         return
       }
 
 
-      if (
-        trimmedPhone.length !== 10
-      ) {
+      if (!/^[6-9]\d{9}$/.test(trimmedPhone)) {
 
         setPhoneError(
-          "Phone number must be exactly 10 digits"
+          t("register.validation.phoneValid")
         )
 
         return
@@ -112,9 +110,9 @@ export default function ForgotPinScreen() {
         if (!data.success) {
 
           Alert.alert(
-            "Forgot PIN",
+            t("staticUI.auth.forgotPinTitle"),
             data.message ||
-              "Unable to process request"
+              t("staticUI.auth.unableToProcess")
           )
 
           return
@@ -131,9 +129,9 @@ export default function ForgotPinScreen() {
       } catch (error: any) {
 
         Alert.alert(
-          "Forgot PIN",
+          t("staticUI.auth.forgotPinTitle"),
           error?.response?.data?.message ||
-            "Unable to process request"
+            t("staticUI.auth.unableToProcess")
         )
 
       } finally {
@@ -148,20 +146,19 @@ export default function ForgotPinScreen() {
     <View style={styles.container}>
 
       <Text style={styles.title}>
-        Forgot PIN?
+        {t("staticUI.auth.forgotPinLink")}
       </Text>
 
 
       <Text style={styles.subtitle}>
-        Enter your registered phone number
-        and we will send you a verification OTP.
+        {t("staticUI.auth.forgotPinSubtitle")}
       </Text>
 
 
       <View style={styles.inputWrapper}>
 
         <TextInput
-          placeholder="Enter phone number"
+          placeholder={t("login.phonePlaceholder")}
           value={phone}
           onChangeText={
             handlePhoneChange
@@ -203,7 +200,7 @@ export default function ForgotPinScreen() {
         ) : (
 
           <Text style={styles.buttonText}>
-            Send OTP
+            {t("staticUI.auth.sendOtp")}
           </Text>
 
         )}
@@ -218,7 +215,7 @@ export default function ForgotPinScreen() {
       >
 
         <Text style={styles.backText}>
-          Back to Login
+          {t("staticUI.auth.backToLogin")}
         </Text>
 
       </TouchableOpacity>

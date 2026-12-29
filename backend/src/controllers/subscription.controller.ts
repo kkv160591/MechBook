@@ -225,9 +225,20 @@ async (
     }
 
 
-    return res.status(400).json({
+    if (
+      message === "Invalid billing cycle" ||
+      message === "Invalid paid plan" ||
+      message === "Invalid payment amount"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message,
+      })
+    }
+
+    return res.status(500).json({
       success: false,
-      message
+      message: "Unable to create payment order",
     })
 
   }
@@ -313,12 +324,46 @@ async (
         ? error.message
         : "Payment verification failed"
 
+    if (
+      message === "Authentication required" ||
+      message ===
+        "Authenticated user is not associated with a garage"
+    ) {
+      return res.status(401).json({
+        success: false,
+        message,
+      })
+    }
 
-    return res.status(400).json({
+    const clientErrors: Record<string, { status: number; message: string }> = {
+      "Payment order not found": {
+        status: 404,
+        message: "Payment order not found",
+      },
+      "Payment order does not belong to this garage": {
+        status: 403,
+        message: "Payment order is invalid",
+      },
+      "This is not a plan payment order": {
+        status: 400,
+        message: "Payment order is invalid",
+      },
+      "Payment order is not awaiting verification": {
+        status: 409,
+        message: "Payment order cannot be verified",
+      },
+      "Invalid payment signature": {
+        status: 400,
+        message: "Payment verification failed",
+      },
+    }
+    const clientError = clientErrors[message]
+
+    return res.status(clientError?.status ?? 500).json({
 
       success: false,
 
-      message
+      message: clientError?.message ?? "Payment verification failed"
 
     })
 
@@ -395,12 +440,29 @@ async (
         ? error.message
         : "Unable to create booster order"
 
+    if (
+      message === "Authentication required" ||
+      message ===
+        "Authenticated user is not associated with a garage"
+    ) {
+      return res.status(401).json({
+        success: false,
+        message,
+      })
+    }
 
-    return res.status(400).json({
+    if (message === "Invalid booster") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booster",
+      })
+    }
+
+    return res.status(500).json({
 
       success: false,
 
-      message
+      message: "Unable to create booster order"
 
     })
 
@@ -487,12 +549,46 @@ async (
         ? error.message
         : "Booster payment verification failed"
 
+    if (
+      message === "Authentication required" ||
+      message ===
+        "Authenticated user is not associated with a garage"
+    ) {
+      return res.status(401).json({
+        success: false,
+        message,
+      })
+    }
 
-    return res.status(400).json({
+    const clientErrors: Record<string, { status: number; message: string }> = {
+      "Payment order not found": {
+        status: 404,
+        message: "Payment order not found",
+      },
+      "Payment order does not belong to this garage": {
+        status: 403,
+        message: "Payment order is invalid",
+      },
+      "This is not a booster payment order": {
+        status: 400,
+        message: "Payment order is invalid",
+      },
+      "Payment order is not awaiting verification": {
+        status: 409,
+        message: "Payment order cannot be verified",
+      },
+      "Invalid payment signature": {
+        status: 400,
+        message: "Payment verification failed",
+      },
+    }
+    const clientError = clientErrors[message]
+
+    return res.status(clientError?.status ?? 500).json({
 
       success: false,
 
-      message
+      message: clientError?.message ?? "Booster payment verification failed"
 
     })
 

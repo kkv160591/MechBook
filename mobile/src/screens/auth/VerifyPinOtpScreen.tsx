@@ -20,9 +20,11 @@ import {
 import {
   verifyPinResetOtp
 } from "../../services/authService"
+import { useTranslation } from "../../context/LanguageContext"
 
 
 export default function VerifyPinOtpScreen() {
+  const { t } = useTranslation()
 
   const navigation: any =
     useNavigation()
@@ -71,7 +73,7 @@ export default function VerifyPinOtpScreen() {
       if (!trimmedOtp) {
 
         setOtpError(
-          "OTP is required"
+          t("staticUI.auth.otpRequired")
         )
 
         return
@@ -83,7 +85,7 @@ export default function VerifyPinOtpScreen() {
       ) {
 
         setOtpError(
-          "OTP must be exactly 6 digits"
+          t("staticUI.auth.otpLength")
         )
 
         return
@@ -105,9 +107,9 @@ export default function VerifyPinOtpScreen() {
         if (!data.success) {
 
           Alert.alert(
-            "OTP Verification",
+            t("staticUI.auth.otpTitle"),
             data.message ||
-              "Invalid or expired OTP"
+              t("staticUI.auth.invalidOtp")
           )
 
           return
@@ -117,8 +119,8 @@ export default function VerifyPinOtpScreen() {
         if (!data.resetToken) {
 
           Alert.alert(
-            "OTP Verification",
-            "Reset token was not returned."
+            t("staticUI.auth.otpTitle"),
+            t("staticUI.auth.resetTokenMissing")
           )
 
           return
@@ -136,9 +138,9 @@ export default function VerifyPinOtpScreen() {
       } catch (error: any) {
 
         Alert.alert(
-          "OTP Verification",
+          t("staticUI.auth.otpTitle"),
           error?.response?.data?.message ||
-            "Invalid or expired OTP"
+            t("staticUI.auth.invalidOtp")
         )
 
       } finally {
@@ -153,20 +155,19 @@ export default function VerifyPinOtpScreen() {
     <View style={styles.container}>
 
       <Text style={styles.title}>
-        Verify OTP
+        {t("staticUI.auth.verifyOtp")}
       </Text>
 
 
       <Text style={styles.subtitle}>
-        Enter the 6-digit OTP sent to
-        your registered phone number.
+        {t("staticUI.auth.otpSubtitle")}
       </Text>
 
 
       <View style={styles.inputWrapper}>
 
         <TextInput
-          placeholder="Enter 6-digit OTP"
+          placeholder={t("staticUI.auth.otpPlaceholder")}
           value={otp}
           onChangeText={
             handleOtpChange
@@ -209,7 +210,7 @@ export default function VerifyPinOtpScreen() {
         ) : (
 
           <Text style={styles.buttonText}>
-            Verify OTP
+            {t("staticUI.auth.verifyOtp")}
           </Text>
 
         )}
@@ -224,7 +225,7 @@ export default function VerifyPinOtpScreen() {
       >
 
         <Text style={styles.backText}>
-          Back
+          {t("common.back")}
         </Text>
 
       </TouchableOpacity>

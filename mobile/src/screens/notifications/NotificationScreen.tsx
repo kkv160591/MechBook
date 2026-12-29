@@ -10,6 +10,7 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
+  Alert,
 } from "react-native"
 
 import {
@@ -20,6 +21,7 @@ import {
   useFocusEffect,
   useNavigation,
 } from "@react-navigation/native"
+import { useTranslation } from "../../context/LanguageContext"
 
 import {
   getNotifications,
@@ -47,7 +49,9 @@ type NotificationItem = {
 // ============================================================
 
 const formatTime = (
-  dateString?: string
+  dateString: string | undefined,
+  t: (key: string) => string,
+  language: string,
 ) => {
   if (!dateString) {
     return ""
@@ -73,11 +77,14 @@ const formatTime = (
     )
 
   if (minutes < 1) {
-    return "Just now"
+    return t("staticUI.notifications.justNow")
   }
 
   if (minutes < 60) {
-    return `${minutes} min ago`
+    return t("staticUI.notifications.minutesAgo").replace(
+      "{count}",
+      String(minutes)
+    )
   }
 
   const hours =
@@ -86,7 +93,10 @@ const formatTime = (
     )
 
   if (hours < 24) {
-    return `${hours} hr ago`
+    return t("staticUI.notifications.hoursAgo").replace(
+      "{count}",
+      String(hours)
+    )
   }
 
   const days =
@@ -95,13 +105,21 @@ const formatTime = (
     )
 
   if (days < 7) {
-    return `${days} day${
-      days > 1 ? "s" : ""
-    } ago`
+    if (days === 1) {
+      return t("staticUI.notifications.dayAgo")
+    }
+
+    return t("staticUI.notifications.daysAgo").replace(
+      "{count}",
+      String(days)
+    )
   }
 
+  const locale =
+    language === "en" ? "en-IN" : `${language}-IN`
+
   return date.toLocaleDateString(
-    "en-IN",
+    locale,
     {
       day: "2-digit",
       month: "short",
@@ -146,6 +164,7 @@ const getNotificationIcon = (
 export default function NotificationScreen() {
   const navigation =
     useNavigation<any>()
+  const { t, language } = useTranslation()
 
   const [
     notifications,
@@ -168,6 +187,11 @@ export default function NotificationScreen() {
     unreadCount,
     setUnreadCount,
   ] = useState(0)
+
+  const [
+    loadFailed,
+    setLoadFailed,
+  ] = useState(false)
 
   // ----------------------------------------------------------
   // LOAD
@@ -194,6 +218,7 @@ export default function NotificationScreen() {
               : []
 
           setNotifications(items)
+          setLoadFailed(false)
 
           setUnreadCount(
             Number(
@@ -205,11 +230,9 @@ export default function NotificationScreen() {
                 ).length
             )
           )
-        } catch (error) {
-          console.log(
-            "Load notifications error:",
-            error
-          )
+        } catch {
+          console.error("[Notifications] Failed to load notifications.")
+          setLoadFailed(true)
         } finally {
           setLoading(false)
           setRefreshing(false)
@@ -276,10 +299,11 @@ export default function NotificationScreen() {
               )
           )
         }
-      } catch (error) {
-        console.log(
-          "Mark notification read error:",
-          error
+      } catch {
+        console.error("[Notifications] Failed to mark a notification read.")
+        Alert.alert(
+          t("common.errorTitle"),
+          t("staticUI.notifications.markReadFailed")
         )
       }
 
@@ -325,10 +349,11 @@ export default function NotificationScreen() {
         )
 
         setUnreadCount(0)
-      } catch (error) {
-        console.log(
-          "Mark all notifications read error:",
-          error
+      } catch {
+        console.error("[Notifications] Failed to mark all notifications read.")
+        Alert.alert(
+          t("common.errorTitle"),
+          t("staticUI.notifications.markAllReadFailed")
         )
       }
     }
@@ -437,7 +462,7 @@ export default function NotificationScreen() {
                 styles.dueText
               }
             >
-              Due:{" "}
+              {t("staticUI.notifications.due")}{" "}
               {new Date(
                 item.dueDate
               ).toLocaleDateString(
@@ -465,8 +490,9 @@ export default function NotificationScreen() {
             }
           >
             {formatTime(
-              item.createdAt ||
-                item.scheduledAt
+              item.createdAt || item.scheduledAt,
+              t,
+              language
             )}
           </Text>
         </View>
@@ -512,7 +538,9 @@ export default function NotificationScreen() {
             styles.emptyTitle
           }
         >
-          No notifications
+          {loadFailed
+            ? t("staticUI.notifications.loadFailed")
+            : t("staticUI.notifications.noNotifications")}
         </Text>
 
         <Text
@@ -520,9 +548,20 @@ export default function NotificationScreen() {
             styles.emptyText
           }
         >
-          Job updates and service reminders
-          will appear here.
+          {loadFailed
+            ? t("staticUI.notifications.connectionHint")
+            : t("staticUI.notifications.noNotificationsHint")}
         </Text>
+        {loadFailed && (
+          <TouchableOpacity
+            onPress={() => void loadNotifications()}
+            style={{ marginTop: 12 }}
+          >
+            <Text style={{ color: "#2563EB", fontWeight: "700" }}>
+              {t("common.retry")}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     )
   }
@@ -569,7 +608,7 @@ export default function NotificationScreen() {
               styles.headerTitle
             }
           >
-            Notifications
+            {t("settings.items.notifications.title")}
           </Text>
 
           {unreadCount > 0 && (
@@ -608,7 +647,7 @@ export default function NotificationScreen() {
                 styles.markAllDisabled,
             ]}
           >
-            Mark all
+            {t("staticUI.notifications.markAll")}
           </Text>
         </TouchableOpacity>
       </View>

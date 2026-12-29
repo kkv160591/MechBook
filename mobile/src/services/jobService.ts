@@ -45,47 +45,13 @@ export const createJob =
 async (
   data: any
 ) => {
-
-  try {
-
-    const response =
-      await api.post(
-        "/jobs",
-        data
-      )
-
-    return response.data
-
-  }
-
-  catch (error: any) {
-
-    /*
-     * IMPORTANT:
-     *
-     * We intentionally re-throw the
-     * original Axios error.
-     *
-     * AddJobScreen uses:
-     *
-     * error.response.status
-     *
-     * to detect a backend 403 when
-     * the garage has reached its
-     * plan job limit.
-     */
-
-    console.log(
-      "createJob API error:",
-      error?.response?.data ||
-      error?.message ||
-      error
+  const response =
+    await api.post(
+      "/jobs",
+      data
     )
 
-    throw error
-
-  }
-
+  return response.data
 }
 
 

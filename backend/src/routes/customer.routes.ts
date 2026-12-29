@@ -10,11 +10,13 @@ import {
 
 import {
   createCustomerValidationRules,
-  updateCustomerValidationRules
+  updateCustomerValidationRules,
+  customerIdParamValidation
 } from "../validators/customer.validator"
 
 import {
-  verifyToken
+  verifyToken,
+  requireOwner
 } from "../middleware/auth.middleware"
 
 const router = Router()
@@ -28,6 +30,7 @@ const router = Router()
 router.post(
   "/",
   verifyToken,
+  requireOwner,
   createCustomerValidationRules,
   addCustomer
 )
@@ -41,6 +44,7 @@ router.post(
 router.get(
   "/",
   verifyToken,
+  requireOwner,
   listCustomers
 )
 
@@ -53,6 +57,8 @@ router.get(
 router.get(
   "/:customerId",
   verifyToken,
+  requireOwner,
+  customerIdParamValidation,
   customerDetail
 )
 
@@ -65,6 +71,8 @@ router.get(
 router.put(
   "/:customerId",
   verifyToken,
+  requireOwner,
+  customerIdParamValidation,
   updateCustomerValidationRules,
   editCustomer
 )
@@ -78,6 +86,8 @@ router.put(
 router.delete(
   "/:customerId",
   verifyToken,
+  requireOwner,
+  customerIdParamValidation,
   removeCustomer
 )
 

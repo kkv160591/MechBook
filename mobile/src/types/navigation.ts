@@ -1,3 +1,5 @@
+import { InventoryPart } from "./inventory"
+
 export type Service = {
   id: string
   name: string
@@ -29,6 +31,7 @@ export type RootStackParamList = {
   AddCustomer: undefined
   EditCustomer: undefined
   Inventory: undefined
+  PartDetails: { part: InventoryPart }
   Settings: undefined
   GarageProfile: undefined
   Workers: undefined
@@ -39,7 +42,6 @@ export type RootStackParamList = {
   Backup: undefined
   PlanUsage: undefined
   Language: undefined
-  WorkerAccounts: undefined
   WorkerDetails: undefined
   LoginHistory: undefined
   AddWorker: undefined

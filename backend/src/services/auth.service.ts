@@ -17,6 +17,22 @@ import {
   generateToken
 } from "../utils/jwt"
 
+export class InvalidLoginError extends Error {
+  constructor() {
+    super("Invalid credentials")
+    this.name = "InvalidLoginError"
+  }
+}
+
+export class DuplicateGaragePhoneError extends Error {
+  statusCode = 409
+
+  constructor() {
+    super("Phone number already registered")
+    this.name = "DuplicateGaragePhoneError"
+  }
+}
+
 
 /*
  * --------------------------------------------------
@@ -38,6 +54,7 @@ export const registerGarage =
       state,
       country,
       address,
+      pincode,
       logo,
       vehicleTypes
     } = data
@@ -63,9 +80,7 @@ export const registerGarage =
       existingGarage.Items &&
       existingGarage.Items.length > 0
     ) {
-      throw new Error(
-        "Phone number already registered"
-      )
+      throw new DuplicateGaragePhoneError()
     }
 
     const pinHash =
@@ -105,6 +120,9 @@ export const registerGarage =
       country,
 
       address,
+
+      pincode:
+        pincode || "",
 
       logo:
         logo || "",
@@ -206,9 +224,7 @@ export const loginUser =
         )
 
       if (!validPin) {
-        throw new Error(
-          "Invalid credentials"
-        )
+        throw new InvalidLoginError()
       }
 
       const userId =
@@ -301,9 +317,7 @@ export const loginUser =
         )
 
       if (!validPin) {
-        throw new Error(
-          "Invalid credentials"
-        )
+        throw new InvalidLoginError()
       }
 
       const userId =
@@ -358,9 +372,7 @@ export const loginUser =
       }
     }
 
-    throw new Error(
-      "Invalid credentials"
-    )
+    throw new InvalidLoginError()
   }
 
 

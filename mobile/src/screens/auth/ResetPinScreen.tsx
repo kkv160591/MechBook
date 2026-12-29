@@ -20,9 +20,11 @@ import {
 import {
   resetPin
 } from "../../services/authService"
+import { useTranslation } from "../../context/LanguageContext"
 
 
 export default function ResetPinScreen() {
+  const { t } = useTranslation()
 
   const navigation: any =
     useNavigation()
@@ -94,7 +96,7 @@ export default function ResetPinScreen() {
       if (!newPin) {
 
         setNewPinError(
-          "New PIN is required"
+          t("register.validation.pinReq")
         )
 
         hasError = true
@@ -104,7 +106,7 @@ export default function ResetPinScreen() {
       ) {
 
         setNewPinError(
-          "PIN must be exactly 4 digits"
+          t("register.validation.pinLength")
         )
 
         hasError = true
@@ -114,7 +116,7 @@ export default function ResetPinScreen() {
       if (!confirmPin) {
 
         setConfirmPinError(
-          "Please confirm your PIN"
+          t("register.validation.pinReq")
         )
 
         hasError = true
@@ -124,7 +126,7 @@ export default function ResetPinScreen() {
       ) {
 
         setConfirmPinError(
-          "PIN must be exactly 4 digits"
+          t("register.validation.pinLength")
         )
 
         hasError = true
@@ -134,7 +136,7 @@ export default function ResetPinScreen() {
       ) {
 
         setConfirmPinError(
-          "PINs do not match"
+          t("register.validation.pinMismatch")
         )
 
         hasError = true
@@ -149,8 +151,8 @@ export default function ResetPinScreen() {
       if (!resetToken) {
 
         Alert.alert(
-          "Reset PIN",
-          "Your reset session has expired. Please request a new OTP."
+          t("staticUI.auth.resetPinTitle"),
+          t("staticUI.auth.resetSessionExpired")
         )
 
         navigation.replace(
@@ -176,9 +178,9 @@ export default function ResetPinScreen() {
         if (!data.success) {
 
           Alert.alert(
-            "Reset PIN",
+            t("staticUI.auth.resetPinTitle"),
             data.message ||
-              "Unable to reset PIN"
+              t("staticUI.auth.unableToReset")
           )
 
           return
@@ -186,11 +188,11 @@ export default function ResetPinScreen() {
 
 
         Alert.alert(
-          "PIN Reset",
-          "Your PIN has been reset successfully.",
+          t("staticUI.auth.resetSuccessTitle"),
+          t("staticUI.auth.resetSuccess"),
           [
             {
-              text: "OK",
+              text: t("common.ok"),
               onPress: () =>
                 navigation.replace(
                   "Login"
@@ -202,9 +204,9 @@ export default function ResetPinScreen() {
       } catch (error: any) {
 
         Alert.alert(
-          "Reset PIN",
+          t("staticUI.auth.resetPinTitle"),
           error?.response?.data?.message ||
-            "Unable to reset PIN"
+            t("staticUI.auth.unableToReset")
         )
 
       } finally {
@@ -219,12 +221,12 @@ export default function ResetPinScreen() {
     <View style={styles.container}>
 
       <Text style={styles.title}>
-        Set New PIN
+        {t("staticUI.auth.resetPinTitle")}
       </Text>
 
 
       <Text style={styles.subtitle}>
-        Create a new 4-digit PIN for your account.
+        {t("staticUI.auth.resetPinSubtitle")}
       </Text>
 
 
@@ -233,7 +235,7 @@ export default function ResetPinScreen() {
       <View style={styles.inputWrapper}>
 
         <TextInput
-          placeholder="Enter new PIN"
+          placeholder={t("staticUI.auth.enterNewPin")}
           value={newPin}
           onChangeText={
             handleNewPinChange
@@ -266,7 +268,7 @@ export default function ResetPinScreen() {
       <View style={styles.inputWrapper}>
 
         <TextInput
-          placeholder="Confirm new PIN"
+          placeholder={t("staticUI.auth.confirmNewPin")}
           value={confirmPin}
           onChangeText={
             handleConfirmPinChange
@@ -309,7 +311,7 @@ export default function ResetPinScreen() {
         ) : (
 
           <Text style={styles.buttonText}>
-            Reset PIN
+            {t("staticUI.auth.resetPinTitle")}
           </Text>
 
         )}

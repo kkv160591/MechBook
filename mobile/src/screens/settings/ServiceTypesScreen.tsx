@@ -37,6 +37,7 @@ export default function ServiceTypesScreen({ navigation }: any) {
 
   const [services, setServices] = useState<ServiceType[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<FilterValue>("all")
@@ -53,9 +54,14 @@ export default function ServiceTypesScreen({ navigation }: any) {
       }
 
       const response = await getServiceTypes()
-      setServices(response?.services || [])
+      if (!Array.isArray(response?.services)) {
+        throw new Error("Unexpected service types response")
+      }
+      setServices(response.services)
+      setLoadFailed(false)
     } catch (error) {
-      console.error("Failed to load service types:", error)
+      console.error("[ServiceTypes] Failed to load service types.")
+      setLoadFailed(true)
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -311,7 +317,7 @@ export default function ServiceTypesScreen({ navigation }: any) {
           <Text style={styles.addButtonText}>{t("common.add")}</Text>
         </TouchableOpacity>
       </View>
-      
+
       <View style={styles.searchControlsRow}>
         {/* Search */}
         <View style={styles.searchContainer}>
@@ -411,15 +417,29 @@ export default function ServiceTypesScreen({ navigation }: any) {
               />
             </View>
             <Text style={styles.emptyTitle}>
-              {search || filter !== "all"
+              {loadFailed
+                ? t("common.errorTitle")
+                : search || filter !== "all"
                 ? t("services.noMatchingServices")
                 : t("services.noServices")}
             </Text>
             <Text style={styles.emptySubtitle}>
-              {search || filter !== "all"
+              {loadFailed
+                ? t("common.somethingWentWrong")
+                : search || filter !== "all"
                 ? t("services.adjustSearch")
                 : t("services.addFirstService")}
             </Text>
+            {loadFailed && (
+              <TouchableOpacity
+                onPress={() => void loadServices()}
+                style={{ marginTop: 12 }}
+              >
+                <Text style={{ color: "#2563EB", fontWeight: "700" }}>
+                  {t("common.retry")}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         }
         ListFooterComponent={
@@ -530,25 +550,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     position: "relative",
   },
-  controlsRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 12,
-    marginBottom: 14,
-  },
-  controlButton: {
-    flex: 1,
-    minWidth: 0,
-    height: 56,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    paddingHorizontal: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-  },
   controlButtonActive: {
     borderColor: "#BFDBFE",
     backgroundColor: "#EFF6FF",
@@ -561,46 +562,6 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: "#2563EB",
-  },
-  controlText: {
-    color: "#475569",
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  controlIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: "#F1F5F9",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  controlIconActive: {
-    backgroundColor: "#DBEAFE",
-  },
-  controlTextContainer: {
-    flex: 1,
-    minWidth: 0,
-    gap: 3,
-  },
-  controlTitle: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#334155",
-  },
-  controlSubtitle: {
-    fontSize: 10,
-    color: "#64748B",
-  },
-  controlSubtitleActive: {
-    color: "#2563EB",
-    fontWeight: "600",
-  },
-  controlValue: {
-    flex: 1,
-    minWidth: 0,
-    color: "#0F172A",
-    fontSize: 11,
   },
   listContent: {
     paddingBottom: 24,

@@ -16,12 +16,12 @@ import { useTranslation } from "../../context/LanguageContext"
 import { getGarageProfile, updateGarageProfile } from "../../services/garageService"
 
 const VEHICLE_SPECIALIZATIONS = [
-  { id: "2-Wheeler", label: "2-Wheeler (Bike/Scooter)" },
-  { id: "3-Wheeler", label: "3-Wheeler (Auto/Rickshaw)" },
-  { id: "Car & SUV", label: "Car & SUV" },
-  { id: "Light Commercial", label: "Light Commercial (Pickup/Van)" },
-  { id: "Heavy Commercial", label: "Heavy Commercial (Truck/Bus)" },
-  { id: "Electric Vehicles (EV)", label: "Electric Vehicles (EV)" }
+  { id: "2-Wheeler", labelKey: "garageProfile.vehicles.twoWheeler" },
+  { id: "3-Wheeler", labelKey: "garageProfile.vehicles.threeWheeler" },
+  { id: "Car & SUV", labelKey: "garageProfile.vehicles.carSuv" },
+  { id: "Light Commercial", labelKey: "garageProfile.vehicles.lightCommercial" },
+  { id: "Heavy Commercial", labelKey: "garageProfile.vehicles.heavyCommercial" },
+  { id: "Electric Vehicles (EV)", labelKey: "garageProfile.vehicles.ev" }
 ]
 
 export default function GarageProfileScreen() {
@@ -41,14 +41,14 @@ export default function GarageProfileScreen() {
   const [email, setEmail] = useState("")
   const [address1, setAddress1] = useState("")
   const [address2, setAddress2] = useState("")
-  
+
   // Location States
   const [selectedCountryIso, setSelectedCountryIso] = useState("IN")
   const [country, setCountry] = useState("India")
-  
+
   const [selectedStateIso, setSelectedStateIso] = useState("")
   const [state, setState] = useState("")
-  
+
   const [city, setCity] = useState("")
   const [pincode, setPincode] = useState("")
 
@@ -70,7 +70,7 @@ export default function GarageProfileScreen() {
   const loadGarageProfile = async () => {
     try {
       setFetching(true)
-      
+
       const response = await getGarageProfile()
       const data = response?.garage || response?.data || response
 
@@ -81,7 +81,7 @@ export default function GarageProfileScreen() {
         setGstNumber(data.gstNumber || "")
         setEmail(data.email || "")
         setPincode(data.pincode || "")
-        
+
         // Handle address parsing if split or stored as a single string
         if (data.address) {
           const addressParts = data.address.split(",")
@@ -108,7 +108,7 @@ export default function GarageProfileScreen() {
 
         if (matchedCountry) {
           setSelectedCountryIso(matchedCountry.isoCode)
-          
+
           // Match State ISO Code using matched country ISO
           if (data.state) {
             const matchedState = State.getStatesOfCountry(matchedCountry.isoCode).find(
@@ -120,9 +120,12 @@ export default function GarageProfileScreen() {
           }
         }
       }
-    } catch (error: any) {
-      console.log("Load profile error:", error?.response?.data || error?.message)
-      Alert.alert("Error", "Failed to load garage profile.")
+    } catch {
+      console.error("[GarageProfile] Failed to load garage profile.")
+      Alert.alert(
+        t("common.errorTitle"),
+        t("common.somethingWentWrong")
+      )
     } finally {
       setFetching(false)
     }
@@ -143,7 +146,10 @@ export default function GarageProfileScreen() {
       if (selectedVehicles.length > 1) {
         setSelectedVehicles(selectedVehicles.filter((v) => v !== type))
       } else {
-        Alert.alert("Notice", "Please select at least one vehicle type.")
+        Alert.alert(
+          t("staticUI.common.noticeTitle"),
+          t("garageProfile.alerts.selectAtLeastOneVehicle")
+        )
       }
     } else {
       setSelectedVehicles([...selectedVehicles, type])
@@ -155,33 +161,71 @@ export default function GarageProfileScreen() {
     const newErrors: { [key: string]: string } = {}
 
     if (!ownerName.trim()) {
-      newErrors.ownerName = t("register.validation.ownerNameReq") || "Owner name is required"
+      newErrors.ownerName = t("register.validation.ownerNameReq")
+    } else if (ownerName.trim().length > 50) {
+      newErrors.ownerName = t("staticUI.common.maxLength").replace("{count}", "50")
     }
 
     if (!phone.trim()) {
-      newErrors.phone = t("register.validation.phoneReq") || "Phone number is required"
-    } else if (phone.trim().length < 8) {
-      newErrors.phone = t("register.validation.phoneValid") || "Enter a valid phone number"
+      newErrors.phone = t("register.validation.phoneReq")
+    } else if (!/^[6-9]\d{9}$/.test(phone.trim())) {
+      newErrors.phone = t("register.validation.phoneValid")
     }
 
     if (!garageName.trim()) {
-      newErrors.garageName = t("register.validation.garageNameReq") || "Garage name is required"
+      newErrors.garageName = t("register.validation.garageNameReq")
+    } else if (garageName.trim().length > 50) {
+      newErrors.garageName = t("staticUI.common.maxLength").replace("{count}", "50")
     }
 
     if (!address1.trim()) {
-      newErrors.address1 = t("register.validation.addressReq") || "Address is required"
+      newErrors.address1 = t("register.validation.addressReq")
     }
 
     if (!country.trim()) {
-      newErrors.country = t("register.validation.countryReq") || "Country is required"
+      newErrors.country = t("garageProfile.validation.countryReq")
     }
 
     if (!state.trim()) {
-      newErrors.state = t("register.validation.stateReq") || "State is required"
+      newErrors.state = t("garageProfile.validation.stateReq")
     }
 
     if (!city.trim()) {
-      newErrors.city = t("register.validation.cityReq") || "City is required"
+      newErrors.city = t("garageProfile.validation.cityReq")
+    } else if (city.trim().length > 100) {
+      newErrors.city = t("staticUI.common.maxLength").replace("{count}", "100")
+    }
+
+    if (state.trim().length > 100) {
+      newErrors.state = t("staticUI.common.maxLength").replace("{count}", "100")
+    }
+
+    if (pincode.trim().length !== 6 || !/^\d{6}$/.test(pincode.trim())) {
+      newErrors.pincode = t("garageProfile.validation.pincodeValid")
+    }
+
+    if (
+      email.trim() &&
+      (email.trim().length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    ) {
+      newErrors.email = t("staticUI.common.invalidEmail")
+    }
+
+    if (
+      gstNumber.trim() &&
+      !/^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z]Z[0-9A-Za-z]$/.test(
+        gstNumber.trim()
+      )
+    ) {
+      newErrors.gstNumber = t("gstConfig.validation.gstNumberInvalid")
+    }
+
+    if (
+      `${address1.trim()}${address2.trim() ? `, ${address2.trim()}` : ""}`.length >
+      120
+    ) {
+      newErrors.address1 = t("staticUI.common.maxLength").replace("{count}", "120")
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -213,14 +257,14 @@ export default function GarageProfileScreen() {
 
       if (response?.success !== false) {
         Alert.alert(
-          t("common.successTitle") || "Success",
-          "Garage profile updated successfully!"
+          t("common.successTitle"),
+          t("garageProfile.successMsg")
         )
       }
     } catch (error: any) {
       Alert.alert(
-        "Update Failed",
-        error?.response?.data?.message || t("common.somethingWentWrong") || "Something went wrong"
+        t("garageProfile.alerts.updateFailed"),
+        error?.response?.data?.message || t("common.somethingWentWrong")
       )
     } finally {
       setLoading(false)
@@ -260,20 +304,20 @@ export default function GarageProfileScreen() {
           <Feather name="arrow-left" size={24} color="#111827" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
-          <Text style={styles.heading}>{t("garageProfile.title") || "Garage Profile"}</Text>
+          <Text style={styles.heading}>{t("garageProfile.title") }</Text>
           <Text style={styles.subHeading}>
-            {t("garageProfile.subtitle") || "Manage your garage details"}
+            {t("garageProfile.subtitle") }
           </Text>
         </View>
       </View>
 
       {/* SECTION 1: OWNER PROFILE */}
       <View style={styles.cardContainer}>
-        <Text style={styles.sectionTitle}>{t("register.ownerProfile") || "Garage Owner Profile"}</Text>
+        <Text style={styles.sectionTitle}>{t("register.ownerProfile") }</Text>
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.ownerName") || "Owner Name"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.ownerName") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={ownerName}
@@ -288,7 +332,7 @@ export default function GarageProfileScreen() {
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.mobile") || "Mobile Number"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.mobile") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={phone}
@@ -298,7 +342,7 @@ export default function GarageProfileScreen() {
               clearError("phone")
             }}
             keyboardType="phone-pad"
-            maxLength={15}
+            maxLength={10}
             style={[styles.input, errors.phone ? styles.inputError : null]}
           />
           {errors.phone ? <Text style={styles.errorText}>{errors.phone}</Text> : null}
@@ -307,14 +351,15 @@ export default function GarageProfileScreen() {
 
       {/* SECTION 2: GARAGE DETAILS */}
       <View style={styles.cardContainer}>
-        <Text style={styles.sectionTitle}>{t("register.garageDetails") || "Garage Details"}</Text>
+        <Text style={styles.sectionTitle}>{t("register.garageDetails") }</Text>
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.garageName") || "Garage Name"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.garageName") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={garageName}
+            maxLength={50}
             onChangeText={(val) => {
               setGarageName(val)
               clearError("garageName")
@@ -325,33 +370,37 @@ export default function GarageProfileScreen() {
         </View>
 
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.gstNumber") || "GST Number (Optional)"}</Text>
+          <Text style={styles.label}>{t("register.placeholders.gstNumber") }</Text>
           <TextInput
             value={gstNumber}
             onChangeText={setGstNumber}
-            style={styles.input}
+            maxLength={15}
+            style={[styles.input, errors.gstNumber ? styles.inputError : null]}
           />
+          {errors.gstNumber ? <Text style={styles.errorText}>{errors.gstNumber}</Text> : null}
         </View>
 
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.email") || "Email (Optional)"}</Text>
+          <Text style={styles.label}>{t("register.placeholders.email") }</Text>
           <TextInput
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
-            style={styles.input}
+            maxLength={254}
+            style={[styles.input, errors.email ? styles.inputError : null]}
           />
+          {errors.email ? <Text style={styles.errorText}>{errors.email}</Text> : null}
         </View>
       </View>
 
       {/* SECTION 3: ADDRESS & LOCATION */}
       <View style={styles.cardContainer}>
-        <Text style={styles.sectionTitle}>{t("register.address") || "Address"}</Text>
+        <Text style={styles.sectionTitle}>{t("register.address") }</Text>
 
         <View style={styles.inputWrapper}>
           <Text style={styles.label}>
-            {t("register.placeholders.address1") || "Address Line 1"} <Text style={styles.requiredStar}>*</Text>
+            {t("register.placeholders.address1") } <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
             value={address1}
@@ -365,7 +414,7 @@ export default function GarageProfileScreen() {
         </View>
 
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.address2") || "Address Line 2 (Optional)"}</Text>
+          <Text style={styles.label}>{t("register.placeholders.address2") }</Text>
           <TextInput
             value={address2}
             onChangeText={setAddress2}
@@ -375,7 +424,7 @@ export default function GarageProfileScreen() {
 
         {/* COUNTRY FIELD */}
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.country") || "Country"} <Text style={styles.requiredStar}>*</Text></Text>
+          <Text style={styles.label}>{t("register.placeholders.country")} <Text style={styles.requiredStar}>*</Text></Text>
           <TouchableOpacity
             style={styles.dropdownToggle}
             onPress={() => {
@@ -383,7 +432,7 @@ export default function GarageProfileScreen() {
               setSearchQuery("")
             }}
           >
-            <Text style={styles.dropdownToggleText}>{country || t("register.placeholders.country") || "Country"}</Text>
+            <Text style={styles.dropdownToggleText}>{country || t("register.placeholders.country")}</Text>
             <Ionicons name={activeDropdown === "country" ? "chevron-up" : "chevron-down"} size={18} color="#6B7280" />
           </TouchableOpacity>
 
@@ -391,7 +440,7 @@ export default function GarageProfileScreen() {
             <View style={styles.inlineDropdownContainer}>
               <TextInput
                 style={styles.dropdownSearchInput}
-                placeholder="Search country..."
+                placeholder={t("garageProfile.placeholders.searchCountry")}
                 placeholderTextColor="#9CA3AF"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -424,7 +473,7 @@ export default function GarageProfileScreen() {
 
         {/* STATE FIELD */}
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.state") || "State"} <Text style={styles.requiredStar}>*</Text></Text>
+          <Text style={styles.label}>{t("register.placeholders.state")} <Text style={styles.requiredStar}>*</Text></Text>
           <TouchableOpacity
             style={[styles.dropdownToggle, errors.state ? styles.inputError : null]}
             onPress={() => {
@@ -433,7 +482,7 @@ export default function GarageProfileScreen() {
             }}
           >
             <Text style={[styles.dropdownToggleText, !state && { color: "#9CA3AF" }]}>
-              {state || t("register.placeholders.state") || "State"}
+              {state || t("register.placeholders.state")}
             </Text>
             <Ionicons name={activeDropdown === "state" ? "chevron-up" : "chevron-down"} size={18} color="#6B7280" />
           </TouchableOpacity>
@@ -443,7 +492,7 @@ export default function GarageProfileScreen() {
             <View style={styles.inlineDropdownContainer}>
               <TextInput
                 style={styles.dropdownSearchInput}
-                placeholder="Search state..."
+                placeholder={t("garageProfile.placeholders.searchState")}
                 placeholderTextColor="#9CA3AF"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -474,7 +523,7 @@ export default function GarageProfileScreen() {
 
         {/* CITY FIELD */}
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.city") || "City"} <Text style={styles.requiredStar}>*</Text></Text>
+          <Text style={styles.label}>{t("register.placeholders.city")} <Text style={styles.requiredStar}>*</Text></Text>
           <TouchableOpacity
             style={[styles.dropdownToggle, errors.city ? styles.inputError : null]}
             onPress={() => {
@@ -483,7 +532,7 @@ export default function GarageProfileScreen() {
             }}
           >
             <Text style={[styles.dropdownToggleText, !city && { color: "#9CA3AF" }]}>
-              {city || t("register.placeholders.city") || "City"}
+              {city || t("register.placeholders.city")}
             </Text>
             <Ionicons name={activeDropdown === "city" ? "chevron-up" : "chevron-down"} size={18} color="#6B7280" />
           </TouchableOpacity>
@@ -493,7 +542,7 @@ export default function GarageProfileScreen() {
             <View style={styles.inlineDropdownContainer}>
               <TextInput
                 style={styles.dropdownSearchInput}
-                placeholder="Search city..."
+                placeholder={t("garageProfile.placeholders.searchCity")}
                 placeholderTextColor="#9CA3AF"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -521,19 +570,24 @@ export default function GarageProfileScreen() {
         </View>
 
         <View style={styles.inputWrapper}>
-          <Text style={styles.label}>{t("register.placeholders.pincode") || "Pincode"}</Text>
+          <Text style={styles.label}>{t("register.placeholders.pincode") }</Text>
           <TextInput
             value={pincode}
-            onChangeText={setPincode}
+            onChangeText={(value) => {
+              setPincode(value.replace(/[^0-9]/g, ""))
+              clearError("pincode")
+            }}
             keyboardType="numeric"
-            style={styles.input}
+            maxLength={6}
+            style={[styles.input, errors.pincode ? styles.inputError : null]}
           />
+          {errors.pincode ? <Text style={styles.errorText}>{errors.pincode}</Text> : null}
         </View>
       </View>
 
       {/* SECTION 4: VEHICLE SPECIALIZATION */}
       <View style={styles.cardContainer}>
-        <Text style={styles.sectionTitle}>{t("register.vehicleTypes") || "Vehicle Types Supported"}</Text>
+        <Text style={styles.sectionTitle}>{t("register.vehicleTypes") }</Text>
 
         <View style={styles.vehicleRow}>
           {VEHICLE_SPECIALIZATIONS.map((item) => {
@@ -545,14 +599,14 @@ export default function GarageProfileScreen() {
                 onPress={() => toggleVehicleType(item.id)}
                 activeOpacity={0.7}
               >
-                <Ionicons 
-                  name={isSelected ? "checkbox" : "square-outline"} 
-                  size={16} 
-                  color={isSelected ? "#2563EB" : "#6B7280"} 
+                <Ionicons
+                  name={isSelected ? "checkbox" : "square-outline"}
+                  size={16}
+                  color={isSelected ? "#2563EB" : "#6B7280"}
                   style={{ marginRight: 6 }}
                 />
                 <Text style={[styles.vehicleText, isSelected && styles.vehicleTextSelected]}>
-                  {item.label}
+                  {t(item.labelKey)}
                 </Text>
               </TouchableOpacity>
             )
@@ -560,7 +614,7 @@ export default function GarageProfileScreen() {
         </View>
 
         <TouchableOpacity style={styles.logoButton} activeOpacity={0.7}>
-          <Text style={styles.logoButtonText}>{t("register.uploadLogo") || "Update Garage Logo (Optional)"}</Text>
+          <Text style={styles.logoButtonText}>{t("register.uploadLogo") }</Text>
         </TouchableOpacity>
       </View>
 
@@ -573,7 +627,7 @@ export default function GarageProfileScreen() {
         {loading ? (
           <ActivityIndicator color="white" />
         ) : (
-          <Text style={styles.buttonText}>{t("garageProfile.saveBtn") || "Save Changes"}</Text>
+          <Text style={styles.buttonText}>{t("garageProfile.saveBtn") }</Text>
         )}
       </TouchableOpacity>
 

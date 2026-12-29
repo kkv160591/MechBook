@@ -46,32 +46,56 @@ export default function AddEditPartScreen({ route }: Props) {
 
     if (!name.trim()) {
       newErrors.name = t("inventory.validation.nameReq")
+    } else if (name.trim().length > 100) {
+      newErrors.name = t("staticUI.common.maxLength").replace("{count}", "100")
     }
     if (!category.trim()) {
       newErrors.category = t("inventory.validation.categoryReq")
+    } else if (category.trim().length > 50) {
+      newErrors.category = t("staticUI.common.maxLength").replace("{count}", "50")
+    }
+
+    if (sku.trim().length > 100) {
+      newErrors.sku = t("staticUI.common.maxLength").replace("{count}", "100")
     }
 
     if (!buyingPrice.trim()) {
       newErrors.buyingPrice = t("inventory.validation.buyingPriceReq")
-    } else if (isNaN(Number(buyingPrice)) || Number(buyingPrice) < 0) {
+    } else if (
+      !Number.isFinite(Number(buyingPrice)) ||
+      Number(buyingPrice) < 0 ||
+      Number(buyingPrice) > 100000000
+    ) {
       newErrors.buyingPrice = t("inventory.validation.buyingPriceValid")
     }
 
     if (!sellingPrice.trim()) {
       newErrors.sellingPrice = t("inventory.validation.sellingPriceReq")
-    } else if (isNaN(Number(sellingPrice)) || Number(sellingPrice) < 0) {
+    } else if (
+      !Number.isFinite(Number(sellingPrice)) ||
+      Number(sellingPrice) < 0 ||
+      Number(sellingPrice) > 100000000
+    ) {
       newErrors.sellingPrice = t("inventory.validation.sellingPriceValid")
     }
 
     if (!stock.trim()) {
       newErrors.stock = t("inventory.validation.stockReq")
-    } else if (isNaN(Number(stock)) || Number(stock) < 0) {
+    } else if (
+      !Number.isInteger(Number(stock)) ||
+      Number(stock) < 0 ||
+      Number(stock) > 10000000
+    ) {
       newErrors.stock = t("inventory.validation.stockValid")
     }
 
     if (!minStock.trim()) {
       newErrors.minStock = t("inventory.validation.minStockReq")
-    } else if (isNaN(Number(minStock)) || Number(minStock) < 0) {
+    } else if (
+      !Number.isInteger(Number(minStock)) ||
+      Number(minStock) < 0 ||
+      Number(minStock) > 10000000
+    ) {
       newErrors.minStock = t("inventory.validation.minStockValid")
     }
 
@@ -129,8 +153,8 @@ export default function AddEditPartScreen({ route }: Props) {
       {/* HEADER BAR */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity 
-            style={styles.backBtn} 
+          <TouchableOpacity
+            style={styles.backBtn}
             onPress={() => navigation.goBack()}
             activeOpacity={0.7}
           >
@@ -141,18 +165,18 @@ export default function AddEditPartScreen({ route }: Props) {
               {mode === "add" ? t("inventory.addPart") : t("inventory.editPart")}
             </Text>
             <Text style={styles.subtitle}>
-              {mode === "add" 
-                ? t("inventory.addSubtitle") || "Add new item to inventory" 
-                : t("inventory.editSubtitle") || "Update inventory details"}
+              {mode === "add"
+                ? t("inventory.addSubtitle")
+                : t("inventory.editSubtitle") }
             </Text>
           </View>
         </View>
 
         <View style={styles.iconBox}>
-          <Ionicons 
-            name={mode === "add" ? "cube" : "build"} 
-            size={28} 
-            color="#2563EB" 
+          <Ionicons
+            name={mode === "add" ? "cube" : "build"}
+            size={28}
+            color="#2563EB"
           />
         </View>
       </View>
@@ -167,6 +191,7 @@ export default function AddEditPartScreen({ route }: Props) {
           <TextInput
             style={[styles.input, errors.name && styles.inputError]}
             value={name}
+            maxLength={100}
             onChangeText={(val) => {
               setName(val)
               if (errors.name) setErrors((prev) => ({ ...prev, name: "" }))
@@ -179,10 +204,15 @@ export default function AddEditPartScreen({ route }: Props) {
         <View onLayout={(e) => recordLayout("sku", e.nativeEvent.layout.y)}>
           <Text style={styles.label}>{t("inventory.labels.sku")}</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, errors.sku && styles.inputError]}
             value={sku}
-            onChangeText={setSku}
+            maxLength={100}
+            onChangeText={(val) => {
+              setSku(val)
+              if (errors.sku) setErrors((prev) => ({ ...prev, sku: "" }))
+            }}
           />
+          {errors.sku && <Text style={styles.errorText}>{errors.sku}</Text>}
         </View>
 
         {/* Category */}
@@ -193,6 +223,7 @@ export default function AddEditPartScreen({ route }: Props) {
           <TextInput
             style={[styles.input, errors.category && styles.inputError]}
             value={category}
+            maxLength={50}
             onChangeText={(val) => {
               setCategory(val)
               if (errors.category) setErrors((prev) => ({ ...prev, category: "" }))
@@ -208,6 +239,7 @@ export default function AddEditPartScreen({ route }: Props) {
           </Text>
           <TextInput
             keyboardType="numeric"
+            maxLength={20}
             style={[styles.input, errors.buyingPrice && styles.inputError]}
             value={buyingPrice}
             onChangeText={(val) => {
@@ -225,6 +257,7 @@ export default function AddEditPartScreen({ route }: Props) {
           </Text>
           <TextInput
             keyboardType="numeric"
+            maxLength={20}
             style={[styles.input, errors.sellingPrice && styles.inputError]}
             value={sellingPrice}
             onChangeText={(val) => {
@@ -242,6 +275,7 @@ export default function AddEditPartScreen({ route }: Props) {
           </Text>
           <TextInput
             keyboardType="numeric"
+            maxLength={8}
             style={[styles.input, errors.stock && styles.inputError]}
             value={stock}
             onChangeText={(val) => {
@@ -259,6 +293,7 @@ export default function AddEditPartScreen({ route }: Props) {
           </Text>
           <TextInput
             keyboardType="numeric"
+            maxLength={8}
             style={[styles.input, errors.minStock && styles.inputError]}
             value={minStock}
             onChangeText={(val) => {

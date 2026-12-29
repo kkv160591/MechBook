@@ -32,6 +32,9 @@ export const serviceTypeIdParamValidation = [
 // Create Service Type Rules
 export const createServiceTypeValidationRules = [
   body("name")
+    .isString()
+    .withMessage("Service name must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Service name is required")
@@ -39,6 +42,9 @@ export const createServiceTypeValidationRules = [
     .withMessage("Service name cannot exceed 50 characters"),
 
   body("category")
+    .isString()
+    .withMessage("Category must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Category is required")
@@ -48,10 +54,19 @@ export const createServiceTypeValidationRules = [
   body("defaultPrice")
     .notEmpty()
     .withMessage("Default price is required")
-    .isFloat({ min: 0 })
-    .withMessage("Default price must be a valid non-negative number"),
+    .bail()
+    .isFloat({ min: 0, max: 100000000 })
+    .withMessage("Default price must be a valid non-negative number")
+    .custom((value) =>
+      (typeof value === "number" || typeof value === "string") &&
+      Number.isFinite(Number(value))
+    )
+    .withMessage("Default price must be a finite number"),
 
   body("estimatedDuration")
+    .isString()
+    .withMessage("Estimated duration must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Estimated duration is required")
@@ -71,7 +86,9 @@ export const updateServiceTypeValidationRules = [
     .withMessage("Invalid Service Type ID format"),
 
   body("name")
-    .optional()
+    .isString()
+    .withMessage("Service name must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Service name cannot be empty")
@@ -79,7 +96,9 @@ export const updateServiceTypeValidationRules = [
     .withMessage("Service name cannot exceed 50 characters"),
 
   body("category")
-    .optional()
+    .isString()
+    .withMessage("Category must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Category cannot be empty")
@@ -87,12 +106,21 @@ export const updateServiceTypeValidationRules = [
     .withMessage("Category cannot exceed 30 characters"),
 
   body("defaultPrice")
-    .optional()
-    .isFloat({ min: 0 })
-    .withMessage("Default price must be a valid non-negative number"),
+    .notEmpty()
+    .withMessage("Default price is required")
+    .bail()
+    .isFloat({ min: 0, max: 100000000 })
+    .withMessage("Default price must be a valid non-negative number")
+    .custom((value) =>
+      (typeof value === "number" || typeof value === "string") &&
+      Number.isFinite(Number(value))
+    )
+    .withMessage("Default price must be a finite number"),
 
   body("estimatedDuration")
-    .optional()
+    .isString()
+    .withMessage("Estimated duration must be text")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Estimated duration cannot be empty")

@@ -292,11 +292,6 @@ export const getPlanUsage = async (): Promise<PlanUsageResponse> => {
     return normalized
   }
   catch (error) {
-    console.log(
-      "getPlanUsage failed:",
-      error
-    )
-
     throw normalizeError(error)
   }
 }
@@ -331,11 +326,6 @@ async (
     return response.data
   }
   catch (error) {
-    console.log(
-      "createSubscriptionPaymentOrder failed:",
-      error
-    )
-
     throw normalizeError(error)
   }
 }
@@ -359,11 +349,6 @@ async (
     return response.data
   }
   catch (error) {
-    console.log(
-      "changePlan failed:",
-      error
-    )
-
     throw normalizeError(error)
   }
 }
@@ -389,12 +374,6 @@ async (
   }
 
   catch (error) {
-
-    console.log(
-      "buyBooster failed:",
-      error
-    )
-
     throw normalizeError(error)
 
   }
@@ -465,7 +444,6 @@ export const verifySubscriptionPayment = async (
         data.paymentStatus ?? data.subscription?.paymentStatus
     };
   } catch (error) {
-    console.log("verifySubscriptionPayment failed:", error);
     throw normalizeError(error);
   }
 }
@@ -511,7 +489,6 @@ export const verifyBoosterPayment = async (
       jobsAdded: data.jobsAdded
     };
   } catch (error) {
-    console.log("verifyBoosterPayment failed:", error);
     throw normalizeError(error);
   }
 }

@@ -228,41 +228,18 @@ async (
   let jobs: any[] = []
 
 
-  try {
-
-    const jobsResult =
-      await db.send(
-
-        new ScanCommand({
-
-          TableName:
-            JOBS_TABLE,
-
-          FilterExpression:
-            "garageId = :garageId",
-
-          ExpressionAttributeValues: {
-
-            ":garageId":
-              garageId,
-
-          },
-
-        })
-
-      )
-
-    jobs =
-      jobsResult.Items || []
-
-  } catch (error) {
-
-    console.log(
-      "Customer jobs calculation error:",
-      error
+  const jobsResult =
+    await db.send(
+      new ScanCommand({
+        TableName: JOBS_TABLE,
+        FilterExpression: "garageId = :garageId",
+        ExpressionAttributeValues: {
+          ":garageId": garageId,
+        },
+      })
     )
 
-  }
+  jobs = jobsResult.Items || []
 
 
   return customers.map(

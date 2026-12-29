@@ -7,6 +7,7 @@ import {
 import {
   MaterialIcons
 } from "@expo/vector-icons"
+import { useTranslation } from "../context/LanguageContext"
 
 type Props = {
   item: {
@@ -22,6 +23,7 @@ type Props = {
 export default function PurchaseHistoryCard({
   item
 }: Props) {
+  const { t } = useTranslation()
 
   const total =
     item.quantity * item.purchasePrice
@@ -65,7 +67,7 @@ export default function PurchaseHistoryCard({
         <View style={styles.infoBox}>
 
           <Text style={styles.label}>
-            Quantity
+            {t("jobs.quantity")}
           </Text>
 
           <Text style={styles.value}>
@@ -77,7 +79,7 @@ export default function PurchaseHistoryCard({
         <View style={styles.infoBox}>
 
           <Text style={styles.label}>
-            Price
+            {t("staticUI.inventory.purchasePrice")}
           </Text>
 
           <Text style={styles.value}>
@@ -89,7 +91,7 @@ export default function PurchaseHistoryCard({
         <View style={styles.infoBox}>
 
           <Text style={styles.label}>
-            Supplier
+            {t("staticUI.inventory.supplier")}
           </Text>
 
           <Text style={styles.value}>

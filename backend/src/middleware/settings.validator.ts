@@ -18,9 +18,15 @@ export const validateGSTSettings = (body: any): {
     }
   }
 
-  const gstNumber = String(body.gstNumber ?? body.gst ?? "")
-    .trim()
-    .toUpperCase()
+  const rawGstNumber = body.gstNumber ?? body.gst
+  if (typeof rawGstNumber !== "string") {
+    return {
+      valid: false,
+      errors: { gstNumber: "GST number must be text" }
+    }
+  }
+
+  const gstNumber = rawGstNumber.trim().toUpperCase()
 
   if (!gstNumber) {
     errors.gstNumber = "GST number is required"
@@ -58,9 +64,7 @@ export const validateGSTMiddleware = (
     })
   }
 
-  if (result.data) {
-    req.body = { ...req.body, ...result.data }
-  }
+  if (result.data) req.body = result.data
 
   next()
 }
@@ -80,12 +84,19 @@ export const validateLanguageSettings = (body: any) => {
     }
   }
 
-  const language = String(body.language ?? "").trim()
+  if (typeof body.language !== "string") {
+    return {
+      valid: false,
+      errors: { language: "Language must be text" }
+    }
+  }
+
+  const language = body.language.trim()
 
   if (!language) {
     errors.language = "Language is required"
-  } else if (language.length > 10) {
-    errors.language = "Language must not exceed 10 characters"
+  } else if (!["en", "hi", "bn", "mr", "te", "ta", "gu", "ur", "kn", "or"].includes(language)) {
+    errors.language = "Unsupported language"
   }
 
   if (Object.keys(errors).length > 0) {
@@ -113,9 +124,7 @@ export const validateLanguageMiddleware = (
     })
   }
 
-  if (result.data) {
-    req.body = { ...req.body, ...result.data }
-  }
+  if (result.data) req.body = result.data
 
   next()
 }
@@ -145,20 +154,39 @@ export const validateInvoiceSettings = (body: any) => {
   ]
 
   for (const field of booleanFields) {
-    if (body[field] !== undefined && typeof body[field] !== "boolean") {
+    if (typeof body[field] !== "boolean") {
       errors[field] = `${field} must be a boolean value`
     }
   }
 
-  let laborCost = 0
-  if (body.defaultLaborCost !== undefined && body.defaultLaborCost !== null && String(body.defaultLaborCost).trim() !== "") {
-    laborCost = Number(body.defaultLaborCost)
-    if (isNaN(laborCost)) {
-      errors.defaultLaborCost = "Default labor cost must be a valid number"
-    } else if (laborCost < 0) {
-      errors.defaultLaborCost = "Default labor cost cannot be negative"
-    }
+  if (body.defaultLaborCost === undefined) {
+    errors.defaultLaborCost = "Default labor cost is required"
   }
+  if (body.defaultDiscount === undefined) {
+    errors.defaultDiscount = "Default discount is required"
+  }
+  if (body.defaultDiscountType === undefined) {
+    errors.defaultDiscountType = "Discount type is required"
+  }
+
+  const parseAmount = (field: string, max: number): number => {
+    const value = body[field]
+    if (
+      (typeof value !== "number" && typeof value !== "string") ||
+      (typeof value === "string" && !value.trim())
+    ) {
+      errors[field] = `${field} must be a valid number`
+      return 0
+    }
+    const amount = Number(value)
+    if (!Number.isFinite(amount) || amount < 0 || amount > max) {
+      errors[field] = `${field} must be between 0 and ${max}`
+      return 0
+    }
+    return amount
+  }
+
+  const laborCost = parseAmount("defaultLaborCost", 100000000)
 
   let discountType: "percentage" | "fixed" = "percentage"
   if (body.defaultDiscountType !== undefined) {
@@ -169,33 +197,35 @@ export const validateInvoiceSettings = (body: any) => {
     }
   }
 
-  let discount = 0
-  if (body.defaultDiscount !== undefined && body.defaultDiscount !== null && String(body.defaultDiscount).trim() !== "") {
-    discount = Number(body.defaultDiscount)
-    if (isNaN(discount)) {
-      errors.defaultDiscount = "Default discount must be a valid number"
-    } else if (discount < 0) {
-      errors.defaultDiscount = "Default discount cannot be negative"
-    } else if (discountType === "percentage" && discount > 100) {
-      errors.defaultDiscount = "Percentage discount cannot exceed 100%"
+  const discount = parseAmount(
+    "defaultDiscount",
+    discountType === "percentage" ? 100 : 100000000
+  )
+  if (discountType === "percentage" && discount > 100) {
+    errors.defaultDiscount = "Percentage discount cannot exceed 100%"
+  }
+
+  const validateText = (
+    field: string,
+    maxLength: number
+  ): string => {
+    const value = body[field]
+    if (typeof value !== "string") {
+      errors[field] = `${field} must be text`
+      return ""
     }
+    const normalized = value.trim()
+    if (normalized.length > maxLength) {
+      errors[field] = `${field} must not exceed ${maxLength} characters`
+    }
+    return normalized
   }
 
-  const defaultWarranty = String(body.defaultWarranty ?? "").trim()
-  if (defaultWarranty.length > 300) {
-    errors.defaultWarranty = "Warranty terms must not exceed 300 characters"
-  }
+  const defaultWarranty = validateText("defaultWarranty", 300)
 
-  const footerNote = String(body.footerNote ?? "").trim()
-  if (footerNote.length > 250) {
-    errors.footerNote = "Footer note must not exceed 250 characters"
-  }
+  const footerNote = validateText("footerNote", 250)
 
-  const terms = String(body.terms ?? "").trim()
-  if (terms.length > 1000) {
-    errors.terms = "Terms & conditions must not exceed 1000 characters"
-  }
-
+  const terms = validateText("terms", 1000)
   if (Object.keys(errors).length > 0) {
     return { valid: false, errors }
   }
@@ -234,9 +264,7 @@ export const validateInvoiceMiddleware = (
     })
   }
 
-  if (result.data) {
-    req.body = { ...req.body, ...result.data }
-  }
+  if (result.data) req.body = result.data
 
   next()
 }
@@ -256,6 +284,13 @@ export const validateBackupSettings = (body: any) => {
     }
   }
 
+  if (
+    Object.keys(body).length === 0 ||
+    Object.keys(body).some((field) => field !== "enabled")
+  ) {
+    errors.body = "Provide only the backup enabled setting"
+  }
+
   if (body.enabled !== undefined && typeof body.enabled !== "boolean") {
     errors.enabled = "Backup enabled must be true or false"
   }
@@ -267,7 +302,7 @@ export const validateBackupSettings = (body: any) => {
   return {
     valid: true,
     errors: {},
-    data: body
+    data: body.enabled === undefined ? {} : { enabled: body.enabled }
   }
 }
 
@@ -285,9 +320,7 @@ export const validateBackupMiddleware = (
     })
   }
 
-  if (result.data) {
-    req.body = { ...req.body, ...result.data }
-  }
+  if (result.data) req.body = result.data
 
   next()
 }
@@ -330,6 +363,9 @@ export const validateNotificationSettings = (
     errors.enabled =
       "Notification enabled must be true or false"
   }
+  if (body.enabled === undefined) {
+    errors.enabled = "Notification enabled is required"
+  }
 
 
   /*
@@ -342,11 +378,15 @@ export const validateNotificationSettings = (
     body.customer !== undefined &&
     (
       typeof body.customer !== "object" ||
+      body.customer === null ||
       Array.isArray(body.customer)
     )
   ) {
     errors.customer =
       "Customer notification settings must be an object"
+  }
+  if (body.customer === undefined) {
+    errors.customer = "Customer notification settings are required"
   }
 
 
@@ -360,11 +400,15 @@ export const validateNotificationSettings = (
     body.garageOwner !== undefined &&
     (
       typeof body.garageOwner !== "object" ||
+      body.garageOwner === null ||
       Array.isArray(body.garageOwner)
     )
   ) {
     errors.garageOwner =
       "Garage owner notification settings must be an object"
+  }
+  if (body.garageOwner === undefined) {
+    errors.garageOwner = "Garage owner notification settings are required"
   }
 
 
@@ -379,53 +423,39 @@ export const validateNotificationSettings = (
     fieldName: string
   ) => {
 
-    if (!value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
       return
     }
 
-    if (
-      value.enabled !== undefined &&
-      typeof value.enabled !== "boolean"
-    ) {
+    if (typeof value.enabled !== "boolean") {
       errors[`${fieldName}.enabled`] =
         `${fieldName}.enabled must be true or false`
     }
 
-
-    if (
-      value.daysBeforeDue !== undefined
-    ) {
-
-      const days =
-        Number(value.daysBeforeDue)
+    const validateInteger = (
+      field: "daysBeforeDue" | "kmBeforeDue",
+      min: number,
+      max: number
+    ) => {
+      const raw = value[field]
+      const numeric =
+        (typeof raw === "number" || typeof raw === "string") &&
+        String(raw).trim() !== ""
+          ? Number(raw)
+          : NaN
 
       if (
-        !Number.isInteger(days) ||
-        days < 0 ||
-        days > 365
+        !Number.isSafeInteger(numeric) ||
+        numeric < min ||
+        numeric > max
       ) {
-        errors[`${fieldName}.daysBeforeDue`] =
-          `${fieldName}.daysBeforeDue must be between 0 and 365`
+        errors[`${fieldName}.${field}`] =
+          `${fieldName}.${field} must be between ${min} and ${max}`
       }
     }
 
-
-    if (
-      value.kmBeforeDue !== undefined
-    ) {
-
-      const km =
-        Number(value.kmBeforeDue)
-
-      if (
-        !Number.isInteger(km) ||
-        km < 0 ||
-        km > 100000
-      ) {
-        errors[`${fieldName}.kmBeforeDue`] =
-          `${fieldName}.kmBeforeDue must be between 0 and 100000`
-      }
-    }
+    validateInteger("daysBeforeDue", 0, 365)
+    validateInteger("kmBeforeDue", 0, 100000)
   }
 
 
@@ -446,16 +476,13 @@ export const validateNotificationSettings = (
    * ------------------------------------------
    */
 
-  if (
-    body.vehicleRules !== undefined
-  ) {
+  if (!Array.isArray(body.vehicleRules) || body.vehicleRules.length > 20) {
 
-    if (!Array.isArray(body.vehicleRules)) {
+    errors.vehicleRules =
+      "Vehicle rules must be an array with at most 20 entries"
 
-      errors.vehicleRules =
-        "Vehicle rules must be an array"
-
-    } else {
+  } else {
+    const vehicleTypes = new Set<string>()
 
       body.vehicleRules.forEach(
         (rule: any, index: number) => {
@@ -478,11 +505,9 @@ export const validateNotificationSettings = (
            */
 
           const vehicleType =
-            String(
-              rule.vehicleType || ""
-            )
-              .trim()
-              .toUpperCase()
+            typeof rule.vehicleType === "string"
+              ? rule.vehicleType.trim().toUpperCase()
+              : ""
 
           if (!vehicleType) {
 
@@ -501,16 +526,23 @@ export const validateNotificationSettings = (
               "Vehicle type must not exceed 30 characters"
 
           }
+          if (vehicleType && vehicleTypes.has(vehicleType)) {
+            errors[`vehicleRules.${index}.vehicleType`] =
+              "Vehicle types cannot be duplicated"
+          }
+          vehicleTypes.add(vehicleType)
 
 
           /*
            * Months
            */
 
+          const rawMonths = rule.serviceIntervalMonths
           const months =
-            Number(
-              rule.serviceIntervalMonths
-            )
+            (typeof rawMonths === "number" || typeof rawMonths === "string") &&
+            String(rawMonths).trim() !== ""
+              ? Number(rawMonths)
+              : NaN
 
           if (
             !Number.isInteger(months) ||
@@ -530,10 +562,12 @@ export const validateNotificationSettings = (
            * KM
            */
 
+          const rawKm = rule.serviceIntervalKm
           const km =
-            Number(
-              rule.serviceIntervalKm
-            )
+            (typeof rawKm === "number" || typeof rawKm === "string") &&
+            String(rawKm).trim() !== ""
+              ? Number(rawKm)
+              : NaN
 
           if (
             !Number.isInteger(km) ||
@@ -550,7 +584,6 @@ export const validateNotificationSettings = (
 
         }
       )
-    }
   }
 
 
@@ -616,17 +649,11 @@ export const validateNotificationSettings = (
 
     data: {
 
-      enabled:
-        body.enabled !== undefined
-          ? Boolean(body.enabled)
-          : true,
+      enabled: body.enabled,
 
       customer: {
 
-        enabled:
-          customer.enabled !== undefined
-            ? Boolean(customer.enabled)
-            : true,
+        enabled: customer.enabled,
 
         daysBeforeDue:
           customer.daysBeforeDue !== undefined
@@ -641,10 +668,7 @@ export const validateNotificationSettings = (
 
       garageOwner: {
 
-        enabled:
-          garageOwner.enabled !== undefined
-            ? Boolean(garageOwner.enabled)
-            : true,
+        enabled: garageOwner.enabled,
 
         daysBeforeDue:
           garageOwner.daysBeforeDue !== undefined

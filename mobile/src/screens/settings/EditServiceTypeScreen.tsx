@@ -36,11 +36,11 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
       setLoading(true)
       const response = await getServiceTypeById(route.params.serviceId)
       setService(response?.service || response)
-    } catch (error) {
-      console.error(error)
+    } catch {
+      console.error("[EditServiceType] Failed to load service type.")
       Alert.alert(
-        t("common.errorTitle") || "Error",
-        t("common.somethingWentWrong") || "Something went wrong"
+        t("common.errorTitle") ,
+        t("common.somethingWentWrong")
       )
     } finally {
       setLoading(false)
@@ -55,27 +55,33 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
     const newErrors: FormErrors = {}
 
     if (!service.name?.trim()) {
-      newErrors.name = t("services.validation.nameReq") || "Service name is required"
+      newErrors.name = t("services.validation.nameReq")
     } else if (service.name.trim().length > 50) {
-      newErrors.name = "Service name cannot exceed 50 characters"
+      newErrors.name = t("staticUI.common.maxLength").replace("{count}", "50")
     }
 
     if (!service.category?.trim()) {
-      newErrors.category = t("services.validation.categoryReq") || "Category is required"
+      newErrors.category = t("services.validation.categoryReq")
     } else if (service.category.trim().length > 30) {
-      newErrors.category = "Category cannot exceed 30 characters"
+      newErrors.category = t("staticUI.common.maxLength").replace("{count}", "30")
     }
 
     const priceVal = String(service.defaultPrice ?? "")
     const numericPrice = Number(priceVal)
     if (!priceVal.trim()) {
-      newErrors.defaultPrice = t("services.validation.priceReq") || "Default price is required"
-    } else if (isNaN(numericPrice) || numericPrice < 0) {
-      newErrors.defaultPrice = t("services.validation.priceValid") || "Enter a valid positive number"
+      newErrors.defaultPrice = t("services.validation.priceReq")
+    } else if (
+      !Number.isFinite(numericPrice) ||
+      numericPrice < 0 ||
+      numericPrice > 100000000
+    ) {
+      newErrors.defaultPrice = t("services.validation.priceValid")
     }
 
     if (!service.estimatedDuration?.trim()) {
-      newErrors.estimatedDuration = t("services.validation.durationReq") || "Duration is required"
+      newErrors.estimatedDuration = t("services.validation.durationReq")
+    } else if (service.estimatedDuration.trim().length > 50) {
+      newErrors.estimatedDuration = t("staticUI.common.maxLength").replace("{count}", "50")
     }
 
     setErrors(newErrors)
@@ -95,26 +101,26 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
       })
 
       Alert.alert(
-        t("common.successTitle") || "Success",
-        t("services.updateSuccess") || "Service Updated"
+        t("common.successTitle") ,
+        t("services.updateSuccess")
       )
       navigation.goBack()
     } catch (error: any) {
       Alert.alert(
-        t("common.errorTitle") || "Error",
-        error?.response?.data?.message || t("services.updateError") || "Update Failed"
+        t("common.errorTitle") ,
+        error?.response?.data?.message || t("services.updateError")
       )
     }
   }
 
   const removeService = async () => {
     Alert.alert(
-      t("services.deleteConfirmTitle") || "Delete Service",
-      t("services.deleteConfirmMessage") || "Are you sure?",
+      t("services.deleteConfirmTitle") ,
+      t("services.deleteConfirmMessage") ,
       [
-        { text: t("common.cancel") || "Cancel", style: "cancel" },
+        { text: t("common.cancel") , style: "cancel" },
         {
-          text: t("services.deleteService") || "Delete",
+          text: t("services.deleteService") ,
           style: "destructive",
           onPress: async () => {
             try {
@@ -122,8 +128,8 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
               navigation.goBack()
             } catch (error: any) {
               Alert.alert(
-                t("common.errorTitle") || "Error",
-                error?.response?.data?.message || t("services.deleteError") || "Failed to delete service"
+                t("common.errorTitle") ,
+                error?.response?.data?.message || t("services.deleteError")
               )
             }
           }
@@ -143,7 +149,7 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color="#2563EB" />
-        <Text style={styles.loadingText}>{t("common.loading") || "Loading..."}</Text>
+        <Text style={styles.loadingText}>{t("common.loading") }</Text>
       </View>
     )
   }
@@ -161,16 +167,16 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.heading}>
-            {t("services.editServiceTitle") || "Edit Service"}
+            {t("services.editServiceTitle") }
           </Text>
           <Text style={styles.subHeading}>
-            {t("services.editServiceSubtitle") || "Modify service details and pricing"}
+            {t("services.editServiceSubtitle") }
           </Text>
         </View>
       </View>
 
       {/* Name Field */}
-      <FieldLabel label={t("services.labels.name") || "Service Name"} required />
+      <FieldLabel label={t("services.labels.name") } required />
       <TextInput
         value={service.name}
         style={[styles.input, errors.name && styles.inputError]}
@@ -183,7 +189,7 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
       {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
 
       {/* Category Field */}
-      <FieldLabel label={t("services.labels.category") || "Category"} required />
+      <FieldLabel label={t("services.labels.category") } required />
       <TextInput
         value={service.category}
         style={[styles.input, errors.category && styles.inputError]}
@@ -196,7 +202,7 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
       {errors.category && <Text style={styles.errorText}>{errors.category}</Text>}
 
       {/* Default Price Field */}
-      <FieldLabel label={t("services.labels.defaultPrice") || "Default Price (₹)"} required />
+      <FieldLabel label={t("services.labels.defaultPrice") } required />
       <TextInput
         value={String(service.defaultPrice ?? "")}
         style={[styles.input, errors.defaultPrice && styles.inputError]}
@@ -210,9 +216,10 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
       {errors.defaultPrice && <Text style={styles.errorText}>{errors.defaultPrice}</Text>}
 
       {/* Duration Field */}
-      <FieldLabel label={t("services.labels.estimatedDuration") || "Duration"} required />
+      <FieldLabel label={t("services.labels.estimatedDuration") } required />
       <TextInput
         value={service.estimatedDuration}
+        maxLength={50}
         style={[styles.input, errors.estimatedDuration && styles.inputError]}
         onChangeText={(value) => {
           setService({ ...service, estimatedDuration: value })
@@ -222,11 +229,11 @@ export default function EditServiceTypeScreen({ route, navigation }: any) {
       {errors.estimatedDuration && <Text style={styles.errorText}>{errors.estimatedDuration}</Text>}
 
       <TouchableOpacity style={styles.saveBtn} activeOpacity={0.8} onPress={saveChanges}>
-        <Text style={styles.btnText}>{t("services.updateService") || "Update Service"}</Text>
+        <Text style={styles.btnText}>{t("services.updateService") }</Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.deleteBtn} activeOpacity={0.8} onPress={removeService}>
-        <Text style={styles.btnText}>{t("services.deleteService") || "Delete Service"}</Text>
+        <Text style={styles.btnText}>{t("services.deleteService") }</Text>
       </TouchableOpacity>
     </ScrollView>
   )

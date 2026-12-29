@@ -32,26 +32,32 @@ export default function AddServiceTypeScreen({ navigation }: any) {
     const newErrors: FormErrors = {}
 
     if (!name.trim()) {
-      newErrors.name = t("services.validation.nameReq") || "Service name is required"
+      newErrors.name = t("services.validation.nameReq")
     } else if (name.trim().length > 50) {
-      newErrors.name = "Service name cannot exceed 50 characters"
+      newErrors.name = t("staticUI.common.maxLength").replace("{count}", "50")
     }
 
     if (!category.trim()) {
-      newErrors.category = t("services.validation.categoryReq") || "Category is required"
+      newErrors.category = t("services.validation.categoryReq")
     } else if (category.trim().length > 30) {
-      newErrors.category = "Category cannot exceed 30 characters"
+      newErrors.category = t("staticUI.common.maxLength").replace("{count}", "30")
     }
 
     const numericPrice = Number(defaultPrice)
     if (!defaultPrice.trim()) {
-      newErrors.defaultPrice = t("services.validation.priceReq") || "Default price is required"
-    } else if (isNaN(numericPrice) || numericPrice < 0) {
-      newErrors.defaultPrice = t("services.validation.priceValid") || "Enter a valid positive number"
+      newErrors.defaultPrice = t("services.validation.priceReq")
+    } else if (
+      !Number.isFinite(numericPrice) ||
+      numericPrice < 0 ||
+      numericPrice > 100000000
+    ) {
+      newErrors.defaultPrice = t("services.validation.priceValid")
     }
 
     if (!estimatedDuration.trim()) {
-      newErrors.estimatedDuration = t("services.validation.durationReq") || "Duration is required"
+      newErrors.estimatedDuration = t("services.validation.durationReq")
+    } else if (estimatedDuration.trim().length > 50) {
+      newErrors.estimatedDuration = t("staticUI.common.maxLength").replace("{count}", "50")
     }
 
     setErrors(newErrors)
@@ -70,14 +76,14 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       })
 
       Alert.alert(
-        t("common.successTitle") || "Success",
-        t("services.addSuccess") || "Service added successfully"
+        t("common.successTitle") ,
+        t("services.addSuccess")
       )
       navigation.goBack()
     } catch (error: any) {
       Alert.alert(
-        t("common.errorTitle") || "Error",
-        error?.response?.data?.message || t("services.addError") || "Failed to save service"
+        t("common.errorTitle") ,
+        error?.response?.data?.message || t("services.addError")
       )
     }
   }
@@ -102,16 +108,16 @@ export default function AddServiceTypeScreen({ navigation }: any) {
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.heading}>
-            {t("services.addServiceTitle") || "Add Service"}
+            {t("services.addServiceTitle") }
           </Text>
           <Text style={styles.subHeading}>
-            {t("services.addServiceSubtitle") || "Create a new service offerings"}
+            {t("services.addServiceSubtitle") }
           </Text>
         </View>
       </View>
 
       {/* Name Field */}
-      <FieldLabel label={t("services.labels.name") || "Service Name"} required />
+      <FieldLabel label={t("services.labels.name") } required />
       <TextInput
         style={[styles.input, errors.name && styles.inputError]}
         value={name}
@@ -124,7 +130,7 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
 
       {/* Category Field */}
-      <FieldLabel label={t("services.labels.category") || "Category"} required />
+      <FieldLabel label={t("services.labels.category") } required />
       <TextInput
         style={[styles.input, errors.category && styles.inputError]}
         value={category}
@@ -137,7 +143,7 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       {errors.category && <Text style={styles.errorText}>{errors.category}</Text>}
 
       {/* Default Price Field */}
-      <FieldLabel label={t("services.labels.defaultPrice") || "Default Price (₹)"} required />
+      <FieldLabel label={t("services.labels.defaultPrice") } required />
       <TextInput
         keyboardType="numeric"
         style={[styles.input, errors.defaultPrice && styles.inputError]}
@@ -151,10 +157,11 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       {errors.defaultPrice && <Text style={styles.errorText}>{errors.defaultPrice}</Text>}
 
       {/* Duration Field */}
-      <FieldLabel label={t("services.labels.estimatedDuration") || "Duration"} required />
+      <FieldLabel label={t("services.labels.estimatedDuration") } required />
       <TextInput
         style={[styles.input, errors.estimatedDuration && styles.inputError]}
         value={estimatedDuration}
+        maxLength={50}
         onChangeText={(val) => {
           setEstimatedDuration(val)
           if (errors.estimatedDuration) setErrors((prev) => ({ ...prev, estimatedDuration: undefined }))
@@ -163,7 +170,7 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       {errors.estimatedDuration && <Text style={styles.errorText}>{errors.estimatedDuration}</Text>}
 
       <TouchableOpacity style={styles.btn} activeOpacity={0.8} onPress={saveService}>
-        <Text style={styles.btnText}>{t("services.saveService") || "Save Service"}</Text>
+        <Text style={styles.btnText}>{t("services.saveService") }</Text>
       </TouchableOpacity>
     </ScrollView>
   )

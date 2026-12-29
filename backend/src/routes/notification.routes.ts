@@ -7,7 +7,11 @@ import {
   markAllAsRead,
 } from "../controllers/notification.controller"
 
-import { verifyToken } from "../middleware/auth.middleware"
+import {
+  verifyToken,
+  requireOwner
+} from "../middleware/auth.middleware"
+import { validateNotificationId } from "../validators/notification.validator"
 
 const router = Router()
 
@@ -15,6 +19,7 @@ const router = Router()
 router.get(
   "/",
   verifyToken,
+  requireOwner,
   getNotifications
 )
 
@@ -22,6 +27,7 @@ router.get(
 router.get(
   "/unread-count",
   verifyToken,
+  requireOwner,
   getUnreadCount
 )
 
@@ -29,6 +35,7 @@ router.get(
 router.patch(
   "/read-all",
   verifyToken,
+  requireOwner,
   markAllAsRead
 )
 
@@ -36,6 +43,8 @@ router.patch(
 router.patch(
   "/:notificationId/read",
   verifyToken,
+  requireOwner,
+  validateNotificationId,
   markAsRead
 )
 

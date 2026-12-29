@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ScrollView
 } from "react-native"
+import { useTranslation } from "../context/LanguageContext"
 
 const tabs = [
   "all",
@@ -17,6 +18,14 @@ export default function StatusTabs({
   selected,
   onChange
 }: any) {
+  const { t } = useTranslation()
+
+  const labels: Record<string, string> = {
+    all: t("jobs.all"),
+    pending: t("jobs.pending"),
+    "in-progress": t("jobs.inProgress"),
+    completed: t("jobs.completed"),
+  }
 
   return (
 
@@ -47,7 +56,7 @@ export default function StatusTabs({
                 active && styles.activeText
               ]}
             >
-              {tab}
+              {labels[tab]}
             </Text>
 
           </TouchableOpacity>

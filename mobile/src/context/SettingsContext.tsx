@@ -20,6 +20,7 @@ export interface AppSettings {
 interface SettingsContextType {
   settings: AppSettings | null
   loading: boolean
+  loadError: boolean
   refetchSettings: () => Promise<void>
   updateGSTSettings: (data: any) => Promise<any>
   updateInvoiceSettings: (data: any) => Promise<any>
@@ -37,10 +38,12 @@ export const SettingsProvider = ({
 
   const [settings, setSettings] = useState<AppSettings | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
 
   const fetchAllSettings = async () => {
     if (!user) {
       setSettings(null)
+      setLoadError(false)
       setLoading(false)
       return
     }
@@ -56,8 +59,10 @@ export const SettingsProvider = ({
         language: data?.language || null,
         backup: data?.backup || null,
       })
-    } catch (error) {
-      console.log("Error loading app settings:", error)
+      setLoadError(false)
+    } catch {
+      console.error("[SettingsContext] Failed to load app settings.")
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -93,6 +98,7 @@ export const SettingsProvider = ({
       value={{
         settings,
         loading,
+        loadError,
         refetchSettings: fetchAllSettings,
         updateGSTSettings,
         updateInvoiceSettings,

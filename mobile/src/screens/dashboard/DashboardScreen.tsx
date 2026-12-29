@@ -22,6 +22,7 @@ import {
 } from "../../services/subscriptionService"
 import { useTranslation } from "../../context/LanguageContext"
 import { getNotificationUnreadCount } from "../../services/notificationService"
+import { localizeStoredValue } from "../../utils/localizeStoredValue"
 
 interface GarageProfile {
   garageName?: string
@@ -96,6 +97,7 @@ export default function DashboardScreen() {
   const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
+  const [hasLoadError, setHasLoadError] = useState(false)
   const [planUsage, setPlanUsage] = useState<PlanUsageResponse | null>(null)
   const [planUsageLoading, setPlanUsageLoading] = useState(true)
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0)
@@ -141,8 +143,8 @@ export default function DashboardScreen() {
       setUnreadNotificationCount(
         Number.isFinite(count) ? Math.max(count, 0) : 0
       )
-    } catch (error) {
-      console.log("Error loading notification count:", error)
+    } catch {
+      console.error("[Dashboard] Failed to load unread notification count.")
     }
   }, [isOwner])
 
@@ -160,6 +162,19 @@ export default function DashboardScreen() {
       }
 
       const results = await Promise.allSettled(calls)
+      const requestNames = isOwner
+        ? ["garage profile", "jobs", "workers", "inventory", "subscription"]
+        : ["garage profile", "jobs"]
+      const failedRequests = results.flatMap((result, index) =>
+        result.status === "rejected"
+          ? [{ section: requestNames[index], error: result.reason }]
+          : []
+      )
+
+      setHasLoadError(failedRequests.length > 0)
+      failedRequests.forEach(({ section }) => {
+        console.error(`[Dashboard] Failed to load ${section}.`)
+      })
 
       // 1. Garage Profile
       if (results[0]?.status === "fulfilled") {
@@ -193,7 +208,13 @@ export default function DashboardScreen() {
         }
       }
     } catch (error) {
-      console.log("Error loading dashboard data:", error)
+      setHasLoadError(true)
+      console.error("[Dashboard] Failed to load dashboard data", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unknown error",
+      })
     } finally {
       setLoading(false)
       setPlanUsageLoading(false)
@@ -242,7 +263,22 @@ export default function DashboardScreen() {
   // ==================================
   // PLAN USAGE CALCULATIONS (OWNER ONLY)
   // ==================================
-  const actualPlanName = planUsage?.planName || planUsage?.planCode || t("dashboard.plan.free") || "Free"
+  const rawPlanName = planUsage?.planName || planUsage?.planCode
+  const normalizedPlanName = String(rawPlanName || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[\s_-]*plan$/, "")
+  const planNameKeys: Record<string, string> = {
+    free: "staticUI.planCatalog.names.free",
+    basic: "staticUI.planCatalog.names.basic",
+    growth: "staticUI.planCatalog.names.growth",
+    corporate: "staticUI.planCatalog.names.corporate",
+  }
+  const actualPlanName = planNameKeys[normalizedPlanName]
+    ? t(planNameKeys[normalizedPlanName])
+    : localizeStoredValue(rawPlanName, Object.values(planNameKeys), t) ||
+      rawPlanName ||
+      t("dashboard.plan.free")
   const rawJobsUsed = Number(planUsage?.jobsUsed ?? 0)
   const jobsUsed = Number.isFinite(rawJobsUsed) ? Math.max(rawJobsUsed, 0) : 0
   const jobsLimitValue = planUsage?.jobsLimit
@@ -285,11 +321,11 @@ export default function DashboardScreen() {
   }
 
   const getStatusText = (status: string) => {
-    if (status === "completed") return t("dashboard.status.completed") || "COMPLETED"
-    if (status === "pending") return t("dashboard.status.pending") || "PENDING"
+    if (status === "completed") return t("dashboard.status.completed")
+    if (status === "pending") return t("dashboard.status.pending")
     if (["progress", "in-progress", "inProgress"].includes(status))
-      return t("dashboard.status.inProgress") || "IN PROGRESS"
-    return status?.toUpperCase() || t("dashboard.status.unknown") || "UNKNOWN"
+      return t("dashboard.status.inProgress")
+    return status?.toUpperCase() || t("dashboard.status.unknown")
   }
 
   return (
@@ -301,25 +337,45 @@ export default function DashboardScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
+        {hasLoadError && (
+          <View
+            style={{
+              margin: 16,
+              padding: 12,
+              borderRadius: 10,
+              backgroundColor: "#FEF2F2",
+            }}
+          >
+            <Text style={{ color: "#991B1B", marginBottom: 8 }}>
+              {t("common.somethingWentWrong")}
+            </Text>
+            <TouchableOpacity onPress={() => void loadAllData()}>
+              <Text style={{ color: "#2563EB", fontWeight: "700" }}>
+                {t("common.retry")}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* HEADER CONTAINER */}
         <View style={styles.headerCard}>
           <View style={styles.headerInfo}>
             <Text style={styles.greeting}>
-              {t("dashboard.welcome") || "Welcome Back 👋"}
+              {t("dashboard.welcome") }
             </Text>
             <Text style={styles.header} numberOfLines={1}>
               {loading
-                ? t("dashboard.loading") || "Loading..."
-                : garage?.garageName || t("dashboard.defaultGarage") || "Garage"}
+                ? t("dashboard.loading")
+                : garage?.garageName || t("dashboard.defaultGarage") }
             </Text>
             <Text style={styles.subHeader} numberOfLines={1}>
               {garage?.city
                 ? `${garage.city}${garage.state ? `, ${garage.state}` : ""}`
-                : garage?.address || t("dashboard.defaultSubtitle") || "Garage Dashboard"}
+                : garage?.address || t("dashboard.defaultSubtitle") }
             </Text>
             <View style={styles.roleBadge}>
               <Text style={styles.roleText}>
-                {user?.role?.toUpperCase() || "WORKER"}
+                {user?.role?.toUpperCase() || t("jobs.worker").toUpperCase()}
               </Text>
             </View>
           </View>
@@ -412,7 +468,7 @@ export default function DashboardScreen() {
                 <MaterialIcons name="assignment-ind" size={22} color="#2563EB" />
               </View>
               <Text style={styles.cardValue}>{totalJobsCount}</Text>
-              <Text style={styles.cardTitle}>{t("dashboard.stats.myJobs") || "My Jobs"}</Text>
+              <Text style={styles.cardTitle}>{t("dashboard.stats.myJobs") }</Text>
             </View>
 
             <View style={styles.card}>
@@ -420,7 +476,7 @@ export default function DashboardScreen() {
                 <MaterialIcons name="build-circle" size={22} color="#EA580C" />
               </View>
               <Text style={styles.cardValue}>{inProgressJobs}</Text>
-              <Text style={styles.cardTitle}>{t("dashboard.stats.inProgress") || "In Progress"}</Text>
+              <Text style={styles.cardTitle}>{t("dashboard.stats.inProgress") }</Text>
             </View>
 
             <View style={styles.card}>
@@ -428,7 +484,7 @@ export default function DashboardScreen() {
                 <MaterialIcons name="check-circle" size={22} color="#16A34A" />
               </View>
               <Text style={styles.cardValue}>{completedJobs}</Text>
-              <Text style={styles.cardTitle}>{t("dashboard.stats.completed") || "Completed"}</Text>
+              <Text style={styles.cardTitle}>{t("dashboard.stats.completed") }</Text>
             </View>
 
             <View style={styles.card}>
@@ -436,7 +492,7 @@ export default function DashboardScreen() {
                 <MaterialIcons name="pending-actions" size={22} color="#DC2626" />
               </View>
               <Text style={styles.cardValue}>{pendingJobs}</Text>
-              <Text style={styles.cardTitle}>{t("dashboard.stats.pending") || "Pending"}</Text>
+              <Text style={styles.cardTitle}>{t("dashboard.stats.pending") }</Text>
             </View>
           </View>
         ) : (
@@ -448,7 +504,7 @@ export default function DashboardScreen() {
               </View>
               <Text style={styles.cardValue}>{totalJobsCount}</Text>
               <Text style={styles.cardTitle}>
-                {t("dashboard.stats.totalJobs") || "Total Jobs"}
+                {t("dashboard.stats.totalJobs") }
               </Text>
             </View>
 
@@ -458,7 +514,7 @@ export default function DashboardScreen() {
               </View>
               <Text style={styles.cardValue}>{pendingJobs}</Text>
               <Text style={styles.cardTitle}>
-                {t("dashboard.stats.pendingJobs") || "Pending Jobs"}
+                {t("dashboard.stats.pendingJobs") }
               </Text>
             </View>
 
@@ -468,7 +524,7 @@ export default function DashboardScreen() {
               </View>
               <Text style={styles.cardValue}>{completedJobs}</Text>
               <Text style={styles.cardTitle}>
-                {t("dashboard.stats.completed") || "Completed"}
+                {t("dashboard.stats.completed") }
               </Text>
             </View>
 
@@ -480,7 +536,7 @@ export default function DashboardScreen() {
                 ₹{totalRevenue.toLocaleString("en-IN")}
               </Text>
               <Text style={styles.cardTitle}>
-                {t("dashboard.stats.revenue") || "Revenue"}
+                {t("dashboard.stats.revenue") }
               </Text>
             </View>
           </View>
@@ -488,7 +544,7 @@ export default function DashboardScreen() {
 
         {/* QUICK ACTIONS */}
         <Text style={styles.sectionTitle}>
-          {t("dashboard.sections.quickActions") || "Quick Actions"}
+          {t("dashboard.sections.quickActions") }
         </Text>
         <View style={styles.quickActions}>
           <TouchableOpacity
@@ -498,7 +554,7 @@ export default function DashboardScreen() {
           >
             <MaterialIcons name="add-circle" size={30} color="#2563EB" />
             <Text style={styles.actionText}>
-              {t("dashboard.actions.createJob") || "Create Job"}
+              {t("dashboard.actions.createJob") }
             </Text>
           </TouchableOpacity>
 
@@ -516,7 +572,7 @@ export default function DashboardScreen() {
                 color="#2563EB"
               />
               <Text style={styles.actionText}>
-                {t("dashboard.actions.reports") || "Reports"}
+                {t("dashboard.actions.reports") }
               </Text>
             </TouchableOpacity>
           )}
@@ -526,7 +582,7 @@ export default function DashboardScreen() {
         {isOwner && (
           <>
             <Text style={styles.sectionTitle}>
-              {t("dashboard.sections.businessOverview") || "Business Overview"}
+              {t("dashboard.sections.businessOverview") }
             </Text>
             <View style={styles.overviewCard}>
               <View style={styles.overviewRow}>
@@ -535,10 +591,10 @@ export default function DashboardScreen() {
                 </View>
                 <View style={styles.overviewText}>
                   <Text style={styles.overviewTitle}>
-                    {t("dashboard.overview.workers") || "Workers"}
+                    {t("dashboard.overview.workers") }
                   </Text>
                   <Text style={styles.overviewSubtitle}>
-                    {t("dashboard.overview.workersSubtitle") || "Active staff available"}
+                    {t("dashboard.overview.workersSubtitle") }
                   </Text>
                 </View>
                 <Text style={styles.overviewValue}>{workers.length}</Text>
@@ -552,10 +608,10 @@ export default function DashboardScreen() {
                 </View>
                 <View style={styles.overviewText}>
                   <Text style={styles.overviewTitle}>
-                    {t("dashboard.overview.inProgress") || "In Progress"}
+                    {t("dashboard.overview.inProgress") }
                   </Text>
                   <Text style={styles.overviewSubtitle}>
-                    {t("dashboard.overview.inProgressSubtitle") || "Jobs currently being serviced"}
+                    {t("dashboard.overview.inProgressSubtitle") }
                   </Text>
                 </View>
                 <Text style={styles.overviewValue}>{inProgressJobs}</Text>
@@ -569,10 +625,10 @@ export default function DashboardScreen() {
                 </View>
                 <View style={styles.overviewText}>
                   <Text style={styles.overviewTitle}>
-                    {t("dashboard.overview.lowStock") || "Low Stock"}
+                    {t("dashboard.overview.lowStock") }
                   </Text>
                   <Text style={styles.overviewSubtitle}>
-                    {t("dashboard.overview.lowStockSubtitle") || "Spare parts need attention"}
+                    {t("dashboard.overview.lowStockSubtitle") }
                   </Text>
                 </View>
                 <Text
@@ -591,11 +647,11 @@ export default function DashboardScreen() {
         {/* RECENT / ASSIGNED JOBS LIST */}
         <View style={styles.sectionRow}>
           <Text style={styles.sectionTitle}>
-            {isWorker ? t("dashboard.sections.myAssignedJobs") || "My Assigned Jobs" : t("dashboard.sections.recentJobs") || "Recent Jobs"}
+            {isWorker ? t("dashboard.sections.myAssignedJobs")  : t("dashboard.sections.recentJobs") }
           </Text>
           <TouchableOpacity onPress={() => navigation.navigate("Jobs")}>
             <Text style={styles.viewAll}>
-              {t("dashboard.actions.viewAll") || "View All"}
+              {t("dashboard.actions.viewAll") }
             </Text>
           </TouchableOpacity>
         </View>
@@ -604,19 +660,19 @@ export default function DashboardScreen() {
           <View style={styles.emptyCard}>
             <MaterialIcons name="assignment" size={36} color="#9CA3AF" />
             <Text style={styles.emptyTitle}>
-              {isWorker ? t("dashboard.empty.noAssignedJobsTitle") || "No assigned jobs yet" : t("dashboard.empty.noJobsTitle") || "No jobs yet"}
+              {isWorker ? t("dashboard.empty.noAssignedJobsTitle")  : t("dashboard.empty.noJobsTitle") }
             </Text>
             <Text style={styles.emptyText}>
               {isWorker
-                ? t("dashboard.empty.noAssignedJobsSubtitle") || "Jobs assigned to you will appear here."
-                : t("dashboard.empty.noJobsSubtitle") || "Create your first job to see it here."}
+                ? t("dashboard.empty.noAssignedJobsSubtitle")
+                : t("dashboard.empty.noJobsSubtitle") }
             </Text>
             <TouchableOpacity
               style={styles.emptyButton}
               onPress={() => navigation.navigate("CreateJob")}
             >
               <Text style={styles.emptyButtonText}>
-                {t("dashboard.actions.createJob") || "Create Job"}
+                {t("dashboard.actions.createJob") }
               </Text>
             </TouchableOpacity>
           </View>
@@ -628,10 +684,21 @@ export default function DashboardScreen() {
             const customerName =
               typeof item.customer === "string"
                 ? item.customer
-                : item.customerName || item.customer?.name || "Customer"
+                : item.customerName || item.customer?.name || t("jobs.customer")
 
             const vehicleNumber =
-              item.vehicleNumber || item.vehicle?.number || "Vehicle"
+              item.vehicleNumber || item.vehicle?.number || t("jobs.vehicle")
+            const localizedVehicleType = localizeStoredValue(
+              item.vehicleType,
+              [
+                "jobs.twoWheeler",
+                "jobs.fourWheeler",
+                "garageProfile.vehicles.twoWheeler",
+                "garageProfile.vehicles.threeWheeler",
+                "garageProfile.vehicles.carSuv",
+              ],
+              t
+            )
 
             return (
               <TouchableOpacity
@@ -651,8 +718,10 @@ export default function DashboardScreen() {
                   <View style={styles.vehicleDetails}>
                     <Ionicons
                       name={
-                        item.vehicleType?.includes("2") ||
-                        item.vehicleType?.toLowerCase().includes("two")
+                        localizedVehicleType.includes("2") ||
+                        localizedVehicleType.toLowerCase().includes("two") ||
+                        localizedVehicleType === t("jobs.twoWheeler") ||
+                        localizedVehicleType === t("garageProfile.vehicles.twoWheeler")
                           ? "bicycle"
                           : "car-sport"
                       }
@@ -880,19 +949,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  jobTop: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-  flex1: { flex: 1 },
-  vehicleRow: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
-  vehicleIcon: { 
-    width: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 5, 
-  },
   vehicleDetails: {
     flex: 1,
     minWidth: 0,
@@ -907,32 +963,11 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#111827",
   },
-  vehicleModel: { 
-    fontSize: 10,
-    color: "#6B7280",
-    marginTop: 1, 
-  },
   customer: {
     flex: 1,
     minWidth: 0,
     fontSize: 11,
     color: "#4B5563",
-  },
-  workerText: {
-    fontSize: 10,
-    color: "#6B7280",
-    marginTop: 1,
-  },
-  deliveryDate: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-    flexShrink: 0,
-  },
-
-  deliveryDateText: {
-    fontSize: 10,
-    color: "#6B7280",
   },
   amount: {
     fontSize: 13,
@@ -949,20 +984,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
     gap: 8,
   },
-  jobPeople: {
-    flex: 1,
-    minWidth: 0,
-    justifyContent: "center",
-  },
-  jobBottom: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 12,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-  },
   statusBadge: {
     maxWidth: 100,
     flexShrink: 0,
@@ -977,7 +998,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#FFFFFF",
   },
-  servicesText: { fontSize: 12, color: "#6B7280" },
   bottomSpacer: { height: 100 },
   headerActions: {
     flexDirection: "row",

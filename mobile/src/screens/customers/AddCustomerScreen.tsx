@@ -39,6 +39,8 @@ export default function AddCustomerScreen() {
 
     if (!name.trim()) {
       newErrors.name = t("customers.validation.nameReq")
+    } else if (name.trim().length > 100) {
+      newErrors.name = t("staticUI.common.maxLength").replace("{count}", "100")
     }
 
     if (!phone.trim()) {
@@ -101,8 +103,8 @@ export default function AddCustomerScreen() {
       {/* HEADER */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity 
-            style={styles.backBtn} 
+          <TouchableOpacity
+            style={styles.backBtn}
             onPress={() => navigation.goBack()}
             activeOpacity={0.7}
           >
@@ -131,6 +133,7 @@ export default function AddCustomerScreen() {
           <TextInput
             style={[styles.input, errors.name && styles.inputError]}
             value={name}
+            maxLength={100}
             onChangeText={(val) => {
               setName(val)
               if (errors.name) setErrors((prev) => ({ ...prev, name: "" }))
@@ -180,6 +183,7 @@ export default function AddCustomerScreen() {
             style={[styles.input, styles.textArea]}
             multiline
             value={address}
+            maxLength={500}
             onChangeText={setAddress}
           />
         </View>
@@ -191,6 +195,7 @@ export default function AddCustomerScreen() {
             style={[styles.input, styles.textArea]}
             multiline
             value={notes}
+            maxLength={2000}
             onChangeText={setNotes}
           />
         </View>
@@ -203,7 +208,7 @@ export default function AddCustomerScreen() {
         disabled={loading}
       >
         <Text style={styles.saveText}>
-          {loading ? t("common.saving") || "Saving..." : t("customers.addTitle")}
+          {loading ? t("common.saving")  : t("customers.addTitle")}
         </Text>
       </TouchableOpacity>
 

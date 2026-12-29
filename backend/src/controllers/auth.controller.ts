@@ -8,8 +8,17 @@ import {
   loginUser,
   findAccountByPhone,
   resetOwnerPin,
-  resetWorkerPin
+  resetWorkerPin,
+  InvalidLoginError,
+  DuplicateGaragePhoneError
 } from "../services/auth.service"
+
+import {
+  assertLoginAllowed,
+  clearLoginFailures,
+  LoginRateLimitError,
+  recordFailedLogin
+} from "../services/authRateLimit.service"
 
 import {
   createPinRecovery,
@@ -19,8 +28,25 @@ import {
 } from "../services/pinRecovery.service"
 
 import {
-  sendOtpSms
+  sendOtpSms,
+  isDevOtpLoggingEnabled
 } from "../services/sms.service"
+
+const logAuthError = (
+  res: Response,
+  event: string,
+  error: unknown
+) => {
+  console.error(JSON.stringify({
+    level: "error",
+    event,
+    requestId: res.locals.requestId,
+    errorName:
+      error instanceof Error ? error.name : "UnknownError",
+    errorMessage:
+      error instanceof Error ? error.message : "Unknown error",
+  }))
+}
 
 
 /*
@@ -59,17 +85,24 @@ export const register =
     } catch (
       error: any
     ) {
+      if (error instanceof DuplicateGaragePhoneError) {
+        return res.status(409).json({
+          success: false,
+          message: error.message,
+          requestId: res.locals.requestId,
+        })
+      }
 
+      logAuthError(res, "auth.registration_failed", error)
       return res
-        .status(400)
+        .status(500)
         .json({
 
           success:
             false,
 
-          message:
-            error.message ||
-            "Registration failed"
+          message: "Registration failed",
+          requestId: res.locals.requestId,
         })
     }
   }
@@ -87,8 +120,6 @@ export const login =
     res: Response
   ) => {
 
-    console.log("[AUTH] Login controller reached")
-
     try {
 
       const {
@@ -97,11 +128,19 @@ export const login =
       } =
         req.body
 
+      await assertLoginAllowed(phone)
+
       const result =
         await loginUser(
           phone,
           pin
         )
+
+      try {
+        await clearLoginFailures(phone)
+      } catch (error) {
+        logAuthError(res, "auth.clear_login_failures_failed", error)
+      }
 
       return res
         .status(200)
@@ -117,16 +156,59 @@ export const login =
       error: any
     ) {
 
+      if (error instanceof LoginRateLimitError) {
+        return res.status(429).json({
+          success: false,
+          message: error.message
+        })
+      }
+
+      if (error instanceof InvalidLoginError) {
+        try {
+          await recordFailedLogin(req.body.phone)
+        } catch (rateLimitError) {
+          if (rateLimitError instanceof LoginRateLimitError) {
+            return res.status(429).json({
+              success: false,
+              message: rateLimitError.message
+            })
+          }
+
+          logAuthError(res, "auth.record_login_failure_failed", rateLimitError)
+
+          return res.status(503).json({
+            success: false,
+            message: "Authentication is temporarily unavailable"
+          })
+        }
+
+        return res.status(401).json({
+          success: false,
+          message: error.message
+        })
+      }
+
+      if (
+        error?.message === "Account is inactive" ||
+        error?.message === "Worker account is inactive"
+      ) {
+        return res.status(401).json({
+          success: false,
+          message: "Account is inactive"
+        })
+      }
+
+      logAuthError(res, "auth.login_failed", error)
+
       return res
-        .status(401)
+        .status(503)
         .json({
 
           success:
             false,
 
           message:
-            error.message ||
-            "Authentication failed"
+            "Authentication is temporarily unavailable"
         })
     }
   }
@@ -176,6 +258,12 @@ export const forgotPin =
           })
       }
 
+      if (!isDevOtpLoggingEnabled()) {
+        return res.status(503).json({
+          success: false,
+          message: "PIN recovery is temporarily unavailable"
+        })
+      }
 
       const account =
         await findAccountByPhone(
@@ -252,10 +340,7 @@ export const forgotPin =
           })
       }
 
-      console.error(
-        "Forgot PIN error:",
-        error
-      )
+      logAuthError(res, "auth.forgot_pin_failed", error)
 
       return res
         .status(200)
@@ -354,17 +439,25 @@ export const verifyPinResetOtp =
     } catch (
       error: any
     ) {
+      if (
+        error?.message === "Invalid or expired OTP" ||
+        error?.message === "Too many OTP attempts"
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        })
+      }
 
-      return res
-        .status(400)
-        .json({
+      logAuthError(res, "auth.verify_pin_reset_otp_failed", error)
+      return res.status(500).json({
 
           success:
             false,
 
           message:
-            error.message ||
-            "OTP verification failed"
+            "Unable to verify OTP",
+          requestId: res.locals.requestId
         })
     }
   }
@@ -496,21 +589,22 @@ export const resetPin =
       error: any
     ) {
 
-      console.error(
-        "Reset PIN error:",
-        error
-      )
+      if (error?.message === "Invalid or expired reset token") {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        })
+      }
 
-      return res
-        .status(400)
-        .json({
+      logAuthError(res, "auth.reset_pin_failed", error)
+      return res.status(500).json({
 
           success:
             false,
 
           message:
-            error.message ||
-            "PIN reset failed"
+            "PIN reset failed",
+          requestId: res.locals.requestId
         })
     }
   }

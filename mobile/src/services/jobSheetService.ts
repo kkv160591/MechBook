@@ -194,7 +194,7 @@ const buildJobSheetHtml = (
       ? `
         <tr>
           <td colspan="5" class="empty">
-            ${escapeHtml(t("jobs.noServicesAdded") || "No services added")}
+            ${escapeHtml(t("jobs.noServicesAdded") )}
           </td>
         </tr>
       `
@@ -258,7 +258,7 @@ const buildJobSheetHtml = (
       ? `
         <tr>
           <td colspan="5" class="empty">
-            ${escapeHtml(t("jobs.noPartsAdded") || "No parts added")}
+            ${escapeHtml(t("jobs.noPartsAdded") )}
           </td>
         </tr>
       `
@@ -430,7 +430,7 @@ const buildJobSheetHtml = (
 <meta charset="UTF-8" />
 
 <title>
-  ${escapeHtml(t("jobs.jobSheetTitle") || "JOB SHEET")} - ${escapeHtml(
+  ${escapeHtml(t("jobs.jobSheetTitle") )} - ${escapeHtml(
     vehicleNumber
   )}
 </title>
@@ -799,10 +799,6 @@ td {
     background: white;
   }
 
-  .no-print {
-    display: none !important;
-  }
-
 }
 
 </style>
@@ -827,7 +823,7 @@ td {
         garageOwner
           ? `
             <div class="garage-info">
-              ${escapeHtml(t("jobs.owner") || "Owner")}:
+              ${escapeHtml(t("jobs.owner") )}:
               ${escapeHtml(garageOwner)}
             </div>
           `
@@ -850,7 +846,7 @@ td {
         garagePhone
           ? `
             <div class="garage-info">
-              ${escapeHtml(t("jobs.phone") || "Phone")}:
+              ${escapeHtml(t("jobs.phone") )}:
               ${escapeHtml(
                 garagePhone
               )}
@@ -864,18 +860,18 @@ td {
     <div>
 
       <div class="document-title">
-        ${escapeHtml(t("jobs.jobSheetTitle") || "JOB SHEET")}
+        ${escapeHtml(t("jobs.jobSheetTitle") )}
       </div>
 
       <div class="document-number">
-        ${escapeHtml(t("jobs.jobIdLabel") || "Job ID")}:
+        ${escapeHtml(t("jobs.jobIdLabel") )}:
         ${escapeHtml(
           job.jobId || "-"
         )}
       </div>
 
       <div class="document-number">
-        ${escapeHtml(t("jobs.createdLabel") || "Created")}:
+        ${escapeHtml(t("jobs.createdLabel") )}:
         ${formatDate(
           job.createdAt
         )}
@@ -893,14 +889,14 @@ td {
 <div class="section">
 
   <div class="section-title">
-    ${escapeHtml(t("jobs.customerInfo") || "Customer Information")}
+    ${escapeHtml(t("jobs.customerInfo") )}
   </div>
 
   <div class="info-grid">
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.customerName") || "Customer Name")}
+        ${escapeHtml(t("jobs.customerName") )}
       </div>
 
       <div class="info-value">
@@ -910,7 +906,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.phone") || "Phone")}
+        ${escapeHtml(t("jobs.phone") )}
       </div>
 
       <div class="info-value">
@@ -920,7 +916,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.customerAddress") || "Address")}
+        ${escapeHtml(t("jobs.customerAddress") )}
       </div>
 
       <div class="info-value">
@@ -930,7 +926,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.jobStatus") || "Job Status")}
+        ${escapeHtml(t("jobs.jobStatus") )}
       </div>
 
       <div class="info-value">
@@ -950,14 +946,14 @@ td {
 <div class="section">
 
   <div class="section-title">
-    ${escapeHtml(t("jobs.vehicleDetails") || "Vehicle Information")}
+    ${escapeHtml(t("jobs.vehicleDetails") )}
   </div>
 
   <div class="info-grid">
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.vehicleNumber") || "Registration Number")}
+        ${escapeHtml(t("jobs.vehicleNumber") )}
       </div>
 
       <div class="info-value">
@@ -969,7 +965,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.vehicle") || "Vehicle")}
+        ${escapeHtml(t("jobs.vehicle") )}
       </div>
 
       <div class="info-value">
@@ -981,7 +977,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.vehicleType") || "Vehicle Type")}
+        ${escapeHtml(t("jobs.vehicleType") )}
       </div>
 
       <div class="info-value">
@@ -993,7 +989,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.odometer") || "Odometer")}
+        ${escapeHtml(t("jobs.odometer") )}
       </div>
 
       <div class="info-value">
@@ -1017,14 +1013,14 @@ td {
 <div class="section">
 
   <div class="section-title">
-    ${escapeHtml(t("jobs.jobInformation") || "Job Information")}
+    ${escapeHtml(t("jobs.jobInformation") )}
   </div>
 
   <div class="info-grid">
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.assignedWorker") || "Assigned Worker")}
+        ${escapeHtml(t("jobs.assignedWorker") )}
       </div>
 
       <div class="info-value">
@@ -1036,7 +1032,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.priority") || "Priority")}
+        ${escapeHtml(t("jobs.priority") )}
       </div>
 
       <div class="info-value">
@@ -1048,7 +1044,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.delivery") || "Expected Delivery")}
+        ${escapeHtml(t("jobs.delivery") )}
       </div>
 
       <div class="info-value">
@@ -1060,7 +1056,7 @@ td {
 
     <div class="info-item">
       <div class="info-label">
-        ${escapeHtml(t("jobs.createdLabel") || "Job Created")}
+        ${escapeHtml(t("jobs.createdLabel") )}
       </div>
 
       <div class="info-value">
@@ -1076,7 +1072,7 @@ td {
     class="info-label"
     style="margin-top:10px;"
   >
-    ${escapeHtml(t("jobs.complaint") || "Customer Complaint")}
+    ${escapeHtml(t("jobs.complaint") )}
   </div>
 
   <div class="notes-box">
@@ -1089,7 +1085,7 @@ td {
     class="info-label"
     style="margin-top:10px;"
   >
-    ${escapeHtml(t("jobs.inspection") || "Inspection Notes")}
+    ${escapeHtml(t("jobs.inspection") )}
   </div>
 
   <div class="notes-box">
@@ -1106,7 +1102,7 @@ td {
 <div class="section">
 
   <div class="section-title">
-    ${escapeHtml(t("jobs.services") || "Services")}
+    ${escapeHtml(t("jobs.services") )}
   </div>
 
   <table>
@@ -1116,23 +1112,23 @@ td {
       <tr>
 
         <th>
-          ${escapeHtml(t("jobs.service") || "Service")}
+          ${escapeHtml(t("jobs.service") )}
         </th>
 
         <th class="center">
-          ${escapeHtml(t("jobs.qty") || "Qty")}
+          ${escapeHtml(t("jobs.qty") )}
         </th>
 
         <th class="right">
-          ${escapeHtml(t("jobs.estimatedPrice") || "Estimated Unit")}
+          ${escapeHtml(t("jobs.estimatedPrice") )}
         </th>
 
         <th class="right">
-          ${escapeHtml(t("jobs.actualPrice") || "Actual Unit")}
+          ${escapeHtml(t("jobs.actualPrice") )}
         </th>
 
         <th class="right">
-          ${escapeHtml(t("jobs.actualTotal") || "Actual Total")}
+          ${escapeHtml(t("jobs.actualTotal") )}
         </th>
 
       </tr>
@@ -1153,7 +1149,7 @@ td {
 <div class="section">
 
   <div class="section-title">
-    ${escapeHtml(t("jobs.sparePartsAndInventory") || "Spare Parts / Inventory")}
+    ${escapeHtml(t("jobs.sparePartsAndInventory") )}
   </div>
 
   <table>
@@ -1163,23 +1159,23 @@ td {
       <tr>
 
         <th>
-          ${escapeHtml(t("jobs.part") || "Part")}
+          ${escapeHtml(t("jobs.part") )}
         </th>
 
         <th class="center">
-          ${escapeHtml(t("jobs.qty") || "Qty")}
+          ${escapeHtml(t("jobs.qty") )}
         </th>
 
         <th class="right">
-          ${escapeHtml(t("jobs.estimatedPrice") || "Estimated Unit")}
+          ${escapeHtml(t("jobs.estimatedPrice") )}
         </th>
 
         <th class="right">
-          ${escapeHtml(t("jobs.actualPrice") || "Actual Unit")}
+          ${escapeHtml(t("jobs.actualPrice") )}
         </th>
 
         <th class="right">
-          ${escapeHtml(t("jobs.actualTotal") || "Actual Total")}
+          ${escapeHtml(t("jobs.actualTotal") )}
         </th>
 
       </tr>
@@ -1200,7 +1196,7 @@ td {
 <div class="section">
 
   <div class="section-title">
-    ${escapeHtml(t("jobs.billingSummary") || "Cost Summary")}
+    ${escapeHtml(t("jobs.billingSummary") )}
   </div>
 
   <div class="summary-wrapper">
@@ -1210,7 +1206,7 @@ td {
       <div class="summary-row">
 
         <span class="summary-label">
-          ${escapeHtml(t("jobs.servicesSubtotal") || "Services")}
+          ${escapeHtml(t("jobs.servicesSubtotal") )}
         </span>
 
         <span class="summary-value">
@@ -1224,7 +1220,7 @@ td {
       <div class="summary-row">
 
         <span class="summary-label">
-          ${escapeHtml(t("jobs.partsSubtotal") || "Parts")}
+          ${escapeHtml(t("jobs.partsSubtotal") )}
         </span>
 
         <span class="summary-value">
@@ -1238,7 +1234,7 @@ td {
       <div class="summary-row">
 
         <span class="summary-label">
-          ${escapeHtml(t("jobs.laborFee") || "Labor")}
+          ${escapeHtml(t("jobs.laborFee") )}
         </span>
 
         <span class="summary-value">
@@ -1255,7 +1251,7 @@ td {
             <div class="summary-row">
 
               <span class="summary-label">
-                ${escapeHtml(t("jobs.discountLabel") || "Discount")}
+                ${escapeHtml(t("jobs.discountLabel") )}
                 (${discountPercent}%)
               </span>
 
@@ -1276,7 +1272,7 @@ td {
       >
 
         <span>
-          ${escapeHtml(t("jobs.estimatedBill") || "Estimated Total")}
+          ${escapeHtml(t("jobs.estimatedBill") )}
         </span>
 
         <span>
@@ -1292,7 +1288,7 @@ td {
       >
 
         <span>
-          ${escapeHtml(t("jobs.currentActualTotal") || "Current Total")}
+          ${escapeHtml(t("jobs.currentActualTotal") )}
         </span>
 
         <span>
@@ -1315,14 +1311,13 @@ td {
 <div class="section">
 
   <div class="section-title">
-    ${escapeHtml(t("jobs.customerApproval") || "Customer Approval")}
+    ${escapeHtml(t("jobs.customerApproval") )}
   </div>
 
   <div class="approval-box">
 
     ${escapeHtml(
-      t("jobs.approvalText") ||
-        "I confirm that the above vehicle details, requested work, services and parts have been reviewed. I understand that the current total may change if additional work or parts are required and approved."
+      t("jobs.approvalText")
     )}
 
   </div>
@@ -1330,11 +1325,11 @@ td {
   <div class="signature-container">
 
     <div class="signature">
-      ${escapeHtml(t("jobs.customerSignature") || "Customer Signature")}
+      ${escapeHtml(t("jobs.customerSignature") )}
     </div>
 
     <div class="signature">
-      ${escapeHtml(t("jobs.garageRepresentative") || "Garage Representative")}
+      ${escapeHtml(t("jobs.garageRepresentative") )}
     </div>
 
   </div>
@@ -1344,7 +1339,7 @@ td {
 
 <div class="footer">
 
-  ${escapeHtml(t("jobs.notInvoice") || "Job Sheet • This document is not a tax invoice.")}
+  ${escapeHtml(t("jobs.notInvoice") )}
 
 </div>
 

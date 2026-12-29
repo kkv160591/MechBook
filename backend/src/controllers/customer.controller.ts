@@ -11,6 +11,43 @@ import {
   deleteCustomer
 } from "../services/customer.service"
 
+const respondWithCustomerError = (
+  res: Response,
+  error: any,
+  fallbackMessage: string
+) => {
+  const errorStatus = Number(error?.statusCode)
+  const statusCode =
+    Number.isInteger(errorStatus) &&
+    errorStatus >= 400 &&
+    errorStatus < 500
+      ? errorStatus
+      : 500
+  const requestId = res.locals.requestId
+
+  if (statusCode >= 500) {
+    console.error(JSON.stringify({
+      level: "error",
+      event: "customer.request_failed",
+      requestId,
+      statusCode,
+      errorName:
+        error instanceof Error ? error.name : "UnknownError",
+      errorMessage:
+        error instanceof Error ? error.message : "Unknown error",
+    }))
+  }
+
+  return res.status(statusCode).json({
+    success: false,
+    message:
+      statusCode < 500 && typeof error?.message === "string"
+        ? error.message
+        : fallbackMessage,
+    requestId,
+  })
+}
+
 /*
 |--------------------------------------------------------------------------
 | CREATE CUSTOMER
@@ -43,24 +80,11 @@ export const addCustomer =
       })
 
     } catch (error: any) {
-
-      console.error(
-        "Create customer error:",
-        error
+      return respondWithCustomerError(
+        res,
+        error,
+        "Failed to create customer"
       )
-
-      const statusCode =
-        error.statusCode || 500
-
-      return res.status(statusCode).json({
-
-        success: false,
-
-        message:
-          error.message ||
-          "Failed to create customer"
-
-      })
     }
   }
 
@@ -96,21 +120,11 @@ export const listCustomers =
       })
 
     } catch (error: any) {
-
-      console.error(
-        "Get customers error:",
-        error
+      return respondWithCustomerError(
+        res,
+        error,
+        "Failed to get customers"
       )
-
-      return res.status(500).json({
-
-        success: false,
-
-        message:
-          error.message ||
-          "Failed to get customers"
-
-      })
     }
   }
 
@@ -159,21 +173,11 @@ export const customerDetail =
       })
 
     } catch (error: any) {
-
-      console.error(
-        "Get customer error:",
-        error
+      return respondWithCustomerError(
+        res,
+        error,
+        "Failed to get customer"
       )
-
-      return res.status(500).json({
-
-        success: false,
-
-        message:
-          error.message ||
-          "Failed to get customer"
-
-      })
     }
   }
 
@@ -214,24 +218,11 @@ export const editCustomer =
       })
 
     } catch (error: any) {
-
-      console.error(
-        "Update customer error:",
-        error
+      return respondWithCustomerError(
+        res,
+        error,
+        "Failed to update customer"
       )
-
-      const statusCode =
-        error.statusCode || 500
-
-      return res.status(statusCode).json({
-
-        success: false,
-
-        message:
-          error.message ||
-          "Failed to update customer"
-
-      })
     }
   }
 
@@ -268,23 +259,10 @@ export const removeCustomer =
       })
 
     } catch (error: any) {
-
-      console.error(
-        "Delete customer error:",
-        error
+      return respondWithCustomerError(
+        res,
+        error,
+        "Failed to delete customer"
       )
-
-      const statusCode =
-        error.statusCode || 500
-
-      return res.status(statusCode).json({
-
-        success: false,
-
-        message:
-          error.message ||
-          "Failed to delete customer"
-
-      })
     }
   }

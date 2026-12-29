@@ -1,7 +1,17 @@
-  export const sendOtpSms = async (
+export const isDevOtpLoggingEnabled = () =>
+  process.env.NODE_ENV !== "production" &&
+  !process.env.AWS_LAMBDA_FUNCTION_NAME &&
+  process.env.ENABLE_DEV_OTP_LOGGING === "true"
+
+export const sendOtpSms = async (
   phone: string,
   otp: string
 ) => {
+    if (!isDevOtpLoggingEnabled()) {
+      throw new Error(
+        "PIN recovery SMS provider is not configured"
+      )
+    }
 
   /*
    * DEVELOPMENT ONLY

@@ -16,6 +16,7 @@ import { v4 as uuid } from "uuid"
 
 import { db } from "../config/dynamodb"
 import { getPlanInformation  } from "./subscription.service"
+import { getWorkerById } from "./worker.service"
 
 const JOBS_TABLE = process.env.JOBS_TABLE_NAME!
 const CUSTOMERS_TABLE =
@@ -61,9 +62,33 @@ export class InsufficientStockError extends Error {
   }
 }
 
+export class InvalidJobWorkerError extends Error {
+  code = "INVALID_JOB_WORKER"
+
+  constructor() {
+    super("Assigned worker was not found for this garage")
+    this.name = "InvalidJobWorkerError"
+  }
+}
+
 // ============================================================
 // HELPERS
 // ============================================================
+
+export const validateWorkerAssignment = async (
+  garageId: string,
+  workerId?: string | null
+): Promise<{ userId?: string; name?: string } | null> => {
+  if (!workerId || workerId === garageId) {
+    return null
+  }
+
+  const worker = await getWorkerById(workerId, garageId)
+  if (!worker) {
+    throw new InvalidJobWorkerError()
+  }
+  return worker
+}
 
 const getInventoryId = (part: any) => {
   return (
@@ -186,6 +211,10 @@ export const createJob = async (
   data: any
 ) => {
   const totalAmount = Number(data.totalAmount || 0)
+  const assignedWorker = await validateWorkerAssignment(
+    garageId,
+    data.workerId
+  )
 
   // ----------------------------------------------------------
   // CUSTOMER
@@ -390,7 +419,9 @@ export const createJob = async (
       workerId:
         data.workerId || null,
       workerName:
-        data.workerName || "",
+        assignedWorker?.name ||
+        data.workerName ||
+        "",
 
       priority:
         data.priority || "Normal",
@@ -763,6 +794,15 @@ export const updateJob = async (
     return null
   }
 
+  const requestedWorkerId =
+    data.workerId === undefined
+      ? existing.workerId
+      : data.workerId
+  const assignedWorker = await validateWorkerAssignment(
+    garageId,
+    requestedWorkerId
+  )
+
   // ----------------------------------------------------------
   // OLD / NEW AMOUNT
   // ----------------------------------------------------------
@@ -1070,6 +1110,17 @@ export const updateJob = async (
       newCustomer.address ??
       existing.customerAddress ??
       "",
+
+    workerId:
+      requestedWorkerId || null,
+
+    workerName:
+      requestedWorkerId
+        ? assignedWorker?.name ||
+          data.workerName ||
+          existing.workerName ||
+          ""
+        : "",
 
     totalAmount:
       newTotalAmount,
@@ -1565,6 +1616,11 @@ export const assignWorker = async (
     )
   }
 
+  await validateWorkerAssignment(
+    garageId,
+    workerId
+  )
+
   const now =
     new Date().toISOString()
 
@@ -1699,9 +1755,6 @@ export const updateJobStatus = async (
   // CREATE NOTIFICATIONS ONLY WHEN THE JOB ACTUALLY BECOMES
   // COMPLETED
   // ----------------------------------------------------------
-
-  console.log("oldStatus =>", oldStatus);
-  console.log("newStatus =>", newStatus);
 
   if (
     oldStatus !== "completed" &&

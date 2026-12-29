@@ -30,7 +30,6 @@ import AddEditPartScreen from "../screens/inventory/AddEditPartScreen"
 import SettingsScreen from "../screens/settings/SettingsScreen"
 import GarageProfileScreen from "../screens/settings/GarageProfileScreen"
 import WorkersScreen from "../screens/settings/WorkersScreen"
-import WorkerAccountsScreen from "../screens/settings/WorkerAccountsScreen"
 import WorkerDetailsScreen from "../screens/settings/WorkerDetailsScreen"
 import AddWorkerScreen from "../screens/settings/AddWorkerScreen"
 import LoginHistoryScreen from "../screens/settings/LoginHistoryScreen"
@@ -48,6 +47,7 @@ import NotificationScreen from "../screens/notifications/NotificationScreen"
 import { RootStackParamList } from "../types/navigation"
 
 import { useAuth } from "../context/AuthContext"
+import { useTranslation } from "../context/LanguageContext"
 import EditCustomerScreen from "../screens/customers/EditCustomerScreen"
 
 const Stack =
@@ -61,6 +61,7 @@ export default function AppNavigator() {
   } = useAuth()
 
   const insets = useSafeAreaInsets()
+  const { t } = useTranslation()
 
   const safeScreenOptions = {
     headerShown: false,
@@ -138,7 +139,7 @@ export default function AppNavigator() {
         component={CreateJobScreen}
         options={{
           headerShown: true,
-          title: "Create Job",
+          title: t("jobs.createJob"),
           contentStyle: { paddingTop: 0 },
         }}
       />
@@ -148,7 +149,7 @@ export default function AppNavigator() {
         component={EditJobScreen}
         options={{
           headerShown: true,
-          title: "Edit Job",
+          title: t("jobs.editJobTitle"),
           contentStyle: { paddingTop: 0 },
         }}
       />
@@ -213,11 +214,6 @@ export default function AppNavigator() {
       <Stack.Screen
         name="Workers"
         component={WorkersScreen}
-      />
-
-      <Stack.Screen
-        name="WorkerAccounts"
-        component={WorkerAccountsScreen}
       />
 
       <Stack.Screen
@@ -288,7 +284,7 @@ export default function AppNavigator() {
         component={PlanUsageScreen}
         options={{
           headerShown: true,
-          title: "Subscription & Billing",
+          title: t("staticUI.settings.subscriptionBilling"),
           contentStyle: { paddingTop: 0 },
         }}
       />

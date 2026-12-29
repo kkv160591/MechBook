@@ -7,6 +7,7 @@ import {
 import {
   MaterialIcons
 } from "@expo/vector-icons"
+import { useTranslation } from "../context/LanguageContext"
 
 type Props = {
   item: {
@@ -21,6 +22,7 @@ type Props = {
 export default function StockAlertCard({
   item
 }: Props) {
+  const { t } = useTranslation()
 
   const percentage =
     (item.stock / item.minimum) * 100
@@ -48,7 +50,7 @@ export default function StockAlertCard({
           </Text>
 
           <Text style={styles.sku}>
-            SKU: {item.sku}
+            {t("staticUI.inventory.sku")} {item.sku}
           </Text>
 
         </View>
@@ -60,7 +62,7 @@ export default function StockAlertCard({
         <View>
 
           <Text style={styles.label}>
-            Current Stock
+            {t("inventory.labels.stock")}
           </Text>
 
           <Text style={styles.stock}>
@@ -72,7 +74,7 @@ export default function StockAlertCard({
         <View>
 
           <Text style={styles.label}>
-            Minimum Required
+            {t("staticUI.inventory.minimumRequired")}
           </Text>
 
           <Text style={styles.minimum}>

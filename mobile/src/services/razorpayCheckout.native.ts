@@ -52,15 +52,6 @@ async (
 
   }
 
-  console.log(
-    "Opening Razorpay TEST Checkout:",
-    {
-      orderId: payment.orderId,
-      amount: payment.amount,
-      currency: payment.currency
-    }
-  )
-
   const response =
     await RazorpayCheckout.open(options)
 

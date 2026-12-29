@@ -40,7 +40,8 @@ export const LanguageProvider = ({
         } else {
           setLanguage("en")
         }
-      } catch (error) {
+      } catch {
+        console.error("[LanguageContext] Failed to load saved language.")
         setLanguage("en")
       }
     }
@@ -60,8 +61,8 @@ export const LanguageProvider = ({
       const pending = await AsyncStorage.getItem(PENDING_LANGUAGE_KEY)
       if (pending === "true") {
         const selectedLanguage = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY)
-        const validLanguage = selectedLanguage && translations[selectedLanguage as LanguageKey] 
-          ? (selectedLanguage as LanguageKey) 
+        const validLanguage = selectedLanguage && translations[selectedLanguage as LanguageKey]
+          ? (selectedLanguage as LanguageKey)
           : "en"
 
         const response = await updateLanguageSettings({ language: validLanguage })
@@ -73,8 +74,8 @@ export const LanguageProvider = ({
         }
         await AsyncStorage.removeItem(PENDING_LANGUAGE_KEY)
       }
-    } catch (error) {
-      console.log("Language synchronization failed:", error)
+    } catch {
+      console.error("[LanguageContext] Failed to synchronize language.")
     }
   }
 

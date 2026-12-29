@@ -20,6 +20,7 @@ import { useFocusEffect } from "@react-navigation/native"
 import { Picker } from "@react-native-picker/picker"
 import { Ionicons, Feather } from "@expo/vector-icons"
 import { useTranslation } from "../../context/LanguageContext"
+import { localizeStoredValue } from "../../utils/localizeStoredValue"
 
 import {
   getJobById,
@@ -33,10 +34,14 @@ export default function JobDetailScreen({ route, navigation }: any) {
   const { jobId } = route.params
 
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [job, setJob] = useState<any>(null)
   const [workers, setWorkers] = useState<any[]>([])
 
   const loadJob = async () => {
+    setLoading(true)
+    setLoadFailed(false)
+
     try {
       const [jobResponse, workersResponse] = await Promise.all([
         getJobById(jobId),
@@ -46,8 +51,8 @@ export default function JobDetailScreen({ route, navigation }: any) {
       setWorkers(workersResponse.workers || [])
       setJob(jobResponse.job)
     } catch (err) {
-      console.log(err)
-      Alert.alert(t("jobs.errorTitle"), t("jobs.unableToLoadJob"))
+      console.error("[JobDetail] Failed to load job.")
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
@@ -86,8 +91,8 @@ export default function JobDetailScreen({ route, navigation }: any) {
         setLoading(true)
         await deleteJob(jobId)
         navigation.goBack()
-      } catch (err) {
-        console.log("DELETE JOB ERROR:", err)
+      } catch {
+        console.error("[JobDetail] Failed to delete job.")
         setLoading(false)
         window.alert(t("jobs.unableToDeleteJob"))
       }
@@ -112,8 +117,8 @@ export default function JobDetailScreen({ route, navigation }: any) {
               setLoading(true)
               await deleteJob(jobId)
               navigation.goBack()
-            } catch (err) {
-              console.log("DELETE JOB ERROR:", err)
+            } catch {
+              console.error("[JobDetail] Failed to delete job.")
               setLoading(false)
               Alert.alert(t("jobs.errorTitle"), t("jobs.unableToDeleteJob"))
             }
@@ -126,15 +131,15 @@ export default function JobDetailScreen({ route, navigation }: any) {
   const handlePrintJobSheet = async () => {
     try {
       await printJobSheet(job, assignedWorker, t)
-    } catch (err) {
-      console.log("PRINT JOB SHEET ERROR:", err)
+    } catch {
+      console.error("[JobDetail] Failed to print job sheet.")
 
       if (Platform.OS === "web") {
-        window.alert(t("jobs.unableToPrintJobSheet") || "Unable to print job sheet.")
+        window.alert(t("jobs.unableToPrintJobSheet") )
       } else {
         Alert.alert(
           t("jobs.errorTitle"),
-          t("jobs.unableToPrintJobSheet") || "Unable to print job sheet."
+          t("jobs.unableToPrintJobSheet")
         )
       }
     }
@@ -143,27 +148,46 @@ export default function JobDetailScreen({ route, navigation }: any) {
   const handleShareJobSheet = async () => {
     try {
       await shareJobSheet(job, assignedWorker, t)
-    } catch (err) {
-      console.log("SHARE JOB SHEET ERROR:", err)
+    } catch {
+      console.error("[JobDetail] Failed to share job sheet.")
 
       if (Platform.OS === "web") {
         window.alert(
-          t("jobs.shareNotAvailableWeb") ||
-            "Job sheet sharing is not available on this browser."
+          t("jobs.shareNotAvailableWeb")
         )
       } else {
         Alert.alert(
           t("jobs.errorTitle"),
-          t("jobs.unableToShareJobSheet") || "Unable to share job sheet."
+          t("jobs.unableToShareJobSheet")
         )
       }
     }
   }
 
-  if (loading || !job) {
+  if (loading) {
     return (
       <View style={styles.loader}>
         <ActivityIndicator size="large" color="#2563EB" />
+      </View>
+    )
+  }
+
+  if (!job) {
+    return (
+      <View style={styles.loader}>
+        <Text style={{ marginBottom: 12 }}>
+          {loadFailed
+            ? t("jobs.unableToLoadJob")
+            : t("common.somethingWentWrong")}
+        </Text>
+        <TouchableOpacity
+          style={styles.primaryButton}
+          onPress={loadJob}
+        >
+          <Text style={styles.buttonText}>
+            {t("common.retry")}
+          </Text>
+        </TouchableOpacity>
       </View>
     )
   }
@@ -249,7 +273,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
         >
           <Feather name="arrow-left" size={24} color="#111827" />
         </TouchableOpacity>
-        <Text style={styles.screenTitle}>{t("jobs.jobDetails") || "Job Details"}</Text>
+        <Text style={styles.screenTitle}>{t("jobs.jobDetails") }</Text>
       </View>
 
       {/* HEADER CARD */}
@@ -313,7 +337,19 @@ export default function JobDetailScreen({ route, navigation }: any) {
 
         <View style={styles.detailRow}>
           <Text style={styles.label}>{t("jobs.type")}</Text>
-          <Text style={styles.value}>{job.vehicleType}</Text>
+          <Text style={styles.value}>
+            {localizeStoredValue(
+              job.vehicleType,
+              [
+                "jobs.twoWheeler",
+                "jobs.fourWheeler",
+                "garageProfile.vehicles.twoWheeler",
+                "garageProfile.vehicles.threeWheeler",
+                "garageProfile.vehicles.carSuv",
+              ],
+              t
+            )}
+          </Text>
         </View>
 
         <View style={styles.detailRow}>
@@ -335,7 +371,13 @@ export default function JobDetailScreen({ route, navigation }: any) {
 
         <View style={styles.detailRow}>
           <Text style={styles.label}>{t("jobs.priority")}</Text>
-          <Text style={styles.value}>{job.priority || "-"}</Text>
+          <Text style={styles.value}>
+            {localizeStoredValue(
+              job.priority,
+              ["jobs.priorityLow", "jobs.priorityNormal", "jobs.priorityHigh"],
+              t
+            ) || "-"}
+          </Text>
         </View>
 
         <View style={styles.detailRow}>
@@ -363,7 +405,9 @@ export default function JobDetailScreen({ route, navigation }: any) {
         <Text style={styles.cardSectionTitle}>{t("jobs.services")}</Text>
 
         {(job.services || []).length === 0 ? (
-          <Text style={{ color: "#9CA3AF" }}>No services added</Text>
+          <Text style={{ color: "#9CA3AF" }}>
+            {t("jobs.noServicesAdded")}
+          </Text>
         ) : (
           (job.services || []).map((service: any, index: number) => {
             const quantity = Number(service.quantity ?? 1)
@@ -401,10 +445,12 @@ export default function JobDetailScreen({ route, navigation }: any) {
 
       {/* PARTS */}
       <View style={styles.card}>
-        <Text style={styles.cardSectionTitle}>{t("jobs.sparePartsAndInventory") || "Parts"}</Text>
+        <Text style={styles.cardSectionTitle}>{t("jobs.sparePartsAndInventory") }</Text>
 
         {(job.parts || []).length === 0 ? (
-          <Text style={{ color: "#9CA3AF" }}>No parts added</Text>
+          <Text style={{ color: "#9CA3AF" }}>
+            {t("jobs.noPartsAdded")}
+          </Text>
         ) : (
           (job.parts || []).map((part: any, index: number) => {
             const quantity = Number(part.quantity || 1)
@@ -450,7 +496,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
         </View>
 
         <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>{t("jobs.partsSubtotal") || "Parts Subtotal"}</Text>
+          <Text style={styles.summaryLabel}>{t("jobs.partsSubtotal") }</Text>
           <Text style={styles.summaryValue}>₹{partsActualSubtotal}</Text>
         </View>
 
@@ -518,7 +564,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
           />
 
           <Text style={styles.jobSheetButtonText}>
-            {t("jobs.printJobSheet") || "Print Job Sheet"}
+            {t("jobs.printJobSheet") }
           </Text>
         </TouchableOpacity>
 
@@ -534,7 +580,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
           />
 
           <Text style={styles.jobSheetButtonText}>
-            {t("jobs.shareJobSheet") || "Share Job Sheet"}
+            {t("jobs.shareJobSheet") }
           </Text>
         </TouchableOpacity>
 
@@ -708,16 +754,6 @@ const styles = StyleSheet.create({
   totalLabel: {
     color: "#D1D5DB"
   },
-  totalAmount: {
-    color: "white",
-    fontSize: 30,
-    fontWeight: "700",
-    marginTop: 8
-  },
-  notesText: {
-    color: "#374151",
-    lineHeight: 22
-  },
   primaryButton: {
     backgroundColor: "#2563EB",
     height: 55,
@@ -838,15 +874,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#F1F5F9",
     fontWeight: "600"
-  },
-  discountLabel: {
-    color: "#34D399",
-    fontWeight: "600"
-  },
-  discountValue: {
-    fontSize: 15,
-    color: "#34D399",
-    fontWeight: "700"
   },
   actualTotalDivider: {
     height: 1,

@@ -18,6 +18,7 @@ import {
 } from "../../services/workerService"
 
 import { useTranslation } from "../../context/LanguageContext"
+import { PREDEFINED_WORKER_ROLES } from "../../utils/workerRoles"
 
 interface FormErrors {
   name?: string
@@ -27,25 +28,10 @@ interface FormErrors {
   confirmPin?: string
 }
 
-const PREDEFINED_ROLES = [
-  "Senior Mechanic",
-  "Junior Mechanic",
-  "Helper",
-  "Auto Electrician",
-  "AC Specialist",
-  "Denter",
-  "Painter",
-  "Detailer",
-  "Washing Staff",
-  "Service Advisor",
-  "Quality Inspector",
-  "Storekeeper",
-]
-
 export default function AddWorkerScreen() {
   const navigation: any = useNavigation()
   const route: any = useRoute()
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
 
   // --------------------------------------------------
   // ADD / EDIT MODE
@@ -60,6 +46,7 @@ export default function AddWorkerScreen() {
 
   const [name, setName] = useState("")
   const [role, setRole] = useState("")
+  const [roleText, setRoleText] = useState("")
   const [phone, setPhone] = useState("")
   const [pin, setPin] = useState("")
   const [confirmPin, setConfirmPin] = useState("")
@@ -77,7 +64,10 @@ export default function AddWorkerScreen() {
     }
 
     setName(editingWorker.name || "")
-    setRole(editingWorker.role || "")
+    const savedRole = editingWorker.role || ""
+    setRole(savedRole)
+    const predefinedRole = PREDEFINED_WORKER_ROLES.find((item) => item.value === savedRole)
+    setRoleText(predefinedRole ? t(predefinedRole.labelKey) : savedRole)
     setPhone(editingWorker.phone || "")
 
     // Never pre-fill an existing PIN.
@@ -86,16 +76,26 @@ export default function AddWorkerScreen() {
     setConfirmPin("")
   }, [editingWorker])
 
+  useEffect(() => {
+    const predefinedRole = PREDEFINED_WORKER_ROLES.find((item) => item.value === role)
+    if (predefinedRole) {
+      setRoleText(t(predefinedRole.labelKey))
+    }
+  }, [language, role])
+
   // --------------------------------------------------
   // ROLE DROPDOWN
   // --------------------------------------------------
 
-  const filteredRoles = PREDEFINED_ROLES.filter((r) =>
-    r.toLowerCase().includes(role.toLowerCase())
+  const filteredRoles = PREDEFINED_WORKER_ROLES.filter((item) =>
+    item.value.toLowerCase().includes(roleText.toLowerCase()) ||
+    t(item.labelKey).toLowerCase().includes(roleText.toLowerCase())
   )
 
   const handleSelectRole = (selectedRole: string) => {
     setRole(selectedRole)
+    const predefinedRole = PREDEFINED_WORKER_ROLES.find((item) => item.value === selectedRole)
+    setRoleText(predefinedRole ? t(predefinedRole.labelKey) : selectedRole)
     setIsDropdownOpen(false)
 
     if (errors.role) {
@@ -116,19 +116,17 @@ export default function AddWorkerScreen() {
     // Name
     if (!name.trim()) {
       newErrors.name =
-        t("workers.validation.nameReq") ||
-        "Worker name is required"
+        t("workers.validation.nameReq")
     } else if (name.trim().length > 50) {
-      newErrors.name = "Name cannot exceed 50 characters"
+      newErrors.name = t("staticUI.common.maxLength").replace("{count}", "50")
     }
 
     // Role
     if (!role.trim()) {
       newErrors.role =
-        t("workers.validation.roleReq") ||
-        "Role is required"
+        t("workers.validation.roleReq")
     } else if (role.trim().length > 30) {
-      newErrors.role = "Role cannot exceed 30 characters"
+      newErrors.role = t("staticUI.common.maxLength").replace("{count}", "30")
     }
 
     // Phone
@@ -136,12 +134,10 @@ export default function AddWorkerScreen() {
 
     if (!phone.trim()) {
       newErrors.phone =
-        t("workers.validation.phoneReq") ||
-        "Phone number is required"
+        t("workers.validation.phoneReq")
     } else if (!phoneRegex.test(phone)) {
       newErrors.phone =
-        t("workers.validation.phoneValid") ||
-        "Enter valid 10-digit mobile number"
+        t("workers.validation.phoneValid")
     }
 
     // ------------------------------------------------
@@ -155,18 +151,16 @@ export default function AddWorkerScreen() {
     if (!isEditMode) {
       if (!pin) {
         newErrors.pin =
-          t("workers.validation.pinReq") ||
-          "4-digit PIN is required"
+          t("workers.validation.pinReq")
       } else if (pin.length !== 4) {
-        newErrors.pin = "PIN must be exactly 4 digits"
+        newErrors.pin = t("register.validation.pinLength")
       }
 
       if (!confirmPin) {
-        newErrors.confirmPin = "Please confirm the PIN"
+        newErrors.confirmPin = t("register.validation.pinReq")
       } else if (pin !== confirmPin) {
         newErrors.confirmPin =
-          t("workers.validation.pinMatch") ||
-          "PINs do not match"
+          t("workers.validation.pinMatch")
       }
     }
 
@@ -197,9 +191,8 @@ export default function AddWorkerScreen() {
         })
 
         Alert.alert(
-          t("common.successTitle") || "Success",
-          t("workers.updateSuccess") ||
-            "Worker Updated Successfully"
+          t("common.successTitle") ,
+          t("workers.updateSuccess")
         )
       } else {
         // --------------------------------------------
@@ -214,28 +207,25 @@ export default function AddWorkerScreen() {
         })
 
         Alert.alert(
-          t("common.successTitle") || "Success",
-          t("workers.addSuccess") || "Worker Added"
+          t("common.successTitle") ,
+          t("workers.addSuccess")
         )
       }
 
       navigation.goBack()
     } catch (error: any) {
-      console.log(
+      console.error(
         isEditMode
-          ? "Update worker error:"
-          : "Create worker error:",
-        error?.response?.data || error
+          ? "[Worker] Failed to update worker."
+          : "[Worker] Failed to create worker."
       )
 
       Alert.alert(
-        t("common.errorTitle") || "Error",
+        t("common.errorTitle") ,
         error?.response?.data?.message ||
           (isEditMode
-            ? t("workers.updateError") ||
-              "Failed to update worker"
-            : t("workers.addError") ||
-              "Failed to add worker")
+            ?             t("workers.updateError")
+            : t("workers.addError") )
       )
     }
   }
@@ -297,16 +287,14 @@ export default function AddWorkerScreen() {
           <View style={styles.headerTextContainer}>
             <Text style={styles.heading}>
               {isEditMode
-                ? t("workers.editWorker") || "Edit Worker"
-                : t("workers.addWorkerTitle") ||
-                  "Add New Worker"}
+                ? t("workers.editWorker")
+                : t("workers.addWorkerTitle") }
             </Text>
 
             <Text style={styles.subHeading}>
               {isEditMode
-                ? "Update staff details"
-                : t("workers.addWorkerSubtitle") ||
-                  "Enter staff credentials and details"}
+                ? t("workers.workerDetailsSubtitle")
+                : t("workers.addWorkerSubtitle") }
             </Text>
           </View>
         </View>
@@ -320,8 +308,7 @@ export default function AddWorkerScreen() {
 
           <FieldLabel
             label={
-              t("workers.placeholders.name") ||
-              "Worker Name"
+              t("workers.placeholders.name")
             }
             required
           />
@@ -355,8 +342,7 @@ export default function AddWorkerScreen() {
 
           <FieldLabel
             label={
-              t("workers.placeholders.role") ||
-              "Designation / Role"
+              t("workers.placeholders.role")
             }
             required
           />
@@ -371,10 +357,11 @@ export default function AddWorkerScreen() {
                   },
                   errors.role && styles.inputError,
                 ]}
-                value={role}
+                value={roleText}
                 onFocus={() => setIsDropdownOpen(true)}
                 onChangeText={(val) => {
                   setRole(val)
+                  setRoleText(val)
                   setIsDropdownOpen(true)
 
                   if (errors.role) {
@@ -412,10 +399,10 @@ export default function AddWorkerScreen() {
                   >
                     {filteredRoles.map((item) => (
                       <TouchableOpacity
-                        key={item}
+                        key={item.value}
                         style={styles.dropdownOption}
                         onPress={() =>
-                          handleSelectRole(item)
+                          handleSelectRole(item.value)
                         }
                       >
                         <Text
@@ -423,7 +410,7 @@ export default function AddWorkerScreen() {
                             styles.dropdownOptionText
                           }
                         >
-                          {item}
+                          {t(item.labelKey)}
                         </Text>
                       </TouchableOpacity>
                     ))}
@@ -442,8 +429,7 @@ export default function AddWorkerScreen() {
 
           <FieldLabel
             label={
-              t("workers.placeholders.phone") ||
-              "Phone Number"
+              t("workers.placeholders.phone")
             }
             required
           />
@@ -481,7 +467,7 @@ export default function AddWorkerScreen() {
 
           {/* ========================================
               PIN FIELDS
-              
+
               Only shown while ADDING.
               Editing uses the separate Change PIN
               feature on Worker Details.
@@ -493,8 +479,7 @@ export default function AddWorkerScreen() {
 
               <FieldLabel
                 label={
-                  t("workers.placeholders.pin") ||
-                  "4 Digit PIN"
+                  t("workers.placeholders.pin")
                 }
                 required
               />
@@ -535,8 +520,7 @@ export default function AddWorkerScreen() {
 
               <FieldLabel
                 label={
-                  t("workers.placeholders.confirmPin") ||
-                  "Confirm PIN"
+                  t("workers.placeholders.confirmPin")
                 }
                 required
               />
@@ -588,9 +572,8 @@ export default function AddWorkerScreen() {
         >
           <Text style={styles.saveText}>
             {isEditMode
-              ? t("common.save") || "Save Changes"
-              : t("workers.saveWorker") ||
-                "Save Worker"}
+              ? t("common.save")
+              : t("workers.saveWorker") }
           </Text>
         </TouchableOpacity>
 

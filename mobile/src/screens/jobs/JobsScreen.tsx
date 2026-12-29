@@ -87,8 +87,8 @@ export default function JobsScreen({ navigation }: any) {
           ? response.data
           : [];
       setJobs(list);
-    } catch (error: any) {
-      console.log("Jobs load error:", error?.response?.data || error?.message || error);
+    } catch {
+      console.error("[Jobs] Failed to load jobs.");
       Alert.alert(t("jobs.errorTitle"), t("jobs.unableToLoadJobs"));
     } finally {
       setLoading(false);

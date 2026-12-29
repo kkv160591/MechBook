@@ -4,10 +4,11 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-  ScrollView
+  ScrollView,
+  ActivityIndicator
 } from "react-native"
 
-import { 
+import {
   useState,
   useEffect
 } from "react"
@@ -22,8 +23,10 @@ import {
   runBackup
 }
 from "../../services/settingsService"
+import { useTranslation } from "../../context/LanguageContext"
 
 export default function BackupScreen() {
+  const { t } = useTranslation()
 
   const [backupInfo, setBackupInfo] =
   useState<any>(null)
@@ -31,14 +34,19 @@ export default function BackupScreen() {
   const [loading, setLoading] =
   useState(true)
 
+  const [loadFailed, setLoadFailed] =
+  useState(false)
+
   useEffect(() => {
 
-    loadBackup()
+    void loadBackup()
 
   }, [])
 
   const loadBackup =
   async () => {
+    setLoading(true)
+    setLoadFailed(false)
 
     try {
 
@@ -46,6 +54,13 @@ export default function BackupScreen() {
         await getBackupSettings()
 
       setBackupInfo(data)
+
+    }
+
+    catch {
+
+      console.error("[Backup] Failed to load backup settings.")
+      setLoadFailed(true)
 
     }
 
@@ -74,8 +89,8 @@ export default function BackupScreen() {
       )
 
       Alert.alert(
-        "Success",
-        "Backup completed"
+        t("common.successTitle"),
+        t("staticUI.backup.success")
       )
 
     }
@@ -83,12 +98,38 @@ export default function BackupScreen() {
     catch {
 
       Alert.alert(
-        "Error",
-        "Backup failed"
+        t("common.errorTitle"),
+        t("staticUI.backup.failure")
       )
 
     }
 
+  }
+
+  if (loading) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color="#2563EB" />
+      </View>
+    )
+  }
+
+  if (!backupInfo) {
+    return (
+      <View style={styles.loader}>
+        <Text style={{ marginBottom: 12 }}>
+          {loadFailed
+            ? t("staticUI.backup.loadError")
+            : t("staticUI.backup.unavailable")}
+        </Text>
+        <TouchableOpacity
+          style={styles.backupBtn}
+          onPress={() => void loadBackup()}
+        >
+          <Text style={styles.backupText}>{t("common.retry")}</Text>
+        </TouchableOpacity>
+      </View>
+    )
   }
 
   return (
@@ -111,13 +152,13 @@ export default function BackupScreen() {
           />
 
           <Text style={styles.title}>
-            Backup Status
+            {t("staticUI.backup.status")}
           </Text>
 
         </View>
 
         <Text style={styles.label}>
-          Last Backup
+          {t("staticUI.backup.lastBackup")}
         </Text>
 
         <Text style={styles.value}>
@@ -131,7 +172,7 @@ export default function BackupScreen() {
       <View style={styles.card}>
 
         <Text style={styles.label}>
-          Current Plan
+          {t("jobs.currentPlan")}
         </Text>
 
         <Text style={styles.plan}>
@@ -141,8 +182,8 @@ export default function BackupScreen() {
         <Text style={styles.description}>
 
           {backupInfo.plan === "FREE"
-            ? "Manual backups only."
-            : "Daily automatic backups enabled."}
+            ? t("staticUI.backup.manualOnly")
+            : t("staticUI.backup.automaticEnabled")}
 
         </Text>
 
@@ -153,7 +194,7 @@ export default function BackupScreen() {
       <View style={styles.card}>
 
         <Text style={styles.label}>
-          Auto Backup
+          {t("staticUI.backup.autoBackup")}
         </Text>
 
         <Text
@@ -169,8 +210,8 @@ export default function BackupScreen() {
         >
 
           {backupInfo.autoBackupEnabled
-            ? "Enabled"
-            : "Disabled"}
+            ? t("staticUI.backup.enabled")
+            : t("staticUI.backup.disabled")}
 
         </Text>
 
@@ -183,7 +224,7 @@ export default function BackupScreen() {
                 { marginTop: 14 }
               ]}
             >
-              Next Backup
+              {t("staticUI.backup.nextBackup")}
             </Text>
 
             <Text style={styles.value}>
@@ -209,7 +250,7 @@ export default function BackupScreen() {
         />
 
         <Text style={styles.backupText}>
-          Backup Now
+          {t("staticUI.backup.run")}
         </Text>
 
       </TouchableOpacity>
@@ -225,8 +266,7 @@ export default function BackupScreen() {
         />
 
         <Text style={styles.infoText}>
-          In future versions, backups will
-          sync automatically to AWS cloud.
+          {t("staticUI.backup.cloudNote")}
         </Text>
 
       </View>
@@ -238,6 +278,12 @@ export default function BackupScreen() {
 }
 
 const styles = StyleSheet.create({
+
+  loader: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
 
   container: {
     flex: 1,

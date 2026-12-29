@@ -8,48 +8,57 @@ import {
   deleteServiceType
 } from "../controllers/service.controller"
 
-import { verifyToken } from "../middleware/auth.middleware"
+import {
+  verifyToken,
+  requireOwner
+} from "../middleware/auth.middleware"
 
 import {
   createServiceTypeValidationRules,
   updateServiceTypeValidationRules,
   serviceTypeIdParamValidation
 } from "../validators/service.validator"
+import { asyncHandler } from "../middleware/asyncHandler"
 
 const router = Router()
 
 router.post(
   "/",
   verifyToken,
+  requireOwner,
   createServiceTypeValidationRules,
-  createServiceType
+  asyncHandler(createServiceType)
 )
 
 router.get(
   "/",
   verifyToken,
-  getServiceTypes
+  requireOwner,
+  asyncHandler(getServiceTypes)
 )
 
 router.get(
   "/:serviceTypeId",
   verifyToken,
+  requireOwner,
   serviceTypeIdParamValidation,
-  getServiceTypeById
+  asyncHandler(getServiceTypeById)
 )
 
 router.put(
   "/:serviceTypeId",
   verifyToken,
+  requireOwner,
   updateServiceTypeValidationRules,
-  updateServiceType
+  asyncHandler(updateServiceType)
 )
 
 router.delete(
   "/:serviceTypeId",
   verifyToken,
+  requireOwner,
   serviceTypeIdParamValidation,
-  deleteServiceType
+  asyncHandler(deleteServiceType)
 )
 
 export default router
