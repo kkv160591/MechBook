@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict")
 const test = require("node:test")
+const { body } = require("express-validator")
 
 process.env.RAZORPAY_KEY_ID = "test_key"
 process.env.RAZORPAY_KEY_SECRET = "test_secret"
@@ -22,6 +23,9 @@ const {
   validateNotificationSettings,
 } = require("../dist/middleware/settings.validator")
 const { db } = require("../dist/config/dynamodb")
+const {
+  validateRequest,
+} = require("../dist/middleware/validation.middleware")
 const {
   InvalidJobWorkerError,
   validateWorkerAssignment: validateWorkerReference,
@@ -83,6 +87,45 @@ const validJob = () => ({
     actualPrice: 100,
   }],
   parts: [],
+})
+
+test("shared validation middleware preserves field error responses", async () => {
+  const req = { body: { email: "invalid" } }
+  await body("email")
+    .isEmail()
+    .withMessage("Email format is invalid")
+    .run(req)
+
+  const result = {
+    statusCode: 200,
+    responseBody: undefined,
+    nextCalled: false,
+  }
+  const res = {
+    status(code) {
+      result.statusCode = code
+      return this
+    },
+    json(payload) {
+      result.responseBody = payload
+      return this
+    },
+  }
+
+  validateRequest(req, res, () => {
+    result.nextCalled = true
+  })
+
+  assert.equal(result.statusCode, 400)
+  assert.deepEqual(result.responseBody, {
+    success: false,
+    message: "Email format is invalid",
+    errors: [{
+      field: "email",
+      message: "Email format is invalid",
+    }],
+  })
+  assert.equal(result.nextCalled, false)
 })
 
 test("job validation accepts mobile payload and strips protected fields", () => {

@@ -237,34 +237,6 @@ const getPaymentOrder = async (orderId: string) => {
 
 type PaymentType = "PLAN" | "BOOSTER"
 
-type PaymentOrderStatus =
-  | "CREATED"
-  | "AUTHORIZED"
-  | "CAPTURED"
-  | "FAILED"
-  | "CANCELLED"
-  | "ACTIVATED"
-
-type PaymentOrderRecord = {
-  orderId: string
-  garageId: string
-  paymentType: PaymentType
-  amount: number
-  currency: string
-  status: PaymentOrderStatus
-  createdAt: string
-  updatedAt: string
-
-  planCode?: string
-  billingCycle?: BillingCycle
-
-  boosterCode?: string
-  boosterJobs?: number
-
-  paymentId?: string
-  activatedAt?: string
-}
-
 type BillingCycle =
   | "MONTHLY"
   | "ANNUAL"
@@ -1523,8 +1495,8 @@ const activateBooster = async (
 
 export const addBooster =
 async (
-  garageId: string,
-  boosterCode: string
+  _garageId: string,
+  _boosterCode: string
 ) => {
 
   throw new Error(

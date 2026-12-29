@@ -128,14 +128,6 @@ export default function ServiceTypesScreen({ navigation }: any) {
     { label: t("common.highestPrice"), value: "price" },
   ]
 
-  const activeFilterLabel =
-    filterOptions.find((option) => option.value === filter)?.label ||
-    t("common.filter")
-
-  const activeSortLabel =
-    sortOptions.find((option) => option.value === sort)?.label ||
-    t("common.sort")
-
   const formatPrice = (price?: number) =>
     `₹${(price || 0).toLocaleString("en-IN")}`
 

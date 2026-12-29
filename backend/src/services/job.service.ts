@@ -1,9 +1,7 @@
 import {
-  PutItemCommand,
   ScanCommand,
   GetItemCommand,
   UpdateItemCommand,
-  DeleteItemCommand,
   TransactWriteItemsCommand,
 } from "@aws-sdk/client-dynamodb"
 

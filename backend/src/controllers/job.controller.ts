@@ -1,4 +1,4 @@
-import { Request, Response } from "express"
+import { Response } from "express"
 
 import * as JobService from "../services/job.service"
 

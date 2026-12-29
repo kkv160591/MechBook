@@ -925,13 +925,6 @@ export default function EditJobScreen({ route, navigation }: any) {
   const handleSelectService = (
     service: any,
   ) => {
-    const serviceId =
-      service?.serviceTypeId ||
-      service?.serviceId ||
-      service?.id ||
-      service?._id ||
-      null
-
     const price = Number(
       service?.defaultPrice ??
         service?.price ??
@@ -1666,7 +1659,7 @@ export default function EditJobScreen({ route, navigation }: any) {
   // ==============================
 
   const onDateChange = (
-    event: any,
+    _event: any,
     selectedDate?: Date,
   ) => {
     setShowDatePicker(false)
@@ -1696,7 +1689,7 @@ export default function EditJobScreen({ route, navigation }: any) {
   }
 
   const onTimeChange = (
-    event: any,
+    _event: any,
     selectedTime?: Date,
   ) => {
     setShowTimePicker(false)

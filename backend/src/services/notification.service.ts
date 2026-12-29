@@ -822,7 +822,7 @@ export const markNotificationAsRead =
     userId: string,
     notificationId: string
   ) => {
-    const result = await db.send(
+    await db.send(
       new UpdateItemCommand({
         TableName:
           NOTIFICATIONS_TABLE,

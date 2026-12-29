@@ -296,17 +296,6 @@ export const getPlanUsage = async (): Promise<PlanUsageResponse> => {
   }
 }
 
-const requireGarageId = (): string => {
-  if (!currentGarageId) {
-    throw {
-      message:
-        "Garage information is not available yet. Please reload the subscription and try again."
-    } satisfies SubscriptionServiceError
-  }
-
-  return currentGarageId
-}
-
 export const createSubscriptionPaymentOrder =
 async (
   planCode: string,

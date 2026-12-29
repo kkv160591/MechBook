@@ -1,54 +1,7 @@
-import {
-  Request,
-  Response,
-  NextFunction
-} from "express"
+import { body } from "express-validator"
+import { validateRequest as validate } from "../middleware/validation.middleware"
 
-import {
-  body,
-  validationResult
-} from "express-validator"
-
-
-// ==================================================
-// VALIDATION ERROR HANDLER
-// ==================================================
-
-export const validate = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-
-  const errors =
-    validationResult(req)
-
-  if (!errors.isEmpty()) {
-
-    return res.status(400).json({
-
-      success: false,
-
-      message:
-        errors.array()[0].msg,
-
-      errors:
-        errors.array().map(
-          (err: any) => ({
-
-            field:
-              err.path,
-
-            message:
-              err.msg
-
-          })
-        )
-    })
-  }
-
-  next()
-}
+export { validate }
 
 
 // ==================================================

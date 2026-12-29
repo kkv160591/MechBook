@@ -49,8 +49,6 @@ export default function AddJobScreen({ navigation }: any) {
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [planUsageLoading, setPlanUsageLoading] = useState(true)
-  const [planUsageError, setPlanUsageError] = useState(false)
 
   // ==============================
   // DATA LISTS
@@ -111,10 +109,8 @@ export default function AddJobScreen({ navigation }: any) {
 
   const [deliveryDate, setDeliveryDate] =
     useState<Date | null>(null)
-
   const [showDatePicker, setShowDatePicker] =
     useState(false)
-
   const [showTimePicker, setShowTimePicker] =
     useState(false)
 
@@ -253,6 +249,61 @@ export default function AddJobScreen({ navigation }: any) {
     Keyboard.dismiss()
     closeSuggestionLists()
   }
+
+  const onDateChange = (
+    _event: any,
+    selectedDate?: Date
+  ) => {
+    setShowDatePicker(false)
+
+    if (!selectedDate) {
+      return
+    }
+
+    const current = deliveryDate
+      ? new Date(deliveryDate)
+      : new Date()
+
+    current.setFullYear(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth(),
+      selectedDate.getDate()
+    )
+
+    setDeliveryDate(current)
+    setShowTimePicker(true)
+  }
+
+  const onTimeChange = (
+    _event: any,
+    selectedTime?: Date
+  ) => {
+    setShowTimePicker(false)
+
+    if (!selectedTime) {
+      return
+    }
+
+    const current = deliveryDate
+      ? new Date(deliveryDate)
+      : new Date()
+
+    current.setHours(
+      selectedTime.getHours(),
+      selectedTime.getMinutes()
+    )
+
+    setDeliveryDate(current)
+  }
+
+  const formatDate = (date: Date) =>
+    date.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    })
 
   // ==============================
   // WORKER OPTIONS (OWNER + WORKERS)
@@ -521,8 +572,6 @@ export default function AddJobScreen({ navigation }: any) {
   const loadData = async () => {
     try {
       setLoading(true)
-      setPlanUsageLoading(true)
-      setPlanUsageError(false)
 
       const [
         workersRes,
@@ -604,8 +653,6 @@ export default function AddJobScreen({ navigation }: any) {
     } catch (err: any) {
       console.error("[AddJob] Failed to load initial job data.")
 
-      setPlanUsageError(true)
-
       Alert.alert(
         t("jobs.alertErrorTitle"),
         err?.response?.data?.message ||
@@ -613,7 +660,6 @@ export default function AddJobScreen({ navigation }: any) {
       )
     } finally {
       setLoading(false)
-      setPlanUsageLoading(false)
     }
   }
 
@@ -1278,10 +1324,9 @@ export default function AddJobScreen({ navigation }: any) {
 
         priority,
 
-        deliveryDate:
-          deliveryDate
-            ? deliveryDate.toISOString()
-            : "",
+        deliveryDate: deliveryDate
+          ? deliveryDate.toISOString()
+          : "",
 
         laborCost:
           parsedLabor,
@@ -1976,6 +2021,30 @@ export default function AddJobScreen({ navigation }: any) {
                   </TouchableOpacity>
                 ))}
               </View>
+
+              <Text style={styles.label}>
+                {t("jobs.deliveryDate")}
+              </Text>
+
+              <TouchableOpacity
+                style={styles.input}
+                onPress={() => {
+                  closeDropdowns()
+                  setShowDatePicker(true)
+                }}
+              >
+                <Text
+                  style={{
+                    color: deliveryDate
+                      ? "#111827"
+                      : "#9CA3AF"
+                  }}
+                >
+                  {deliveryDate
+                    ? formatDate(deliveryDate)
+                    : t("jobs.deliveryDate")}
+                </Text>
+              </TouchableOpacity>
             </View>
 
             {/* ============================== */}
@@ -3005,6 +3074,24 @@ export default function AddJobScreen({ navigation }: any) {
               />
             </View>
           </>
+        )}
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={deliveryDate || new Date()}
+            mode="date"
+            display="default"
+            onChange={onDateChange}
+          />
+        )}
+
+        {showTimePicker && (
+          <DateTimePicker
+            value={deliveryDate || new Date()}
+            mode="time"
+            display="default"
+            onChange={onTimeChange}
+          />
         )}
 
         <View

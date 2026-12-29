@@ -24,7 +24,6 @@ import { localizeStoredValue } from "../../utils/localizeStoredValue"
 
 import {
   getJobById,
-  updateJob,
   deleteJob,
   updateJobStatus
 } from "../../services/jobService"

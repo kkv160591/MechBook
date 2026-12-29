@@ -1,21 +1,7 @@
-import { Request, Response, NextFunction } from "express"
-import { body, param, validationResult } from "express-validator"
+import { body, param } from "express-validator"
+import { validateRequest as validate } from "../middleware/validation.middleware"
 
-// Reusable validation middleware
-export const validate = (req: Request, res: Response, next: NextFunction) => {
-  const errors = validationResult(req)
-  if (!errors.isEmpty()) {
-    return res.status(400).json({
-      success: false,
-      message: errors.array()[0].msg,
-      errors: errors.array().map((err: any) => ({
-        field: err.path,
-        message: err.msg
-      }))
-    })
-  }
-  next()
-}
+export { validate }
 
 // Validation rules for ServiceTypeId URL parameters
 export const serviceTypeIdParamValidation = [
