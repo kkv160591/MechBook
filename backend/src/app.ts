@@ -34,6 +34,27 @@ import notificationRoutes
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware"
 
 const app = express()
+const configuredCorsOrigins = new Set(
+  (process.env.CORS_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+)
+const allowLocalCorsOrigins =
+  process.env.NODE_ENV !== "production" &&
+  !process.env.AWS_LAMBDA_FUNCTION_NAME
+
+const isLoopbackOrigin = (origin: string) => {
+  try {
+    const url = new URL(origin)
+    return (
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+    )
+  } catch {
+    return false
+  }
+}
 
 app.use((req, res, next) => {
   const incomingRequestId = req.get("x-request-id")
@@ -63,7 +84,14 @@ app.use((req, res, next) => {
 
 app.use(
   cors({
-    origin: (origin, callback) => callback(null, !origin),
+    origin: (origin, callback) => {
+      callback(
+        null,
+        !origin ||
+          configuredCorsOrigins.has(origin) ||
+          (allowLocalCorsOrigins && isLoopbackOrigin(origin))
+      )
+    },
     exposedHeaders: ["x-request-id"],
   })
 )

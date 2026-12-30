@@ -2099,23 +2099,7 @@ export default function AddJobScreen({ navigation }: any) {
                     zIndex: 20,
                   }}
                 >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginBottom: 6,
-                    }}
-                  >
-
-                    <TouchableOpacity
-                      onPress={() => navigation.navigate("AddServiceType")}
-                    >
-                      <Text style={{ color: "#2563EB", fontWeight: "600" }}>
-                        + {t("services.addTitle")}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
+                  <Text style={styles.label}>{t("jobs.service")}</Text>
 
                   <View
                     style={
@@ -2373,27 +2357,7 @@ export default function AddJobScreen({ navigation }: any) {
               </View>
 
 
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: 6,
-                }}
-              >
-
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate("AddEditPart", {
-                      mode: "add",
-                    })
-                  }
-                >
-                  <Text style={{ color: "#2563EB", fontWeight: "600" }}>
-                    + {t("jobs.addPart")}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+              <Text style={styles.label}>{t("jobs.partName")}</Text>
 
               <View
                 style={[

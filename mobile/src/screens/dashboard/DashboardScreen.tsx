@@ -23,6 +23,11 @@ import {
 import { useTranslation } from "../../context/LanguageContext"
 import { getNotificationUnreadCount } from "../../services/notificationService"
 import { localizeStoredValue } from "../../utils/localizeStoredValue"
+import {
+  getReportCompletionDate,
+  isCompletedReportJob,
+  isSameLocalDay,
+} from "../../utils/reportAnalytics"
 
 interface GarageProfile {
   garageName?: string
@@ -40,6 +45,9 @@ interface ServiceItem {
 
 interface Job {
   jobId: string
+  createdAt?: string
+  completedAt?: string
+  updatedAt?: string
   garageId?: string
   workerId?: string
   status: "completed" | "pending" | "progress" | "in-progress" | "inProgress" | string
@@ -256,9 +264,19 @@ export default function DashboardScreen() {
     ["progress", "in-progress", "inProgress"].includes(job.status)
   ).length
 
-  const totalRevenue = jobs
-    .filter((job) => job.status === "completed")
-    .reduce((sum, job) => sum + getJobTotal(job), 0)
+  const today = new Date()
+  const jobsCreatedToday = displayedJobs.filter((job) =>
+    isSameLocalDay(job.createdAt, today)
+  )
+  const completedToday = displayedJobs.filter(
+    (job) =>
+      isCompletedReportJob(job) &&
+      isSameLocalDay(getReportCompletionDate(job), today)
+  )
+  const completedValueToday = completedToday.reduce(
+    (sum, job) => sum + getJobTotal(job),
+    0
+  )
 
   // ==================================
   // PLAN USAGE CALCULATIONS (OWNER ONLY)
@@ -282,12 +300,25 @@ export default function DashboardScreen() {
   const rawJobsUsed = Number(planUsage?.jobsUsed ?? 0)
   const jobsUsed = Number.isFinite(rawJobsUsed) ? Math.max(rawJobsUsed, 0) : 0
   const jobsLimitValue = planUsage?.jobsLimit
-  const isUnlimited = String(jobsLimitValue ?? "").trim().toLowerCase() === "unlimited"
+  const isUnlimited =
+    String(jobsLimitValue ?? "").trim().toLowerCase() === "unlimited" ||
+    Number(jobsLimitValue) === -1
   const numericJobLimit = Number(jobsLimitValue ?? 0)
+  const boosterJobs = Number(planUsage?.boosterJobs ?? 0)
+  const fallbackTotalJobsAvailable =
+    Number.isFinite(numericJobLimit) && numericJobLimit >= 0
+      ? numericJobLimit + (Number.isFinite(boosterJobs) ? boosterJobs : 0)
+      : numericJobLimit
+  const reportedTotalJobsAvailable = Number(planUsage?.totalJobsAvailable)
+  const totalJobsAvailable = Number.isFinite(reportedTotalJobsAvailable)
+    ? reportedTotalJobsAvailable
+    : fallbackTotalJobsAvailable
 
   const backendUsagePercentage = Number(planUsage?.usagePercentage)
   const calculatedUsagePercentage =
-    numericJobLimit > 0 ? Math.round((jobsUsed / numericJobLimit) * 100) : 0
+    totalJobsAvailable > 0
+      ? Math.round((jobsUsed / totalJobsAvailable) * 100)
+      : 0
 
   const usagePercentage = isUnlimited
     ? 0
@@ -455,6 +486,12 @@ export default function DashboardScreen() {
               >
                 {actualPlanName}
               </Text>
+              {planUsage && !planUsageLoading && (
+                <Text style={styles.planUsageCount} numberOfLines={1}>
+                  {jobsUsed} / {isUnlimited ? "∞" : totalJobsAvailable}{" "}
+                  {t("reports.jobsShort")}
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
         )}
@@ -497,14 +534,16 @@ export default function DashboardScreen() {
           </View>
         ) : (
           /* OWNER DASHBOARD METRICS */
+          <>
+          <Text style={styles.sectionTitle}>{t("reports.dailySummary")}</Text>
           <View style={styles.statsContainer}>
             <View style={styles.card}>
               <View style={styles.iconBox}>
                 <MaterialIcons name="build" size={22} color="#2563EB" />
               </View>
-              <Text style={styles.cardValue}>{totalJobsCount}</Text>
+              <Text style={styles.cardValue}>{jobsCreatedToday.length}</Text>
               <Text style={styles.cardTitle}>
-                {t("dashboard.stats.totalJobs") }
+                {t("reports.jobsCreatedToday")}
               </Text>
             </View>
 
@@ -522,9 +561,9 @@ export default function DashboardScreen() {
               <View style={[styles.iconBox, styles.bgGreen]}>
                 <MaterialIcons name="check-circle" size={22} color="#16A34A" />
               </View>
-              <Text style={styles.cardValue}>{completedJobs}</Text>
+              <Text style={styles.cardValue}>{completedToday.length}</Text>
               <Text style={styles.cardTitle}>
-                {t("dashboard.stats.completed") }
+                {t("reports.jobsCompletedToday")}
               </Text>
             </View>
 
@@ -533,13 +572,14 @@ export default function DashboardScreen() {
                 <MaterialIcons name="payments" size={22} color="#2563EB" />
               </View>
               <Text style={styles.cardValue} numberOfLines={1} adjustsFontSizeToFit>
-                ₹{totalRevenue.toLocaleString("en-IN")}
+                ₹{completedValueToday.toLocaleString("en-IN")}
               </Text>
               <Text style={styles.cardTitle}>
-                {t("dashboard.stats.revenue") }
+                {t("reports.completedValueToday")}
               </Text>
             </View>
           </View>
+          </>
         )}
 
         {/* QUICK ACTIONS */}
@@ -561,9 +601,7 @@ export default function DashboardScreen() {
           {isOwner && (
             <TouchableOpacity
               style={styles.actionBtn}
-              onPress={() => {
-                // TODO: Connect to the Reports screen when the module is ready.
-              }}
+              onPress={() => navigation.navigate("Reports")}
               activeOpacity={0.7}
             >
               <MaterialIcons
@@ -812,6 +850,7 @@ const styles = StyleSheet.create({
   },
   planRingNumber: { fontSize: 12, fontWeight: "700" },
   planNameHeader: { fontSize: 11, fontWeight: "600", marginTop: 4 },
+  planUsageCount: { fontSize: 9, color: "#6B7280", marginTop: 1 },
 
   statsContainer: {
     flexDirection: "row",

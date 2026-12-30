@@ -113,3 +113,10 @@ aws dynamodb create-table ^
   --key-schema AttributeName=eventId,KeyType=HASH ^
   --billing-mode PAY_PER_REQUEST ^
   --endpoint-url http://localhost:8000
+
+aws dynamodb create-table ^
+  --table-name AuthRateLimits ^
+  --attribute-definitions AttributeName=rateLimitKey,AttributeType=S ^
+  --key-schema AttributeName=rateLimitKey,KeyType=HASH ^
+  --billing-mode PAY_PER_REQUEST ^
+  --endpoint-url http://localhost:8000

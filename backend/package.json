@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "npm run build && node --test test/worker-ownership.test.cjs test/auth-security.test.cjs test/validation.test.cjs test/error-handling.test.cjs",
+    "test": "npm run build && node --test test/worker-ownership.test.cjs test/auth-security.test.cjs test/validation.test.cjs test/error-handling.test.cjs test/cors.test.cjs",
     "dev": "nodemon src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js"

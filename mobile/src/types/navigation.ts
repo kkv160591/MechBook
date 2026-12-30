@@ -18,6 +18,7 @@ export type Job = {
 export type RootStackParamList = {
   Login: undefined
   Dashboard: undefined
+  Reports: undefined
   WorkerDashboard: undefined
   CreateJob: undefined
   EditJobScreen: undefined
@@ -33,6 +34,7 @@ export type RootStackParamList = {
   Inventory: undefined
   PartDetails: { part: InventoryPart }
   Settings: undefined
+  Help: undefined
   GarageProfile: undefined
   Workers: undefined
   ServiceTypes: undefined

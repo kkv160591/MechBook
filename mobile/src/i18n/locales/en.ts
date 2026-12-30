@@ -696,6 +696,7 @@ export const en = {
         billing: "Billing & Invoices",
         dataAccount: "Data & Account",
         account: "Account",
+        support: "Support",
       },
       items: {
         garageProfile: {
@@ -734,6 +735,10 @@ export const en = {
           title: "Language",
           subtitle: "Hindi, Tamil, Telugu etc.",
         },
+        help: {
+          title: "FAQ / About / Help",
+          subtitle: "Get app help or contact support",
+        },
       },
       logout: {
         title: "Logout",
@@ -743,6 +748,45 @@ export const en = {
           "Are you sure you want to logout from your MechBook account?",
         confirm: "Logout",
       },
+    },
+
+    help: {
+      title: "Help & Support",
+      subtitle: "Guidance for using MechBook in your garage",
+      faqTitle: "Frequently asked questions",
+      question1: "How do I set up my garage?",
+      answer1:
+        "Open Settings > Garage Profile to add your garage details. Owners can also configure service types, GST, invoices, and add workers from Settings.",
+      question2: "How do I create and track a job?",
+      answer2:
+        "Open Jobs and create a job with the customer, vehicle, and required services. Update its status as work progresses, then open the completed job to prepare an invoice.",
+      question3: "How do I manage customers and invoices?",
+      answer3:
+        "Owners can add and update customers from the Customers tab. Configure invoice details in Settings > Invoice Settings, then create an invoice from a job.",
+      question4: "Can workers manage garage settings?",
+      answer4:
+        "Worker accounts can view and update their assigned work and change the app language. Garage profile, billing, customer, and inventory settings are reserved for owners.",
+      question5: "Where can I manage parts and stock?",
+      answer5:
+        "Owners can open the Inventory tab to add parts, adjust stock, and review low-stock alerts.",
+      aboutTitle: "About MechBook",
+      aboutBody:
+        "MechBook helps garages organize jobs, customers, services, invoices, workers, and inventory in one place.",
+      contactTitle: "Still need help?",
+      contactDescription:
+        "Tell us what you need help with. Your email app will open with a draft addressed to our support team.",
+      contactFieldLabel: "Your message",
+      contactFieldPlaceholder: "Describe your question or issue...",
+      contactInfoLabel: "Your email or phone (optional)",
+      contactInfoPlaceholder: "How can we get back to you?",
+      sendButton: "Email support",
+      emptyMessage: "Please enter a message before continuing.",
+      emailDraftReady:
+        "Your email draft is ready. Review it and tap Send in your email app.",
+      emailUnavailableTitle: "Email app unavailable",
+      emailUnavailableMessage:
+        "We couldn't open an email app on this device. Set up an email app and try again.",
+      emailSubject: "MechBook support request",
     },
 
     // Plan & Usage Screen
@@ -926,6 +970,49 @@ export const en = {
         servicesCount: "services",
         singleService: "Service",
       }
+    },
+    reports: {
+      title: "Reports",
+      subtitle: "Garage activity and business insights",
+      ownerOnly: "Reports are available to garage owners.",
+      dailySummary: "Today's summary",
+      jobsCreatedToday: "Jobs created today",
+      jobsCompletedToday: "Jobs completed today",
+      completedValueToday: "Completed job value today",
+      pendingJobs: "Pending jobs",
+      revenueTitle: "Revenue report",
+      periodDays: "7 days",
+      periodWeeks: "8 weeks",
+      periodMonths: "6 months",
+      completedValue: "Completed job value",
+      revenueDisclaimer:
+        "Payment collection is not recorded separately. These totals show the value of jobs marked completed, not confirmed payments.",
+      workerPerformance: "Worker performance",
+      days7: "7 days",
+      days30: "30 days",
+      days90: "90 days",
+      noWorkerData: "No completed jobs in this period.",
+      activityDays: "Inventory parts assigned to jobs in the last {days} days.",
+      inventoryUsage: "Inventory usage",
+      noInventoryUsage: "No inventory-linked parts were used in this period.",
+      vehicleHistory: "Vehicle service history",
+      vehicleSearchPlaceholder: "Search by vehicle registration",
+      vehicleSearchHint: "Enter a vehicle number to see its service history.",
+      noVehicleHistory: "No service history found for this vehicle.",
+      jobCounter: "Job counter",
+      planUsage: "Jobs used in the current plan cycle",
+      jobsShort: "jobs",
+      usageUnavailable: "Plan usage is currently unavailable.",
+      unlimitedJobs: "Unlimited jobs",
+      monthlyComparison: "Monthly comparison",
+      thisMonth: "This month",
+      lastMonth: "Last month",
+      jobsCreated: "Jobs created",
+      completedCount: "{count} jobs",
+      quantityUsed: "{count} used",
+      loadFailed: "Unable to load reports. Check your connection and try again.",
+      partialLoadFailed: "Some report sections couldn't load. Refresh to try again.",
+      sectionUnavailable: "This report section is unavailable.",
     },
     staticUI: {
       common: {

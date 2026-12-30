@@ -23,6 +23,18 @@ export default function SettingsScreen() {
   // Role check
   const isWorker = user?.role?.toLowerCase() === "worker"
 
+  const supportSection = {
+    title: t("settings.sections.support"),
+    items: [
+      {
+        title: t("settings.items.help.title"),
+        subtitle: t("settings.items.help.subtitle"),
+        icon: "help-outline",
+        screen: "Help"
+      }
+    ]
+  }
+
   // Raw full settings list (for Owners)
   const allSections = [
     {
@@ -119,9 +131,10 @@ export default function SettingsScreen() {
               screen: "Language"
             }
           ]
-        }
+        },
+        supportSection
       ]
-    : allSections
+    : [...allSections, supportSection]
 
   const handleLogout = () => {
     setLogoutVisible(true)

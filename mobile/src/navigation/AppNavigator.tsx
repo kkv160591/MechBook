@@ -11,6 +11,7 @@ import VerifyPinOtpScreen from "../screens/auth/VerifyPinOtpScreen"
 import ResetPinScreen from "../screens/auth/ResetPinScreen"
 
 import BottomTabs from "./BottomTabs"
+import ReportsScreen from "../screens/reports/ReportsScreen"
 
 import CreateJobScreen from "../screens/jobs/AddJobScreen"
 import EditJobScreen from "../screens/jobs/EditJobScreen"
@@ -28,6 +29,7 @@ import PartDetailsScreen from "../screens/inventory/PartDetailsScreen"
 import AddEditPartScreen from "../screens/inventory/AddEditPartScreen"
 
 import SettingsScreen from "../screens/settings/SettingsScreen"
+import HelpScreen from "../screens/settings/HelpScreen"
 import GarageProfileScreen from "../screens/settings/GarageProfileScreen"
 import WorkersScreen from "../screens/settings/WorkersScreen"
 import WorkerDetailsScreen from "../screens/settings/WorkerDetailsScreen"
@@ -135,6 +137,11 @@ export default function AppNavigator() {
       />
 
       <Stack.Screen
+        name="Reports"
+        component={ReportsScreen}
+      />
+
+      <Stack.Screen
         name="CreateJob"
         component={CreateJobScreen}
         options={{
@@ -204,6 +211,11 @@ export default function AppNavigator() {
       <Stack.Screen
         name="Settings"
         component={SettingsScreen}
+      />
+
+      <Stack.Screen
+        name="Help"
+        component={HelpScreen}
       />
 
       <Stack.Screen
