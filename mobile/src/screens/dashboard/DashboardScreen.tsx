@@ -418,6 +418,8 @@ export default function DashboardScreen() {
               style={styles.notificationButton}
               onPress={() => navigation.navigate("Notifications")}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t("notifications.title")}
             >
               <Ionicons
                 name="notifications-outline"

@@ -487,6 +487,7 @@ export default function NotificationSettingsScreen() {
 
       <View style={styles.card}>
         <SettingRow
+          testID="notifications-master-switch"
           title={t("notifications.enableNotifications")}
           subtitle={t(
             "notifications.enableNotificationsSub"
@@ -702,6 +703,7 @@ export default function NotificationSettingsScreen() {
 
       {/* SAVE */}
       <TouchableOpacity
+        testID="notifications-save-button"
         style={[
           styles.saveBtn,
           saving && styles.saveBtnDisabled
@@ -727,11 +729,13 @@ export default function NotificationSettingsScreen() {
 }
 
 function SettingRow({
+  testID,
   title,
   subtitle,
   value,
   onChange
 }: {
+  testID?: string
   title: string
   subtitle?: string
   value: boolean
@@ -752,6 +756,7 @@ function SettingRow({
       </View>
 
       <Switch
+        testID={testID}
         value={value}
         onValueChange={onChange}
       />

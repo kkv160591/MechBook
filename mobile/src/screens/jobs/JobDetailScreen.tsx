@@ -286,6 +286,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
 
         <View style={styles.statusContainer}>
           <Picker
+            testID="job-status-picker"
             selectedValue={job.status}
             style={styles.statusPicker}
             onValueChange={updateStatus}
@@ -531,6 +532,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
       {/* ACTION BUTTONS */}
 
       <TouchableOpacity
+        testID="job-edit-button"
         style={styles.primaryButton}
         onPress={() =>
           navigation.navigate("EditJobScreen", { job })
@@ -553,6 +555,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
       <View style={styles.jobSheetActions}>
 
         <TouchableOpacity
+          testID="job-print-button"
           style={styles.jobSheetButton}
           onPress={handlePrintJobSheet}
         >
@@ -569,6 +572,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
 
 
         <TouchableOpacity
+          testID="job-share-button"
           style={styles.jobSheetButton}
           onPress={handleShareJobSheet}
         >
@@ -589,6 +593,7 @@ export default function JobDetailScreen({ route, navigation }: any) {
       {/* INVOICE */}
 
       <TouchableOpacity
+        testID="job-invoice-button"
         style={[
           styles.invoiceButton,
           job.status !== "completed" &&

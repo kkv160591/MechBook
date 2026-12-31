@@ -128,7 +128,10 @@ app.get(
 
     res.json({
       message:
-        "GarageBook API Running"
+        "GarageBook API Running",
+      localOnly:
+        process.env.MECHBOOK_LOCAL_ONLY === "true"
+
     })
 
   }

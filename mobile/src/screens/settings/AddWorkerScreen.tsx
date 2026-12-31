@@ -314,6 +314,7 @@ export default function AddWorkerScreen() {
           />
 
           <TextInput
+            testID="worker-name-input"
             style={[
               styles.input,
               errors.name && styles.inputError,
@@ -350,6 +351,7 @@ export default function AddWorkerScreen() {
           <View style={{ zIndex: 1000 }}>
             <View style={styles.comboboxInputWrapper}>
               <TextInput
+                testID="worker-role-input"
                 style={[
                   styles.input,
                   {
@@ -435,6 +437,7 @@ export default function AddWorkerScreen() {
           />
 
           <TextInput
+            testID="worker-phone-input"
             style={[
               styles.input,
               errors.phone && styles.inputError,
@@ -485,6 +488,7 @@ export default function AddWorkerScreen() {
               />
 
               <TextInput
+                testID="worker-pin-input"
                 style={[
                   styles.input,
                   errors.pin && styles.inputError,
@@ -526,6 +530,7 @@ export default function AddWorkerScreen() {
               />
 
               <TextInput
+                testID="worker-confirm-pin-input"
                 style={[
                   styles.input,
                   errors.confirmPin &&

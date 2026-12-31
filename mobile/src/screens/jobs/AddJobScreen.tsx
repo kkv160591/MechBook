@@ -1480,6 +1480,7 @@ export default function AddJobScreen({ navigation }: any) {
               <RequiredLabel text={t("jobs.customerName")} />
               <View style={[styles.customerInputWrapper, { zIndex: 1000, elevation: 10 }]}>
                 <TextInput
+                  testID="job-customer-name-input"
                   ref={customerNameRef}
                   style={[
                     styles.input,
@@ -1577,6 +1578,7 @@ export default function AddJobScreen({ navigation }: any) {
               <RequiredLabel text={t("jobs.phoneNumber")} />
               <View style={[styles.customerInputWrapper, { zIndex: 100, elevation: 5 }]}>
                 <TextInput
+                  testID="job-customer-phone-input"
                   ref={phoneRef}
                   keyboardType="phone-pad"
                   maxLength={10}
@@ -1693,6 +1695,7 @@ export default function AddJobScreen({ navigation }: any) {
               />
 
               <TextInput
+                testID="job-vehicle-number-input"
                 ref={
                   vehicleNumberRef
                 }
@@ -1759,6 +1762,7 @@ export default function AddJobScreen({ navigation }: any) {
                   />
 
                   <TextInput
+                    testID="job-vehicle-model-input"
                     ref={
                       vehicleModelRef
                     }
@@ -1897,6 +1901,7 @@ export default function AddJobScreen({ navigation }: any) {
                 ]}
               >
                 <TextInput
+                  testID="job-worker-name-input"
                   style={
                     styles.input
                   }
@@ -2107,6 +2112,7 @@ export default function AddJobScreen({ navigation }: any) {
                     }
                   >
                     <TextInput
+                      testID="job-service-name-input"
                       style={
                         styles.input
                       }
@@ -2143,6 +2149,7 @@ export default function AddJobScreen({ navigation }: any) {
                                   service.serviceTypeId ||
                                   service.id
                                 }
+                                testID="job-service-suggestion"
                                 style={
                                   styles.suggestionItem
                                 }
@@ -2196,6 +2203,7 @@ export default function AddJobScreen({ navigation }: any) {
                   </Text>
 
                   <TextInput
+                    testID="job-service-price-input"
                     keyboardType="numeric"
                     style={
                       styles.input
@@ -2211,6 +2219,7 @@ export default function AddJobScreen({ navigation }: any) {
               </View>
 
               <TouchableOpacity
+                testID="job-service-add-button"
                 style={
                   styles.addServiceBtn
                 }
@@ -3111,6 +3120,7 @@ export default function AddJobScreen({ navigation }: any) {
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
+              testID="job-submit-button"
               style={[
                 styles.saveBtn,
                 hasReachedJobLimit && {

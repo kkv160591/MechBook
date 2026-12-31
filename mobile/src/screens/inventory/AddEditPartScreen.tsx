@@ -189,6 +189,7 @@ export default function AddEditPartScreen({ route }: Props) {
             {t("inventory.labels.name")} <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
+            testID="inventory-name-input"
             style={[styles.input, errors.name && styles.inputError]}
             value={name}
             maxLength={100}
@@ -204,6 +205,7 @@ export default function AddEditPartScreen({ route }: Props) {
         <View onLayout={(e) => recordLayout("sku", e.nativeEvent.layout.y)}>
           <Text style={styles.label}>{t("inventory.labels.sku")}</Text>
           <TextInput
+            testID="inventory-sku-input"
             style={[styles.input, errors.sku && styles.inputError]}
             value={sku}
             maxLength={100}
@@ -221,6 +223,7 @@ export default function AddEditPartScreen({ route }: Props) {
             {t("inventory.labels.category")} <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
+            testID="inventory-category-input"
             style={[styles.input, errors.category && styles.inputError]}
             value={category}
             maxLength={50}
@@ -238,6 +241,7 @@ export default function AddEditPartScreen({ route }: Props) {
             {t("inventory.labels.buyingPrice")} <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
+            testID="inventory-buying-price-input"
             keyboardType="numeric"
             maxLength={20}
             style={[styles.input, errors.buyingPrice && styles.inputError]}
@@ -256,6 +260,7 @@ export default function AddEditPartScreen({ route }: Props) {
             {t("inventory.labels.sellingPrice")} <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
+            testID="inventory-selling-price-input"
             keyboardType="numeric"
             maxLength={20}
             style={[styles.input, errors.sellingPrice && styles.inputError]}
@@ -274,6 +279,7 @@ export default function AddEditPartScreen({ route }: Props) {
             {t("inventory.labels.stock")} <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
+            testID="inventory-stock-input"
             keyboardType="numeric"
             maxLength={8}
             style={[styles.input, errors.stock && styles.inputError]}
@@ -292,6 +298,7 @@ export default function AddEditPartScreen({ route }: Props) {
             {t("inventory.labels.minStock")} <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
+            testID="inventory-min-stock-input"
             keyboardType="numeric"
             maxLength={8}
             style={[styles.input, errors.minStock && styles.inputError]}
@@ -305,7 +312,11 @@ export default function AddEditPartScreen({ route }: Props) {
         </View>
       </View>
 
-      <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
+      <TouchableOpacity
+        style={styles.saveBtn}
+        onPress={handleSave}
+        testID="inventory-save-button"
+      >
         <Text style={styles.saveText}>
           {mode === "add" ? t("inventory.addPart") : t("inventory.editPart")}
         </Text>

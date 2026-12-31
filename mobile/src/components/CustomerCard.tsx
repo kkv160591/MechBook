@@ -115,6 +115,7 @@ export default function CustomerCard({
 
       {/* THREE DOT MENU */}
       <TouchableOpacity
+        testID="customer-menu-button"
         style={styles.menuButton}
         activeOpacity={0.7}
         onPress={(event) => {

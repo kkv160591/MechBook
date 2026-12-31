@@ -123,6 +123,7 @@ export default function BackupScreen() {
             : t("staticUI.backup.unavailable")}
         </Text>
         <TouchableOpacity
+          testID="backup-now-button"
           style={styles.backupBtn}
           onPress={() => void loadBackup()}
         >

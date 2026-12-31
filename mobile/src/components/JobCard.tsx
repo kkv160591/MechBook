@@ -90,6 +90,7 @@ export default function JobCard({ job }: any) {
 
   return (
     <TouchableOpacity
+      testID="job-card"
       style={styles.card}
       activeOpacity={0.75}
       onPress={() =>

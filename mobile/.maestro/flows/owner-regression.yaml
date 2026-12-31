@@ -1,0 +1,326 @@
+appId: com.mechbook.garage
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Phone Number"
+    timeout: 120000
+- tapOn: "Phone Number"
+- inputText: ${MAESTRO_PHONE}
+- tapOn: "4 Digit PIN"
+- inputText: ${MAESTRO_PIN}
+- hideKeyboard
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 120000
+
+# Dashboard, reports, notification list and primary navigation.
+- scrollUntilVisible:
+    element:
+      text: "Reports"
+    direction: DOWN
+- tapOn: "Reports"
+- assertVisible: "Reports"
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "Notification Settings"
+    direction: UP
+- tapOn:
+    text: "Notification Settings"
+- assertVisible: "Notifications"
+- pressKey: BACK
+
+# Job list filters and sorting, plus empty-form validation.
+- runFlow:
+    when:
+      visible: "Open debugger to view warnings."
+    commands:
+      - tapOn:
+          point: "92%,92%"
+- tapOn:
+    id: "jobs-tab"
+- extendedWaitUntil:
+    visible:
+      id: "jobs-filter-button"
+    timeout: 30000
+- tapOn:
+    id: "jobs-filter-button"
+- assertVisible: "Filter Jobs"
+- tapOn: "Pending"
+- tapOn:
+    id: "jobs-sort-button"
+- assertVisible: "Sort Jobs"
+- tapOn: "Customer Name (A–Z)"
+- tapOn: "Create Job Order"
+- assertVisible: "Customer Details"
+- tapOn: "Next"
+- assertVisible: "Validation Error"
+- tapOn: "OK"
+- pressKey: BACK
+
+# Create a customer in the local database.
+- tapOn: "Customers"
+- tapOn: "Add customer"
+- assertVisible: "Customer Information"
+- tapOn:
+    id: "customer-name-input"
+- inputText: "MC${MAESTRO_RUN_ID}"
+- tapOn:
+    id: "customer-phone-input"
+- inputText: ${MAESTRO_CUSTOMER_PHONE}
+- hideKeyboard
+- tapOn:
+    id: "customer-save-button"
+- assertVisible: "Customer created successfully"
+- tapOn: "OK"
+- extendedWaitUntil:
+    visible: "${MAESTRO_CUSTOMER_PHONE}"
+    timeout: 60000
+
+# Create an inventory item in the local database.
+- tapOn: "Inventory"
+- tapOn: "Add New Part"
+- tapOn:
+    id: "inventory-name-input"
+- inputText: "MP${MAESTRO_RUN_ID}"
+- tapOn:
+    id: "inventory-sku-input"
+- inputText: "MB-${MAESTRO_RUN_ID}"
+- tapOn:
+    id: "inventory-category-input"
+- inputText: "Testing"
+- tapOn:
+    id: "inventory-buying-price-input"
+- inputText: "100"
+- tapOn:
+    id: "inventory-selling-price-input"
+- inputText: "150"
+- tapOn:
+    id: "inventory-stock-input"
+- inputText: "10"
+- tapOn:
+    id: "inventory-min-stock-input"
+- inputText: "2"
+- hideKeyboard
+- tapOn:
+    id: "inventory-save-button"
+- assertVisible: "Part added successfully"
+- tapOn: "OK"
+- extendedWaitUntil:
+    visible: "MP${MAESTRO_RUN_ID}"
+    timeout: 60000
+
+# Create a service type in the local database.
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Service Types"
+    direction: DOWN
+- tapOn: "Service Types"
+- tapOn:
+    id: "service-add-button"
+- tapOn:
+    id: "service-name-input"
+- inputText: "MS${MAESTRO_RUN_ID}"
+- tapOn:
+    id: "service-category-input"
+- inputText: "Testing"
+- tapOn:
+    id: "service-default-price-input"
+- inputText: "299"
+- tapOn:
+    id: "service-duration-input"
+- inputText: "1 hour"
+- hideKeyboard
+- tapOn: "Save Service"
+- assertVisible: "Service added successfully"
+- tapOn: "OK"
+- extendedWaitUntil:
+    visible: "MS${MAESTRO_RUN_ID}"
+    timeout: 60000
+
+# Create a job using the customer and service just added.
+- pressKey: BACK
+- tapOn: "Jobs"
+- tapOn: "Create Job Order"
+- tapOn:
+    id: "job-customer-name-input"
+- inputText: "MC${MAESTRO_RUN_ID}"
+- tapOn:
+    id: "job-customer-phone-input"
+- inputText: ${MAESTRO_CUSTOMER_PHONE}
+- tapOn:
+    id: "job-vehicle-number-input"
+- inputText: "MB${MAESTRO_RUN_ID}"
+- tapOn:
+    id: "job-vehicle-model-input"
+- inputText: "E2E Scooter"
+- hideKeyboard
+- tapOn: "Next"
+- assertVisible: "Services"
+- tapOn:
+    id: "job-service-name-input"
+- inputText: "MS${MAESTRO_RUN_ID}"
+- assertVisible:
+    id: "job-service-suggestion"
+- tapOn:
+    id: "job-service-suggestion"
+- tapOn:
+    id: "job-service-add-button"
+- tapOn: "Next"
+- tapOn:
+    id: "job-submit-button"
+- extendedWaitUntil:
+    visible: "Job created successfully!"
+    timeout: 120000
+- tapOn: "OK"
+- tapOn: "Search customer, phone or vehicle..."
+- inputText: "${MAESTRO_CUSTOMER_PHONE}"
+- hideKeyboard
+- assertVisible: "${MAESTRO_CUSTOMER_PHONE}"
+
+# Visit owner settings screens and validate their routes render.
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Garage Profile"
+    direction: UP
+- tapOn: "Garage Profile"
+- extendedWaitUntil:
+    visible: "Garage Profile"
+    timeout: 30000
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "Workers"
+    direction: DOWN
+- tapOn: "Workers"
+- extendedWaitUntil:
+    visible: "Worker Management"
+    timeout: 30000
+- tapOn: "Add Worker"
+- tapOn:
+    id: "worker-name-input"
+- inputText: "MW${MAESTRO_RUN_ID}"
+- tapOn:
+    id: "worker-role-input"
+- inputText: "Mechanic"
+- tapOn: "Senior Mechanic"
+- tapOn:
+    id: "worker-phone-input"
+- inputText: ${MAESTRO_WORKER_PHONE}
+- tapOn:
+    id: "worker-pin-input"
+- inputText: "2468"
+- hideKeyboard
+- tapOn:
+    id: "worker-confirm-pin-input"
+- inputText: "2468"
+- hideKeyboard
+- tapOn: "Save Worker"
+- assertVisible: "Worker added successfully"
+- tapOn: "OK"
+- tapOn: "MW${MAESTRO_RUN_ID}"
+- assertVisible: "Worker Details"
+- scrollUntilVisible:
+    element:
+      text: "View Full History"
+    direction: DOWN
+- tapOn: "View Full History"
+- pressKey: BACK
+- assertVisible: "Worker Details"
+- pressKey: BACK
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "GST Configuration"
+    direction: DOWN
+- tapOn: "GST Configuration"
+- extendedWaitUntil:
+    visible: "GST Configuration"
+    timeout: 30000
+- tapOn:
+    id: "gst-settings-save-button"
+- assertVisible: "GST settings saved successfully"
+- tapOn: "OK"
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "Invoice Settings"
+    direction: DOWN
+- tapOn: "Invoice Settings"
+- extendedWaitUntil:
+    visible: "Invoice Settings"
+    timeout: 30000
+- tapOn:
+    id: "invoice-settings-save-button"
+- assertVisible: "Invoice settings updated successfully"
+- tapOn: "OK"
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "Notifications"
+    direction: DOWN
+- tapOn: "Notifications"
+- extendedWaitUntil:
+    visible: "Notification Settings"
+    timeout: 30000
+- tapOn:
+    id: "notifications-master-switch"
+- tapOn:
+    id: "notifications-master-switch"
+- tapOn:
+    id: "notifications-save-button"
+- assertVisible: "Notification settings saved successfully"
+- tapOn: "OK"
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "Data Backup"
+    direction: DOWN
+- tapOn: "Data Backup"
+- extendedWaitUntil:
+    visible: "Data Backup"
+    timeout: 30000
+- tapOn:
+    id: "backup-now-button"
+- assertVisible: "Backup completed"
+- tapOn: "OK"
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "Language"
+    direction: DOWN
+- tapOn: "Language"
+- extendedWaitUntil:
+    visible: "Choose Language"
+    timeout: 30000
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "FAQ / About / Help"
+    direction: DOWN
+- tapOn: "FAQ / About / Help"
+- extendedWaitUntil:
+    visible: "Help & Support"
+    timeout: 30000
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      text: "Plan & Usage"
+    direction: UP
+- tapOn: "Plan & Usage"
+- extendedWaitUntil:
+    visible: "Plan & Usage"
+    timeout: 30000
+- assertVisible: "Choose your plan"
+- tapOn: "Annual"
+- tapOn: "Monthly"
+- scrollUntilVisible:
+    element:
+      text: "Compare all features"
+    direction: DOWN
+- tapOn: "Compare all features"
+- assertVisible: "Job Card & History"

@@ -304,6 +304,7 @@ export default function ServiceTypesScreen({ navigation }: any) {
         <TouchableOpacity
           style={styles.addButton}
           onPress={() => navigation.navigate("AddServiceType")}
+          testID="service-add-button"
         >
           <Ionicons name="add" size={19} color="#FFFFFF" />
           <Text style={styles.addButtonText}>{t("common.add")}</Text>

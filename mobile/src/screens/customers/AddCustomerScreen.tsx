@@ -131,6 +131,7 @@ export default function AddCustomerScreen() {
             {t("customers.labels.name")} <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
+            testID="customer-name-input"
             style={[styles.input, errors.name && styles.inputError]}
             value={name}
             maxLength={100}
@@ -148,6 +149,7 @@ export default function AddCustomerScreen() {
             {t("customers.labels.phone")} <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
+            testID="customer-phone-input"
             keyboardType="phone-pad"
             maxLength={10}
             style={[styles.input, errors.phone && styles.inputError]}
@@ -164,6 +166,7 @@ export default function AddCustomerScreen() {
         <View onLayout={(e) => recordLayout("alternatePhone", e.nativeEvent.layout.y)}>
           <Text style={styles.label}>{t("customers.labels.altPhone")}</Text>
           <TextInput
+            testID="customer-alternate-phone-input"
             keyboardType="phone-pad"
             maxLength={10}
             style={[styles.input, errors.alternatePhone && styles.inputError]}
@@ -180,6 +183,7 @@ export default function AddCustomerScreen() {
         <View onLayout={(e) => recordLayout("address", e.nativeEvent.layout.y)}>
           <Text style={styles.label}>{t("customers.labels.address")}</Text>
           <TextInput
+            testID="customer-address-input"
             style={[styles.input, styles.textArea]}
             multiline
             value={address}
@@ -192,6 +196,7 @@ export default function AddCustomerScreen() {
         <View onLayout={(e) => recordLayout("notes", e.nativeEvent.layout.y)}>
           <Text style={styles.label}>{t("customers.labels.notes")}</Text>
           <TextInput
+            testID="customer-notes-input"
             style={[styles.input, styles.textArea]}
             multiline
             value={notes}
@@ -206,6 +211,7 @@ export default function AddCustomerScreen() {
         style={styles.saveBtn}
         onPress={handleSave}
         disabled={loading}
+        testID="customer-save-button"
       >
         <Text style={styles.saveText}>
           {loading ? t("common.saving")  : t("customers.addTitle")}

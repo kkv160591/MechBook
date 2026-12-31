@@ -247,6 +247,7 @@ export default function LoginScreen() {
       <View style={styles.inputWrapper}>
 
         <TextInput
+          testID="login-phone-input"
           placeholder={
             t("login.phonePlaceholder")
           }
@@ -286,6 +287,7 @@ export default function LoginScreen() {
       <View style={styles.inputWrapper}>
 
         <TextInput
+          testID="login-pin-input"
           placeholder={
             t("login.pinPlaceholder")
           }

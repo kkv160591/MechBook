@@ -488,7 +488,11 @@ export default function InvoiceSettingsScreen() {
         </View>
       </View>
 
-      <TouchableOpacity style={styles.saveBtn} onPress={saveSettings}>
+      <TouchableOpacity
+        testID="invoice-settings-save-button"
+        style={styles.saveBtn}
+        onPress={saveSettings}
+      >
         <Text style={styles.saveText}>{t("invoiceSettings.saveBtn")}</Text>
       </TouchableOpacity>
 

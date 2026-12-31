@@ -1,0 +1,23 @@
+appId: com.mechbook.garage
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Phone Number"
+    timeout: 120000
+- tapOn: "Phone Number"
+- inputText: ${MAESTRO_WORKER_PHONE}
+- tapOn: "4 Digit PIN"
+- inputText: ${MAESTRO_WORKER_PIN}
+- hideKeyboard
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 120000
+- assertNotVisible: "Customers"
+- assertNotVisible: "Inventory"
+- tapOn: "Settings"
+- assertVisible: "Language"
+- assertVisible: "FAQ / About / Help"
+- assertNotVisible: "Plan & Usage"
+- assertNotVisible: "Workers"

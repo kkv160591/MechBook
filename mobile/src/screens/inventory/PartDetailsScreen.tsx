@@ -145,6 +145,7 @@ export default function PartDetailsScreen({ route }: Props) {
       {/* ACTION BUTTONS */}
       <View style={styles.actionContainer}>
         <TouchableOpacity
+          testID="inventory-edit-button"
           style={styles.editBtn}
           onPress={() =>
             navigation.navigate("AddEditPart", {
@@ -158,6 +159,7 @@ export default function PartDetailsScreen({ route }: Props) {
         </TouchableOpacity>
 
         <TouchableOpacity
+          testID="inventory-delete-button"
           style={styles.deleteBtn}
           onPress={handleDelete}
         >

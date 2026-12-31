@@ -394,6 +394,7 @@ export default function InventoryScreen() {
           />
 
           <TextInput
+            testID="inventory-search-input"
             value={search}
             onChangeText={setSearch}
             placeholder={t("inventory.searchPlaceholder")}

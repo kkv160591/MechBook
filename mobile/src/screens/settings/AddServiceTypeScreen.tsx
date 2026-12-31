@@ -119,6 +119,7 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       {/* Name Field */}
       <FieldLabel label={t("services.labels.name") } required />
       <TextInput
+        testID="service-name-input"
         style={[styles.input, errors.name && styles.inputError]}
         value={name}
         maxLength={50}
@@ -132,6 +133,7 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       {/* Category Field */}
       <FieldLabel label={t("services.labels.category") } required />
       <TextInput
+        testID="service-category-input"
         style={[styles.input, errors.category && styles.inputError]}
         value={category}
         maxLength={30}
@@ -145,6 +147,7 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       {/* Default Price Field */}
       <FieldLabel label={t("services.labels.defaultPrice") } required />
       <TextInput
+        testID="service-default-price-input"
         keyboardType="numeric"
         style={[styles.input, errors.defaultPrice && styles.inputError]}
         value={defaultPrice}
@@ -159,6 +162,7 @@ export default function AddServiceTypeScreen({ navigation }: any) {
       {/* Duration Field */}
       <FieldLabel label={t("services.labels.estimatedDuration") } required />
       <TextInput
+        testID="service-duration-input"
         style={[styles.input, errors.estimatedDuration && styles.inputError]}
         value={estimatedDuration}
         maxLength={50}

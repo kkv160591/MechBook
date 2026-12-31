@@ -1,0 +1,28 @@
+appId: com.mechbook.garage
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Phone Number"
+    timeout: 120000
+- tapOn: "Login"
+- assertVisible: "Enter phone number"
+- assertVisible: "Enter PIN"
+- tapOn:
+    id: "login-phone-input"
+- inputText: "123"
+- tapOn:
+    id: "login-pin-input"
+- inputText: "12"
+- hideKeyboard
+- tapOn: "Login"
+- assertVisible: "Enter valid 10 digit phone number"
+- assertVisible: "PIN must be 4 digits"
+- tapOn: "Register Garage"
+- assertVisible: "Create your account"
+- pressKey: BACK
+- assertVisible: "MechBook"
+- tapOn: "Forgot PIN?"
+- assertVisible: "Phone Number"
+- tapOn: "Send OTP"
+- assertVisible: "Phone number is required"

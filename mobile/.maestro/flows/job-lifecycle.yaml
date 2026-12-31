@@ -1,0 +1,57 @@
+appId: com.mechbook.garage
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Phone Number"
+    timeout: 120000
+- tapOn: "Phone Number"
+- inputText: ${MAESTRO_PHONE}
+- tapOn: "4 Digit PIN"
+- inputText: ${MAESTRO_PIN}
+- hideKeyboard
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 120000
+
+# Move the run-specific job through its supported statuses and generate its invoice.
+- tapOn:
+    id: "jobs-tab"
+- tapOn:
+    id: "jobs-search-input"
+- inputText: "MB${MAESTRO_RUN_ID}"
+- hideKeyboard
+- assertVisible: "MB${MAESTRO_RUN_ID}"
+- tapOn:
+    id: "job-card"
+- extendedWaitUntil:
+    visible: "Job Details"
+    timeout: 30000
+- assertVisible: "Complete Job First"
+
+- tapOn:
+    id: "job-status-picker"
+- tapOn: "In Progress"
+- assertVisible: "In Progress"
+- tapOn:
+    id: "job-status-picker"
+- tapOn: "Waiting for Parts"
+- assertVisible: "Waiting for Parts"
+- tapOn:
+    id: "job-status-picker"
+- tapOn: "Ready"
+- assertVisible: "Ready"
+- tapOn:
+    id: "job-status-picker"
+- tapOn: "Completed"
+- extendedWaitUntil:
+    visible: "Generate Invoice"
+    timeout: 30000
+- tapOn:
+    id: "job-invoice-button"
+- extendedWaitUntil:
+    visible: "Generate PDF"
+    timeout: 30000
+- assertVisible: "Share Invoice"
+- assertVisible: "Print Invoice"

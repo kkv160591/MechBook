@@ -2456,6 +2456,7 @@ export default function InvoiceScreen({ navigation }: any) {
       {/* ------------------------------------------------------------------ */}
 
       <TouchableOpacity
+        testID="invoice-generate-pdf-button"
         disabled={
           job.status !==
           "completed"
@@ -2488,6 +2489,7 @@ export default function InvoiceScreen({ navigation }: any) {
       </TouchableOpacity>
 
       <TouchableOpacity
+        testID="invoice-share-button"
         style={
           styles.secondaryButton
         }
@@ -2513,6 +2515,7 @@ export default function InvoiceScreen({ navigation }: any) {
       </TouchableOpacity>
 
       <TouchableOpacity
+        testID="invoice-print-button"
         style={
           styles.secondaryButton
         }

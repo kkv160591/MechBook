@@ -19,6 +19,8 @@ const {
   validateUpdateWorker,
 } = require("../dist/validators/worker.validation")
 const {
+  validateGSTSettings,
+  validateGSTMiddleware,
   validateInvoiceSettings,
   validateNotificationSettings,
 } = require("../dist/middleware/settings.validator")
@@ -206,6 +208,57 @@ test("invoice settings preserve false values and reject non-finite amounts", () 
   })
   assert.equal(invalid.valid, false)
   assert.ok(invalid.errors.defaultLaborCost)
+})
+
+test("GST settings allow disabled GST and preserve the full configuration", () => {
+  const disabled = {
+    enabled: false,
+    gstNumber: "",
+    defaultRate: 18,
+    applyMode: "invoice",
+  }
+
+  const valid = validateGSTSettings(disabled)
+  assert.equal(valid.valid, true)
+  assert.deepEqual(valid.data, disabled)
+
+  const middlewareResult = runMiddleware(validateGSTMiddleware, disabled)
+  assert.equal(middlewareResult.nextCalled, true)
+  assert.deepEqual(middlewareResult.request.body, disabled)
+
+  const enabled = validateGSTSettings({
+    enabled: true,
+    gstNumber: "29abcde1234f1z5",
+    defaultRate: "12",
+    applyMode: "line-item",
+  })
+  assert.equal(enabled.valid, true)
+  assert.deepEqual(enabled.data, {
+    enabled: true,
+    gstNumber: "29ABCDE1234F1Z5",
+    defaultRate: 12,
+    applyMode: "line-item",
+  })
+})
+
+test("enabled GST requires a valid GSTIN", () => {
+  const missing = validateGSTSettings({
+    enabled: true,
+    gstNumber: "",
+    defaultRate: 18,
+    applyMode: "invoice",
+  })
+  assert.equal(missing.valid, false)
+  assert.equal(missing.errors.gstNumber, "GST number is required")
+
+  const invalid = validateGSTSettings({
+    enabled: true,
+    gstNumber: "invalid",
+    defaultRate: 18,
+    applyMode: "invoice",
+  })
+  assert.equal(invalid.valid, false)
+  assert.ok(invalid.errors.gstNumber)
 })
 
 test("notification settings reject blank or incomplete reminder values", () => {

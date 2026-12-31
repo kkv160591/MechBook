@@ -1,0 +1,41 @@
+appId: com.mechbook.garage
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Phone Number"
+    timeout: 120000
+- tapOn: "Phone Number"
+- inputText: ${MAESTRO_PHONE}
+- tapOn: "4 Digit PIN"
+- inputText: ${MAESTRO_PIN}
+- hideKeyboard
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 120000
+- tapOn: "Settings"
+- tapOn: "Plan & Usage"
+- assertVisible: "Choose your plan"
+- scrollUntilVisible:
+    element:
+      text: "Upgrade to Basic"
+    direction: DOWN
+- tapOn: "Upgrade to Basic"
+- tapOn: "Continue"
+- assertVisible: "Cards"
+- tapOn: "Cards"
+- tapOn:
+    text: "Card Number"
+- inputText: "4100280000001007"
+- tapOn:
+    text: "MM/YY"
+- inputText: "12/30"
+- tapOn:
+    text: "CVV"
+- inputText: "123"
+- tapOn:
+    text: ".*Pay.*"
+- extendedWaitUntil:
+    visible: ".*plan is now active.*"
+    timeout: 120000

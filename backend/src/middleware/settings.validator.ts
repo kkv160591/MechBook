@@ -27,9 +27,18 @@ export const validateGSTSettings = (body: any): {
   }
 
   const gstNumber = rawGstNumber.trim().toUpperCase()
+  const enabled = body.enabled === undefined
+    ? Boolean(gstNumber)
+    : body.enabled
+
+  if (typeof enabled !== "boolean") {
+    errors.enabled = "enabled must be a boolean value"
+  }
 
   if (!gstNumber) {
-    errors.gstNumber = "GST number is required"
+    if (enabled) {
+      errors.gstNumber = "GST number is required"
+    }
   } else if (gstNumber.length !== 15) {
     errors.gstNumber = "GST number must be exactly 15 characters"
   } else {
@@ -39,6 +48,20 @@ export const validateGSTSettings = (body: any): {
     }
   }
 
+  const defaultRate = body.defaultRate === undefined
+    ? 18
+    : Number(body.defaultRate)
+  if (![5, 12, 18, 28].includes(defaultRate)) {
+    errors.defaultRate = "Default GST rate must be 5, 12, 18 or 28"
+  }
+
+  const applyMode = body.applyMode === undefined
+    ? "invoice"
+    : body.applyMode
+  if (applyMode !== "invoice" && applyMode !== "line-item") {
+    errors.applyMode = "Apply mode must be 'invoice' or 'line-item'"
+  }
+
   if (Object.keys(errors).length > 0) {
     return { valid: false, errors }
   }
@@ -46,7 +69,12 @@ export const validateGSTSettings = (body: any): {
   return {
     valid: true,
     errors: {},
-    data: { gstNumber }
+    data: {
+      enabled,
+      gstNumber: enabled ? gstNumber : "",
+      defaultRate,
+      applyMode
+    }
   }
 }
 

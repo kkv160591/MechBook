@@ -1,0 +1,54 @@
+appId: com.mechbook.garage
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Phone Number"
+    timeout: 120000
+- tapOn: "Phone Number"
+- inputText: ${MAESTRO_PHONE}
+- tapOn: "4 Digit PIN"
+- inputText: ${MAESTRO_PIN}
+- hideKeyboard
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 120000
+
+# Update and remove only the inventory fixture created by this test run.
+- tapOn: "Inventory"
+- tapOn:
+    id: "inventory-search-input"
+- inputText: "MP${MAESTRO_RUN_ID}"
+- hideKeyboard
+- assertVisible: "MP${MAESTRO_RUN_ID}"
+- tapOn: "MP${MAESTRO_RUN_ID}"
+- assertVisible: "Part Details"
+- tapOn:
+    id: "inventory-edit-button"
+- assertVisible: "Edit Part"
+- tapOn:
+    id: "inventory-name-input"
+- eraseText: 100
+- inputText: "ME${MAESTRO_RUN_ID}"
+- hideKeyboard
+- tapOn:
+    id: "inventory-save-button"
+- assertVisible: "Part updated successfully"
+- tapOn: "OK"
+- pressKey: BACK
+
+- tapOn:
+    id: "inventory-search-input"
+- eraseText: 100
+- inputText: "ME${MAESTRO_RUN_ID}"
+- hideKeyboard
+- assertVisible: "ME${MAESTRO_RUN_ID}"
+- tapOn: "ME${MAESTRO_RUN_ID}"
+- assertVisible: "Part Details"
+- tapOn:
+    id: "inventory-delete-button"
+- assertVisible: "Delete Part"
+- tapOn: "Delete"
+- assertVisible: "Part deleted successfully"
+- tapOn: "OK"

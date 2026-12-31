@@ -158,6 +158,7 @@ export default function ForgotPinScreen() {
       <View style={styles.inputWrapper}>
 
         <TextInput
+          testID="forgot-pin-phone-input"
           placeholder={t("login.phonePlaceholder")}
           value={phone}
           onChangeText={

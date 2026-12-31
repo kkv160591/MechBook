@@ -96,7 +96,8 @@ export default function BottomTabs() {
         name="Jobs"
         component={JobsScreen}
         options={{
-          tabBarLabel: t("navigation.jobs")
+          tabBarLabel: t("navigation.jobs"),
+          tabBarButtonTestID: "jobs-tab"
         }}
       />
 

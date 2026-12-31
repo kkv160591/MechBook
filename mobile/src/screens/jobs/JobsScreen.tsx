@@ -227,6 +227,7 @@ export default function JobsScreen({ navigation }: any) {
         <View style={styles.searchBox}>
           <Ionicons name="search" size={18} color="#94A3B8" />
           <TextInput
+            testID="jobs-search-input"
             value={search}
             onChangeText={setSearch}
             placeholder={t("jobs.searchPlaceholder")}
@@ -251,6 +252,7 @@ export default function JobsScreen({ navigation }: any) {
           style={[styles.compactControlButton, filter !== "all" && styles.activeControlButton]}
           activeOpacity={0.7}
           onPress={() => setFilterVisible(true)}
+          testID="jobs-filter-button"
           accessibilityRole="button"
           accessibilityLabel={`${t("jobs.filterLabel")}: ${selectedFilterLabel}`}
         >
@@ -262,6 +264,7 @@ export default function JobsScreen({ navigation }: any) {
           style={[styles.compactControlButton, sort !== "newest" && styles.activeControlButton]}
           activeOpacity={0.7}
           onPress={() => setSortVisible(true)}
+          testID="jobs-sort-button"
           accessibilityRole="button"
           accessibilityLabel={`${t("jobs.sortLabel")}: ${selectedSortLabel}`}
         >

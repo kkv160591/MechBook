@@ -327,6 +327,7 @@ export default function GSTConfigScreen({ navigation }: any) {
 
       {/* Save Button */}
       <TouchableOpacity
+        testID="gst-settings-save-button"
         style={styles.saveBtn}
         onPress={saveSettings}
       >

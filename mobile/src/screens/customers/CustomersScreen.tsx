@@ -664,6 +664,7 @@ export default function CustomerScreen({ navigation }: any) {
         <View style={styles.searchBox}>
           <Ionicons name="search" size={17} color="#94A3B8" />
           <TextInput
+            testID="customers-search-input"
             value={search}
             onChangeText={setSearch}
             placeholder={t("customers.searchPlaceholder")}
@@ -951,7 +952,7 @@ export default function CustomerScreen({ navigation }: any) {
 
 
             <TouchableOpacity
-
+              testID="customer-delete-menu-item"
               style={[styles.menuItem, styles.deleteItem]}
 
               onPress={() => {

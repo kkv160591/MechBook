@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "npm run build && node --test test/worker-ownership.test.cjs test/auth-security.test.cjs test/validation.test.cjs test/error-handling.test.cjs test/cors.test.cjs",
+    "test": "npm run build && node --test test/worker-ownership.test.cjs test/auth-security.test.cjs test/validation.test.cjs test/error-handling.test.cjs test/cors.test.cjs test/local-only.test.cjs",
     "dev": "nodemon src/server.ts",
+    "maestro:local": "powershell -ExecutionPolicy Bypass -File scripts\\start-maestro-local.ps1",
     "build": "tsc",
     "start": "node dist/server.js"
   },
